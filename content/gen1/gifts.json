@@ -1,0 +1,200 @@
+{
+ "red": [
+  {
+   "no": 1,
+   "map": "OAKS_LAB",
+   "lv": 5,
+   "note": "Starter: eines von dreien",
+   "note_en": "Starter: one of three"
+  },
+  {
+   "no": 4,
+   "map": "OAKS_LAB",
+   "lv": 5,
+   "note": "Starter: eines von dreien",
+   "note_en": "Starter: one of three"
+  },
+  {
+   "no": 7,
+   "map": "OAKS_LAB",
+   "lv": 5,
+   "note": "Starter: eines von dreien",
+   "note_en": "Starter: one of three"
+  },
+  {
+   "no": 129,
+   "map": "MT_MOON_POKECENTER",
+   "lv": 5,
+   "note": "Für 500 ¥ vom Verkäufer",
+   "note_en": "For 500 ¥ from the salesman"
+  },
+  {
+   "no": 133,
+   "map": "CELADON_MANSION_ROOF_HOUSE",
+   "lv": 25,
+   "note": "Pokéball auf dem Tisch, über den Hintereingang",
+   "note_en": "Poké Ball on the table, via the back entrance"
+  },
+  {
+   "no": 131,
+   "map": "SILPH_CO_7F",
+   "lv": 15,
+   "note": "Geschenk eines Angestellten",
+   "note_en": "Gift from an employee"
+  },
+  {
+   "no": 106,
+   "map": "FIGHTING_DOJO",
+   "lv": 30,
+   "note": "Nach dem Sieg im Dojo: Kicklee oder Nockchan",
+   "note_en": "After winning at the Dojo: Hitmonlee or Hitmonchan"
+  },
+  {
+   "no": 107,
+   "map": "FIGHTING_DOJO",
+   "lv": 30,
+   "note": "Nach dem Sieg im Dojo: Kicklee oder Nockchan",
+   "note_en": "After winning at the Dojo: Hitmonlee or Hitmonchan"
+  },
+  {
+   "no": 138,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Helixfossil (Mondberg, eines von zwei Fossilien)",
+   "note_en": "From the Helix Fossil (Mt. Moon, one of two fossils)"
+  },
+  {
+   "no": 140,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Domfossil (Mondberg, eines von zwei Fossilien)",
+   "note_en": "From the Dome Fossil (Mt. Moon, one of two fossils)"
+  },
+  {
+   "no": 142,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Altbernstein (Museum Marmoria City, Hintereingang)",
+   "note_en": "From the Old Amber (Pewter Museum, back entrance)"
+  },
+  {
+   "no": 143,
+   "map": "ROUTE_12",
+   "lv": 30,
+   "how": "static",
+   "note": "Schläft auf dem Weg, mit der Pokéflöte wecken",
+   "note_en": "Sleeps on the path, wake it with the Poké Flute"
+  },
+  {
+   "no": 143,
+   "map": "ROUTE_16",
+   "lv": 30,
+   "how": "static",
+   "note": "Schläft auf dem Weg, mit der Pokéflöte wecken",
+   "note_en": "Sleeps on the path, wake it with the Poké Flute"
+  }
+ ],
+ "blue": "red",
+ "yellow": [
+  {
+   "no": 25,
+   "map": "OAKS_LAB",
+   "lv": 5,
+   "note": "Dein Starter, folgt dir durchs ganze Spiel",
+   "note_en": "Your starter, follows you through the whole game"
+  },
+  {
+   "no": 1,
+   "map": "CERULEAN_MELANIES_HOUSE",
+   "lv": 10,
+   "note": "Von einem Mädchen in Azuria City, wenn Pikachu gut gelaunt ist",
+   "note_en": "From a girl in Cerulean City, if Pikachu is happy"
+  },
+  {
+   "no": 4,
+   "map": "ROUTE_24",
+   "lv": 10,
+   "note": "Von einem Trainer hinter der Nugget-Brücke",
+   "note_en": "From a trainer past Nugget Bridge"
+  },
+  {
+   "no": 7,
+   "map": "VERMILION_CITY",
+   "lv": 10,
+   "note": "Von Officer Rocky, nach dem Donnerorden",
+   "note_en": "From Officer Jenny, after the Thunder Badge"
+  },
+  {
+   "no": 129,
+   "map": "MT_MOON_POKECENTER",
+   "lv": 5,
+   "note": "Für 500 ¥ vom Verkäufer",
+   "note_en": "For 500 ¥ from the salesman"
+  },
+  {
+   "no": 133,
+   "map": "CELADON_MANSION_ROOF_HOUSE",
+   "lv": 25,
+   "note": "Pokéball auf dem Tisch, über den Hintereingang",
+   "note_en": "Poké Ball on the table, via the back entrance"
+  },
+  {
+   "no": 131,
+   "map": "SILPH_CO_7F",
+   "lv": 15,
+   "note": "Geschenk eines Angestellten",
+   "note_en": "Gift from an employee"
+  },
+  {
+   "no": 106,
+   "map": "FIGHTING_DOJO",
+   "lv": 30,
+   "note": "Nach dem Sieg im Dojo: Kicklee oder Nockchan",
+   "note_en": "After winning at the Dojo: Hitmonlee or Hitmonchan"
+  },
+  {
+   "no": 107,
+   "map": "FIGHTING_DOJO",
+   "lv": 30,
+   "note": "Nach dem Sieg im Dojo: Kicklee oder Nockchan",
+   "note_en": "After winning at the Dojo: Hitmonlee or Hitmonchan"
+  },
+  {
+   "no": 138,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Helixfossil (Mondberg, eines von zwei Fossilien)",
+   "note_en": "From the Helix Fossil (Mt. Moon, one of two fossils)"
+  },
+  {
+   "no": 140,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Domfossil (Mondberg, eines von zwei Fossilien)",
+   "note_en": "From the Dome Fossil (Mt. Moon, one of two fossils)"
+  },
+  {
+   "no": 142,
+   "map": "CINNABAR_LAB_FOSSIL_ROOM",
+   "lv": 30,
+   "note": "Aus dem Altbernstein (Museum Marmoria City, Hintereingang)",
+   "note_en": "From the Old Amber (Pewter Museum, back entrance)"
+  },
+  {
+   "no": 143,
+   "map": "ROUTE_12",
+   "lv": 30,
+   "how": "static",
+   "note": "Schläft auf dem Weg, mit der Pokéflöte wecken",
+   "note_en": "Sleeps on the path, wake it with the Poké Flute"
+  },
+  {
+   "no": 143,
+   "map": "ROUTE_16",
+   "lv": 30,
+   "how": "static",
+   "note": "Schläft auf dem Weg, mit der Pokéflöte wecken",
+   "note_en": "Sleeps on the path, wake it with the Poké Flute"
+  }
+ ]
+}

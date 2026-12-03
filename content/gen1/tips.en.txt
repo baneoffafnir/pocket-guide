@@ -1,0 +1,55 @@
+# Hand-written tips: "#number text". The app shows them after the automatically computed tips.
+#001 The easiest starter: Brock and Misty are a breeze with Vine Whip. Erika, Koga and Blaine are harder in return.
+#001 Venusaur learns Sleep Powder and Razor Leaf, which lands critical hits very often in Gen 1.
+#004 The hardest start: you need help against Brock and Misty (Nidoran♂ with Double Kick, Butterfree with Confusion, Pikachu).
+#006 Charizard learns no Flying move by itself; HM02 Fly and the Swords Dance TM make it more versatile.
+#007 A solid all-rounder: Water moves are strong against Brock, Blaine and Giovanni. Blastoise learns Surf and Ice Beam.
+#010 Caterpie becomes Butterfree as early as level 10: early Confusion, Sleep Powder, Stun Spore and PoisonPowder.
+#016 A loyal flyer for HM02 Fly. Pidgey learns Wing Attack at level 28 and Agility at level 36.
+#025 In Yellow your Pikachu refuses to evolve with the Thunder Stone. It follows you and shows its mood.
+#025 Pikachu is fast but fragile. The Thunderbolt TM (Lt. Surge) and Thunder Wave make it a control specialist.
+#026 In Yellow, Raichu is only available by trade.
+#029 Nidoran♀ and Nidoran♂ evolve at level 16 and again with a Moon Stone. Only use the stone once Double Kick and Horn Attack are learned.
+#032 Nidoran♂ learns Double Kick at level 12: a lifesaver against Brock for Charmander and Pikachu players.
+#034 Nidoking learns Earthquake, Thunderbolt, Ice Beam, Blizzard and Surf by TM: one of the most versatile attackers in Gen 1.
+#035 Clefairy lives in Mt. Moon. With a Moon Stone it becomes Clefable, which can learn almost anything by TM.
+#039 Jigglypuff lives on Route 3. Sing puts foes to sleep, but misses often.
+#052 Meowth's Pay Day earns extra money after battle. Persian with Slash almost always lands a critical hit.
+#054 Psyduck learns Surf and Ice Beam by TM and Confusion at level 36. It lives in the Seafoam Islands.
+#056 In Yellow, Mankey lives on Route 22: with Karate Chop it is a strong helper against Brock.
+#063 Abra only knows Teleport. Switch it into battles so it gains experience. From level 16 Kadabra is a monster with Psychic moves.
+#064 Kadabra only evolves into Alakazam by trade. Even without it, it dominates with Psychic.
+#065 Alakazam is one of the strongest Pokémon of Gen 1: Psychic moves hit almost everything, and almost nothing hits it super effectively.
+#066 Machop learns Karate Chop early; Machamp needs a trade.
+#074 Geodude lives in Mt. Moon. Against Lt. Surge it is immune to Electric moves.
+#079 Slowpoke learns Psychic and Surf by TM. Amnesia doubles its Special stat: in Gen 1 that is attack and defense at once.
+#081 Magnemite lives in the Power Plant. In Gen 1 it is a pure Electric type.
+#092 Gastly in the Pokémon Tower: Ghost moves don't affect Psychic types in Gen 1 (a bug), but Night Shade is strong.
+#094 Gengar is only available by trade. Hypnosis plus Dream Eater is a classic combo.
+#095 Onix has high Defense but low Special: Water and Grass moves knock it out.
+#104 Cubone lives in the Pokémon Tower. Bonemerang hits twice.
+#106 You get Hitmonlee or Hitmonchan after winning at the Fighting Dojo in Saffron City. Hitmonlee hits harder.
+#113 Chansey is very rare in the Safari Zone. Huge HP, but weak Defense.
+#115 Kangaskhan lives in the Safari Zone. Comet Punch and Body Slam make it a solid fighter.
+#123 In Red, Scyther lives in the Safari Zone and is a Game Corner prize. Slash almost always crits thanks to its high Speed.
+#127 In Blue, Pinsir lives in the Safari Zone and is a Game Corner prize.
+#128 Tauros from the Safari Zone is one of the best fighters in Gen 1: fast, strong, Body Slam and Hyper Beam.
+#129 The man in the Pokémon Center at Mt. Moon sells you a Magikarp for 500 ¥. Hang in there: at level 20 it becomes Gyarados.
+#130 Gyarados learns no Water move by level except Hydro Pump; teach it Surf by HM.
+#131 An employee gives you Lapras in Silph Co. (7F). Surf, Ice Beam and Body Slam: ideal against Lance.
+#132 Ditto copies its foe with Transform. It lives on Routes 13 to 15, Route 23 and in Cerulean Cave.
+#133 Eevee lies on a table in the Celadon Mansion's rooftop room (back entrance). Choose Vaporeon, Jolteon or Flareon with a stone.
+#135 Jolteon is the fastest Eevee evolution; Double Kick hits Rock types.
+#137 Porygon is only available at the Celadon Game Corner.
+#138 From the Helix Fossil in Mt. Moon, revived in the lab on Cinnabar Island.
+#140 From the Dome Fossil in Mt. Moon, revived in the lab on Cinnabar Island.
+#142 Aerodactyl is revived from the Old Amber (Pewter Museum, back entrance with Cut).
+#143 Two Snorlax sleep on Route 12 and Route 16. Wake them with the Poké Flute and save first.
+#143 Snorlax learns almost anything by TM: Body Slam, Rest, Earthquake, Ice Beam.
+#144 Articuno waits at the bottom of the Seafoam Islands at level 50.
+#145 Zapdos lives in the Power Plant (Surf on Route 10). Level 50.
+#146 Moltres sits in Victory Road, level 50.
+#147 Fish for Dratini with the Super Rod in the Safari Zone, or buy it at the Game Corner.
+#149 Dragonite is the strongest Dragon of Gen 1, but there are almost no Dragon moves: only Dragon Rage with a fixed 40 damage.
+#150 Mewtwo waits in Cerulean Cave at level 70 once you are Champion. Use the Master Ball.
+#151 Mew is not available in any edition through normal play: only through official events (or the well-known glitch).

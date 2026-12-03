@@ -1,0 +1,181 @@
+package app.pocketguide.data;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
+import app.pocketguide.core.audio.GbAsm;
+import app.pocketguide.core.audio.GbEngine;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Music, sound effects and cries, played by the original Red/Blue sound engine (see core/GbEngine) from the audio
+ * sources in the pret archive. Music fades between tracks; music and effects can be switched off separately.
+ */
+public final class Sound {
+    private static final Sound INSTANCE = new Sound();
+    private final Object lock = new Object();
+    private Context app;
+    /** Set by the activity: sound only plays while the app is in front. */
+    public static volatile boolean visible;
+    private SharedPreferences prefs;
+    private GbEngine engine;
+    private AudioTrack track;
+    private Thread thread;
+    private volatile boolean running;
+    private String wanted, playing;   // music label asked for / actually playing
+    private float gain = 1f;
+    private final List<Runnable> queue = new ArrayList<Runnable>();
+
+    public static Sound get() { return INSTANCE; }
+
+    public void init(Context c) {
+        app = c.getApplicationContext();
+        prefs = Prefs.of(app);
+    }
+
+    public boolean musicOn() { return prefs != null && prefs.getBoolean("music", true); }
+
+    public boolean sfxOn() { return prefs != null && prefs.getBoolean("sfx", true); }
+
+    public boolean criesOn() { return prefs != null && prefs.getBoolean("cries", true); }
+
+    public float musicVolume() { return prefs == null ? 0.7f : prefs.getFloat("musicVol", 0.7f); }
+
+    public float sfxVolume() { return prefs == null ? 0.9f : prefs.getFloat("sfxVol", 0.9f); }
+
+    public void set(String key, boolean v) { prefs.edit().putBoolean(key, v).apply(); applyGains(); if ("music".equals(key) && v) { String w = wanted; wanted = null; music(w); } }
+
+    public void setVolume(String key, float v) { prefs.edit().putFloat(key, v).apply(); applyGains(); }
+
+    private void applyGains() {
+        GbEngine e = engine;
+        if (e == null) return;
+        e.apu.musicGain = musicOn() ? musicVolume() * gain : 0f;
+        e.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
+    }
+
+    /** (Re)builds the engine from the downloaded audio sources. Off the main thread. */
+    public void load() {
+        File dir = new File(Pret.dir(app, "rb"), "audio");
+        if (!dir.isDirectory()) return;
+        try {
+            GbAsm asm = new GbAsm("RED");
+            List<File> files = new ArrayList<File>();
+            collect(dir, files);
+            java.util.Collections.sort(files);
+            for (File f : files) {
+                String rel = f.getPath().substring(dir.getPath().length() + 1);
+                if (rel.startsWith("music/") || rel.startsWith("sfx/") || rel.startsWith("headers/") || rel.equals("wave_samples.asm"))
+                    asm.add("audio/" + rel, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            }
+            asm.link();
+            int rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
+            GbEngine e = new GbEngine(asm, rate);
+            synchronized (lock) {
+                engine = e;
+                playing = null;
+            }
+            applyGains();
+            start();
+        } catch (Exception ex) {
+            android.util.Log.w("dex", "Audio nicht geladen", ex);
+        }
+    }
+
+    private static void collect(File d, List<File> out) {
+        File[] fs = d.listFiles();
+        if (fs == null) return;
+        for (File f : fs) if (f.isDirectory()) collect(f, out); else if (f.getName().endsWith(".asm")) out.add(f);
+    }
+
+    public boolean ready() { return engine != null; }
+
+    /** Switches the music with a short fade. Null fades out. */
+    public void music(String label) {
+        if (label != null && label.equals(wanted)) return;
+        wanted = label;
+    }
+
+    public String currentMusic() { return wanted; }
+
+    public void sfx(final String label) {
+        if (!sfxOn() || engine == null) return;
+        post(new Runnable() { @Override public void run() { engine.playSfx(label); } });
+    }
+
+    public void cry(int no) {
+        if (!sfxOn() || !criesOn() || engine == null) return;
+        JSONObject m = Data.get().mon(no);
+        final JSONArray c = m == null ? null : m.optJSONArray("cry");
+        if (c == null) return;
+        post(new Runnable() { @Override public void run() { engine.playCry(c.optInt(0), c.optInt(1), c.optInt(2)); } });
+    }
+
+    private void post(Runnable r) { synchronized (queue) { queue.add(r); } }
+
+    public void start() {
+        if (engine == null || running || !visible) return;
+        running = true;
+        thread = new Thread(new Runnable() { @Override public void run() { loop(); } }, "dex-audio");
+        thread.setPriority(Thread.MAX_PRIORITY);
+        thread.start();
+    }
+
+    public void stop() {
+        running = false;
+        Thread t = thread;
+        if (t != null) try { t.join(500); } catch (InterruptedException ignored) {}
+        thread = null;
+    }
+
+    private void loop() {
+        GbEngine e = engine;
+        int rate = e.apu == null ? 48000 : AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
+        int frames = rate / 100;   // 10 ms per chunk
+        int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+        AudioTrack t = new AudioTrack.Builder()
+            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
+            .setBufferSizeInBytes(Math.max(min, frames * 4 * 4))
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            .build();
+        track = t;
+        short[] buf = new short[frames * 2];
+        t.play();
+        while (running) {
+            Runnable[] cmds;
+            synchronized (queue) { cmds = queue.toArray(new Runnable[0]); queue.clear(); }
+            synchronized (lock) {
+                e = engine;
+                for (Runnable r : cmds) r.run();
+                String w = musicOn() ? wanted : null;
+                boolean same = w == null ? playing == null : w.equals(playing);
+                if (!same) {
+                    gain -= 0.06f;   // ~170 ms fade out
+                    if (gain <= 0 || playing == null) {
+                        gain = 0;
+                        e.playMusic(w);
+                        playing = w;
+                    }
+                } else if (gain < 1) {
+                    gain = Math.min(1, gain + 0.04f);
+                }
+                applyGains();
+                e.render(buf, frames);
+            }
+            t.write(buf, 0, buf.length);
+        }
+        t.stop();
+        t.release();
+        track = null;
+    }
+}

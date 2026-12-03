@@ -1,0 +1,216 @@
+package app.pocketguide.data;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.LruCache;
+import android.widget.ImageView;
+import app.pocketguide.ui.kit.Ui;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Pokémon pictures. Animated and static ones (Black/White style) and the official artwork come from the PokeAPI
+ * sprites repository (pinned commit) and are kept on disk; the original Game Boy sprites come from the pret archive.
+ */
+public final class Sprites {
+    public enum Kind { ANIM, STATIC, ART, GB_RB, GB_Y }
+
+    private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
+    private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(64L << 20, Runtime.getRuntime().maxMemory() / 5)) {
+        @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
+    };
+    private static final ExecutorService POOL = new ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS, new LinkedBlockingDeque<Runnable>() {
+        @Override public boolean offer(Runnable r) { return super.offerFirst(r); }   // newest request first: what is on screen
+    });
+    private static final ExecutorService QUIET = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Context app;
+
+    private Sprites() {}
+
+    public static void init(Context c) { app = c.getApplicationContext(); }
+
+    public static String url(Kind k, int no) {
+        switch (k) {
+            case ANIM: return BASE + "versions/generation-v/black-white/animated/" + no + ".gif";
+            case STATIC: return BASE + "versions/generation-v/black-white/" + no + ".png";
+            default: return BASE + "other/official-artwork/" + no + ".png";
+        }
+    }
+
+    public static File file(Kind k, int no) {
+        File d = new File(app.getFilesDir(), "sprites");
+        d.mkdirs();
+        return new File(d, k.name().toLowerCase(java.util.Locale.ROOT) + "_" + no + (k == Kind.ANIM ? ".gif" : ".png"));
+    }
+
+    /** Downloads one picture unless it is already on disk. Blocks. Returns null when offline. */
+    public static File fetch(Kind k, int no) {
+        File f = file(k, no);
+        if (f.exists() && f.length() > 0) return f;
+        try {
+            HttpURLConnection h = (HttpURLConnection) new URL(url(k, no)).openConnection();
+            h.setConnectTimeout(10000);
+            h.setReadTimeout(20000);
+            if (h.getResponseCode() != 200) return null;
+            File tmp = new File(f.getPath() + ".part");
+            try (InputStream in = h.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] b = new byte[16384];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            }
+            return tmp.renameTo(f) ? f : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Shows a Pokémon in v. Animated pictures start playing; pixel sprites stay sharp. */
+    public static void into(final ImageView v, final int no, final Kind kind) {
+        final String key = kind + ":" + no;
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null && kind != Kind.ANIM) { show(v, new BitmapDrawable(v.getResources(), hit), kind, false); return; }
+        v.setImageDrawable(null);
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                Drawable d = load(kind, no, v.getContext());
+                if (d == null && kind == Kind.ANIM) d = load(Kind.STATIC, no, v.getContext());
+                final Drawable fd = d;
+                MAIN.post(new Runnable() {
+                    @Override public void run() {
+                        if (!key.equals(v.getTag()) || fd == null) return;
+                        show(v, fd, kind, true);
+                    }
+                });
+            }
+        });
+    }
+
+    private static void show(ImageView v, Drawable d, Kind kind, boolean fade) {
+        if (d instanceof BitmapDrawable) ((BitmapDrawable) d).setFilterBitmap(kind == Kind.ART);
+        v.setImageDrawable(d);
+        if (d instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) d).start();
+        if (fade) {
+            v.setAlpha(0f);
+            v.animate().alpha(1f).setDuration(Ui.ms(260)).start();
+        }
+    }
+
+    public static Drawable load(Kind kind, int no, Context c) {
+        String key = kind + ":" + no;
+        try {
+            if (kind == Kind.GB_RB || kind == Kind.GB_Y) {
+                Bitmap b = gb(Pret.file(c, kind == Kind.GB_Y ? "y" : "rb", "gfx/pokemon/front/" + stem(no) + ".png"),
+                    palette(Data.get().primaryColor(no)), true, 4);
+                if (b == null) return null;
+                MEM.put(key, b);
+                return new BitmapDrawable(c.getResources(), b);
+            }
+            File f = fetch(kind, no);
+            if (f == null) return null;
+            if (kind == Kind.ANIM) {
+                Drawable d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(f), new ImageDecoder.OnHeaderDecodedListener() {
+                    @Override public void onHeaderDecoded(ImageDecoder dec, ImageDecoder.ImageInfo info, ImageDecoder.Source s) {
+                        dec.setTargetSize(info.getSize().getWidth() * 3, info.getSize().getHeight() * 3);
+                    }
+                });
+                return d;
+            }
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
+            if (b == null) return null;
+            if (kind == Kind.STATIC) b = Bitmap.createScaledBitmap(b, b.getWidth() * 2, b.getHeight() * 2, false);
+            MEM.put(key, b);
+            return new BitmapDrawable(c.getResources(), b);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The name of a Pokémon's picture in pret: "nidoranf", "mrmime". */
+    public static String stem(int no) {
+        String en = Data.get().mon(no).optString("en").toLowerCase(java.util.Locale.ROOT).replace("♀", "f").replace("♂", "m");
+        return en.replaceAll("[^a-z0-9]", "");
+    }
+
+    /** Four shades of a color: light background, two tones, near-black ink. */
+    public static int[] palette(int color) {
+        return new int[]{0xFFF8F8F0, Ui.mix(color, 0xFFFFFFFF, 0.35f), Ui.darker(color, 0.25f), 0xFF101018};
+    }
+
+    /** Decodes a 2-bit Game Boy picture from pret, maps its four grays to a palette and scales it up crisply. */
+    public static Bitmap gb(File f, int[] pal, boolean clearWhite, int scale) {
+        if (!f.exists()) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        Bitmap src = BitmapFactory.decodeFile(f.getPath(), o);
+        if (src == null) return null;
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int g = px[i] & 0xFF;
+            int shade = g >= 0xC0 ? 0 : g >= 0x80 ? 1 : g >= 0x40 ? 2 : 3;
+            px[i] = clearWhite && shade == 0 ? 0 : pal[shade];
+        }
+        Bitmap out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+        return scale > 1 ? Bitmap.createScaledBitmap(out, w * scale, h * scale, false) : out;
+    }
+
+    /** A trainer's Game Boy picture. */
+    public static void trainer(final ImageView v, final String side, final String cls, final int color) {
+        final String key = "T:" + side + cls;
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null) { v.setImageBitmap(hit); return; }
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                String name = cls.toLowerCase(java.util.Locale.ROOT).replace("_", "");
+                String[] tries = {name, name.replace("jrtrainer", "jr.trainer"), name.replace("ltsurge", "lt.surge"),
+                    name.replace("profoak", "prof.oak"), name.replace("psychictr", "psychic"), name.replace("unusedjuggler", "juggler")};
+                Bitmap b = null;
+                for (String t : tries) {
+                    b = gb(Pret.file(v.getContext(), side, "gfx/trainers/" + t + ".png"), palette(color), true, 3);
+                    if (b != null) break;
+                }
+                final Bitmap fb = b;
+                if (fb != null) MEM.put(key, fb);
+                MAIN.post(new Runnable() {
+                    @Override public void run() { if (key.equals(v.getTag()) && fb != null) { v.setImageBitmap(fb); v.setAlpha(0f); v.animate().alpha(1f).setDuration(Ui.ms(240)).start(); } }
+                });
+            }
+        });
+    }
+
+    /** Fills the disk cache with every picture in the background, so the Pokédex also works offline. */
+    public static void prefetchAll(final int count, final Runnable done) {
+        QUIET.execute(new Runnable() {
+            @Override public void run() {
+                for (int i = 1; i <= count; i++) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); }
+                if (done != null) MAIN.post(done);
+            }
+        });
+    }
+
+    public static int cached(int count) {
+        int n = 0;
+        for (int i = 1; i <= count; i++) if (file(Kind.ANIM, i).exists()) n++;
+        return n;
+    }
+}

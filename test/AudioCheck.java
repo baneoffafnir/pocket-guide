@@ -1,0 +1,71 @@
+import app.pocketguide.core.audio.GbAsm;
+import app.pocketguide.core.audio.GbEngine;
+import app.pocketguide.core.io.TarGz;
+import java.io.DataOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.TreeMap;
+
+/** Assembles all music and sound effects from a pret archive and renders a few to WAV files for listening. */
+public final class AudioCheck {
+    public static void main(String[] a) throws Exception {
+        final TreeMap<String, String> files = new TreeMap<String, String>();
+        try (FileInputStream in = new FileInputStream(a[0])) {
+            TarGz.read(in, new TarGz.Visitor() {
+                public boolean want(String p) { return p.startsWith("audio/") && p.endsWith(".asm"); }
+                public void file(String p, byte[] d) { files.put(p, new String(d, java.nio.charset.StandardCharsets.UTF_8)); }
+            });
+        }
+        GbAsm asm = new GbAsm();
+        int n = 0;
+        for (String p : files.keySet()) {
+            if (p.startsWith("audio/music/") || p.startsWith("audio/sfx/") || p.startsWith("audio/headers/") || p.endsWith("wave_samples.asm")) {
+                asm.add(p, files.get(p));
+                n++;
+            }
+        }
+        asm.link();
+        System.out.println("Audio: " + n + " Dateien, " + asm.size + " Bytes, " + asm.labels.size() + " Labels, " + asm.waves.size() + " Wellenformen");
+        if (a.length < 2) return;
+        int rate = 48000;
+        String[] songs = {"Music_PalletTown", "Music_TitleScreen", "Music_Routes1", "Music_Lavender", "Music_WildBattle"};
+        for (String s : songs) {
+            GbEngine e = new GbEngine(asm, rate);
+            e.playMusic(s);
+            wav(a[1] + "/" + s + ".wav", e, rate, 20);
+        }
+        GbEngine e = new GbEngine(asm, rate);
+        e.playCry(0x0F, 0xEE, 0x01);   // Pikachu
+        wav(a[1] + "/cry_pikachu.wav", e, rate, 2);
+        e = new GbEngine(asm, rate);
+        e.playCry(0x0F, 0x80, 0x01);   // Bulbasaur
+        wav(a[1] + "/cry_bulbasaur.wav", e, rate, 2);
+        e = new GbEngine(asm, rate);
+        e.playMusic("Music_PalletTown");
+        short[] skip = new short[rate * 2];
+        e.render(skip, rate);
+        e.playSfx("SFX_Get_Item1_1");
+        wav(a[1] + "/sfx_over_music.wav", e, rate, 4);
+    }
+
+    static void wav(String path, GbEngine e, int rate, int seconds) throws IOException {
+        short[] buf = new short[rate * seconds * 2];
+        long t = System.nanoTime();
+        e.render(buf, rate * seconds);
+        double ms = (System.nanoTime() - t) / 1e6;
+        int peak = 0;
+        for (short s : buf) peak = Math.max(peak, Math.abs(s));
+        try (DataOutputStream o = new DataOutputStream(new FileOutputStream(path))) {
+            int bytes = buf.length * 2;
+            o.writeBytes("RIFF"); o.writeInt(Integer.reverseBytes(36 + bytes)); o.writeBytes("WAVEfmt ");
+            o.writeInt(Integer.reverseBytes(16)); o.writeShort(Short.reverseBytes((short) 1)); o.writeShort(Short.reverseBytes((short) 2));
+            o.writeInt(Integer.reverseBytes(rate)); o.writeInt(Integer.reverseBytes(rate * 4)); o.writeShort(Short.reverseBytes((short) 4));
+            o.writeShort(Short.reverseBytes((short) 16)); o.writeBytes("data"); o.writeInt(Integer.reverseBytes(bytes));
+            byte[] b = new byte[bytes];
+            for (int i = 0; i < buf.length; i++) { b[2 * i] = (byte) buf[i]; b[2 * i + 1] = (byte) (buf[i] >> 8); }
+            o.write(b);
+        }
+        System.out.printf("%s: Spitze %d, %.0f ms für %d s%n", path, peak, ms, seconds);
+    }
+}

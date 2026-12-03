@@ -1,0 +1,231 @@
+package app.pocketguide.ui.kit;
+
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.Interpolator;
+import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import app.pocketguide.R;
+
+/** The look of the app: Pokédex colors, type, shapes, and the small animations every screen shares. */
+public final class Ui {
+    // The device: red shell, light bezel, dark glass screen.
+    public static final int SHELL = 0xFFDC0A2D, SHELL_DARK = 0xFF8E0718, SHELL_LIGHT = 0xFFFF4D5E;
+    public static final int BEZEL = 0xFFE9EDF2, BEZEL_DARK = 0xFFB9C1CC;
+    public static final int SCREEN = 0xFF0C1724, SCREEN2 = 0xFF12243A, PANEL = 0xFF183049, PANEL2 = 0xFF1F3A57, LINE = 0xFF2E4D6E;
+    public static final int TEXT = 0xFFF2F7FA, DIM = 0xFFA9BED3, FAINT = 0xFF6F89A3;
+    public static final int GOLD = 0xFFFFCB05, CYAN = 0xFF5CE1E6, GREEN = 0xFF3DDC84, BLUE = 0xFF2A75FF, INK = 0xFF0A0F16;
+
+    public static final Interpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
+    public static final Interpolator DECEL = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
+    public static final Interpolator ACCEL = new PathInterpolator(0.3f, 0f, 0.8f, 0.15f);
+    public static final Typeface BLACK = Typeface.create("sans-serif-black", Typeface.NORMAL);
+    public static final Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+    public static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    public static final Typeface REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
+    public static final Typeface CONDENSED = Typeface.create("sans-serif-condensed", Typeface.BOLD);
+    private static Typeface pixel;
+    /** Shorter animations when the system asks for less motion (developer options or accessibility). */
+    public static float motion = 1f;
+    /** Where the last button was pressed (window pixels): transitions start there. */
+    public static int lastX, lastY;
+
+    public static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+
+    private Ui() {}
+
+    /** The pixel font (Press Start 2P, SIL OFL) for numbers and small labels, like on the Game Boy. */
+    public static Typeface pixel(Context c) {
+        if (pixel == null) pixel = c.getResources().getFont(R.font.press_start);
+        return pixel;
+    }
+
+    public static int dp(Context c, float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
+    }
+
+    public static long ms(long v) { return Math.max(1, (long) (v * motion)); }
+
+    public static TextView text(Context c, CharSequence s, float sp, int color, Typeface tf) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextColor(color);
+        t.setTypeface(tf);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    /** A small label in the pixel font, e.g. "NR.025" or "KP". */
+    public static TextView label(Context c, CharSequence s, float sp, int color) {
+        TextView t = text(c, s, sp, color, pixel(c));
+        t.setLineSpacing(0, 1.3f);
+        return t;
+    }
+
+    public static TextView heading(Context c, CharSequence s, float sp) {
+        TextView t = text(c, s, sp, TEXT, BLACK);
+        t.setLetterSpacing(-0.01f);
+        return t;
+    }
+
+    public static TextView body(Context c, CharSequence s) {
+        TextView t = text(c, s, 15, DIM, REGULAR);
+        t.setLineSpacing(0, 1.28f);
+        return t;
+    }
+
+    public static GradientDrawable round(int color, float radiusPx) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(radiusPx);
+        return g;
+    }
+
+    public static GradientDrawable outline(int fill, int stroke, int widthPx, float radiusPx) {
+        GradientDrawable g = round(fill, radiusPx);
+        g.setStroke(widthPx, stroke);
+        return g;
+    }
+
+    public static GradientDrawable gradient(int a, int b, GradientDrawable.Orientation o, float radiusPx) {
+        GradientDrawable g = new GradientDrawable(o, new int[]{a, b});
+        g.setCornerRadius(radiusPx);
+        return g;
+    }
+
+    /** A screen panel: dark glass with a light rim, like a window on the Pokédex display. */
+    public static GradientDrawable panel(Context c) {
+        GradientDrawable g = gradient(PANEL, SCREEN2, GradientDrawable.Orientation.TOP_BOTTOM, dp(c, 14));
+        g.setStroke(dp(c, 1.5f), LINE);
+        return g;
+    }
+
+    public static GradientDrawable panel(Context c, int tint) {
+        if (tint == 0) return panel(c);
+        GradientDrawable g = gradient(mix(PANEL, tint, 0.28f), mix(SCREEN2, tint, 0.08f), GradientDrawable.Orientation.TOP_BOTTOM, dp(c, 14));
+        g.setStroke(dp(c, 1.5f), mix(LINE, tint, 0.55f));
+        return g;
+    }
+
+    public static LinearLayout col(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    public static LinearLayout row(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    public static LinearLayout.LayoutParams lp(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
+
+    public static LinearLayout.LayoutParams lp(int w, int h, float weight) { return new LinearLayout.LayoutParams(w, h, weight); }
+
+    public static LinearLayout.LayoutParams margins(LinearLayout.LayoutParams p, int l, int t, int r, int b) {
+        p.setMargins(l, t, r, b);
+        return p;
+    }
+
+    public static FrameLayout.LayoutParams flp(int w, int h, int gravity) { return new FrameLayout.LayoutParams(w, h, gravity); }
+
+    public static int alpha(int color, float a) { return (color & 0x00FFFFFF) | (Math.round(Math.max(0, Math.min(1, a)) * 255) << 24); }
+
+    public static int mix(int a, int b, float t) {
+        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255, aa = a >>> 24;
+        int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255, ba = b >>> 24;
+        return (Math.round(aa + (ba - aa) * t) << 24) | (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t);
+    }
+
+    public static int darker(int color, float f) { return mix(color, 0xFF000000, f); }
+
+    public static int lighter(int color, float f) { return mix(color, 0xFFFFFFFF, f); }
+
+    /** Black or white, whichever reads better on the color. */
+    public static int ink(int color) {
+        int r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
+        return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? INK : 0xFFFFFFFF;
+    }
+
+    /** Fades and slides children in one after another. */
+    public static void stagger(ViewGroup g, long delay, long step) {
+        for (int i = 0; i < g.getChildCount(); i++) enter(g.getChildAt(i), delay + Math.min(i, 10) * step);
+    }
+
+    public static void enter(View v, long delay) {
+        if (motion < 0.3f) return;
+        v.setAlpha(0f);
+        v.setTranslationY(dp(v.getContext(), 16));
+        v.animate().alpha(1f).translationY(0).setStartDelay(ms(delay)).setDuration(ms(340)).setInterpolator(DECEL).start();
+    }
+
+    /** Pops a view in with a little overshoot. */
+    public static void pop(View v, long delay) {
+        if (motion < 0.3f) return;
+        v.setScaleX(0.6f);
+        v.setScaleY(0.6f);
+        v.setAlpha(0f);
+        v.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(ms(delay)).setDuration(ms(420)).setInterpolator(new OvershootInterpolator(2.4f)).start();
+    }
+
+    /** Counts a number up from 0. */
+    public static void countUp(final TextView t, final int to, long delay, final String suffix) {
+        if (motion < 0.3f) { t.setText(to + suffix); return; }
+        ValueAnimator a = ValueAnimator.ofInt(0, to);
+        a.setDuration(ms(700));
+        a.setStartDelay(ms(delay));
+        a.setInterpolator(DECEL);
+        a.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator v) { t.setText(v.getAnimatedValue() + suffix); }
+        });
+        t.setText("0" + suffix);
+        a.start();
+    }
+
+    /** A gentle up-and-down hover, forever. */
+    public static void hover(View v, long period) {
+        if (motion < 0.5f) return;
+        android.animation.ObjectAnimator o = android.animation.ObjectAnimator.ofFloat(v, "translationY", -dp(v.getContext(), 4), dp(v.getContext(), 4));
+        o.setDuration(period);
+        o.setRepeatMode(ValueAnimator.REVERSE);
+        o.setRepeatCount(ValueAnimator.INFINITE);
+        o.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        o.start();
+    }
+
+    /** Light markup of the hand-written texts: **bold**. */
+    public static CharSequence rich(String s) {
+        SpannableStringBuilder b = new SpannableStringBuilder();
+        int i = 0;
+        while (i < s.length()) {
+            int a = s.indexOf("**", i);
+            if (a < 0) { b.append(s.substring(i)); break; }
+            int e = s.indexOf("**", a + 2);
+            if (e < 0) { b.append(s.substring(i)); break; }
+            b.append(s, i, a);
+            int st = b.length();
+            b.append(s, a + 2, e);
+            b.setSpan(new StyleSpan(Typeface.BOLD), st, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            b.setSpan(new android.text.style.ForegroundColorSpan(TEXT), st, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            i = e + 2;
+        }
+        return b;
+    }
+
+    public static String no(int n) { return String.format(java.util.Locale.ROOT, "%03d", n); }
+}

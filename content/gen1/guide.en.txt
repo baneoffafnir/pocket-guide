@@ -1,0 +1,288 @@
+# Walkthrough for Pokémon Red, Blue and Yellow (English). Same format and same chapters as guide.de.txt:
+# keep both files in step (the app shows chapter N of the chosen language).
+
+## Pallet Town: The Beginning
+@maps PALLET_TOWN, REDS_HOUSE_1F, OAKS_LAB
+@boss[rb] RIVAL1:1, RIVAL1:2, RIVAL1:3
+@boss[y] RIVAL1:1
+@music Music_PalletTown
+You start in your room. The PC upstairs holds a **Potion**, take it right away. Then head outside towards Route 1. In the tall grass Prof. Oak stops you and takes you to his lab.
+[rb]Three Poké Balls lie on the table: **Bulbasaur** (Grass), **Charmander** (Fire) and **Squirtle** (Water). Your rival then always picks the one that has the advantage over yours.
+[rb]> Tip: Bulbasaur makes the first two gyms (Brock, Misty) the easiest. Charmander is the hardest start, but becomes very strong as Charizard.
+[y]Before you can choose, your rival grabs the Eevee on the table. Oak gives you a wild **Pikachu** he has just caught instead. Pikachu won't stay in its Poké Ball, it follows you around. Turn around and talk to it to see how it feels.
+[y]> Tip: Pikachu's mood matters. If it faints a lot, it drops. If it is high, a girl in Cerulean City will later give you a Bulbasaur.
+Your rival challenges you right there in the lab. Just use your normal attack, status moves don't help here. Then head north.
+
+## Route 1 and Viridian City: Oak's Parcel
+@maps ROUTE_1, VIRIDIAN_CITY, VIRIDIAN_MART
+@music Music_Routes1
+On Route 1 a Poké Mart employee hands you a free **Potion**. In Viridian City the clerk in the Mart gives you **Oak's Parcel**. Bring it back to Pallet Town.
+In return Prof. Oak gives you the **Pokédex** and five **Poké Balls**. Your rival's sister gives you the **Town Map**.
+Now you can buy Poké Balls in the Viridian Mart. Catch a **Pidgey** or **Rattata** on Route 1 as your second team member.
+> Tip: The Viridian City Gym is still locked. It will be the last one you visit.
+
+## Route 22: First Battle with Your Rival
+@maps ROUTE_22
+@boss[rb] RIVAL1:4, RIVAL1:5, RIVAL1:6
+@boss[y] RIVAL1:2
+West of Viridian City lies Route 22. Your rival waits here if you visit right after getting the Pokédex. The battle is optional but pays well in money and experience.
+In the grass you find **Nidoran♂** and **Nidoran♀**. Both are strong early partners: with a Moon Stone they become Nidoking and Nidoqueen.
+[y]In Yellow you also find **Rattata**, **Spearow** and **Mankey** here.
+
+## Route 2 and Viridian Forest
+@maps ROUTE_2, VIRIDIAN_FOREST
+@music Music_Dungeon2
+North of Viridian City, Route 2 leads into Viridian Forest. The forest is full of Bug Catchers whose bug Pokémon are easy experience.
+- Items in the forest: Antidote, Potion and a Poké Ball, plus hidden items (the Itemfinder shows them later).
+[rb]- **Pikachu** lives here, but it is rare (about 5 %). With Pikachu, Misty's gym gets much easier.
+> Tip: Caterpie evolves into Metapod at level 7 and into Butterfree at level 10. Butterfree learns Confusion, Sleep Powder and Stun Spore early: a great helper for the first gyms.
+
+## Pewter City: Brock and the Boulder Badge
+@maps PEWTER_CITY, PEWTER_GYM, MUSEUM_1F
+@boss BROCK:1
+@badge Boulder Badge
+@music Music_Cities1
+Brock uses Rock and Ground. Water and Grass moves are super effective, Normal moves barely scratch him.
+[rb]- With **Bulbasaur** (Vine Whip) or **Squirtle** (Bubble) the battle is easy.
+[rb]- With **Charmander**, first train a Nidoran♂ to Double Kick (level 12) or catch a Caterpie in Viridian Forest and evolve it into Butterfree (Confusion).
+[y]- Pikachu's Electric moves don't affect Brock's Geodude and Onix at all. Catch a **Nidoran♂** (Double Kick at level 12) or a **Mankey** (Karate Chop) on Route 22, or evolve a Caterpie into Butterfree.
+Reward: the **Boulder Badge** (Attack goes up, HM05 Flash outside battle) and **TM34 Bide**.
+> Tip: The museum costs 50 ¥ to enter. The **Old Amber** lies behind the back entrance, which you can only reach with HM01 Cut.
+
+## Route 3 and Mt. Moon
+@maps ROUTE_3, MT_MOON_1F, MT_MOON_B1F, MT_MOON_B2F
+@boss[y] ROCKET:42
+@music Music_Routes3
+Route 3 is full of trainers. Heal at the Pokémon Center before Mt. Moon; a man there sells you a **Magikarp** for 500 ¥. It looks useless, but becomes the mighty **Gyarados** at level 20.
+Mt. Moon has Zubat, Geodude, Paras and Clefairy. Important items:
+- Two **Moon Stones**: one lies in plain sight, the second is hidden.
+- Plus TMs, Escape Ropes and more, all in the list below.
+At the end a Super Nerd blocks your way. After beating him you may take one of two fossils: the **Dome Fossil** (Kabuto) or the **Helix Fossil** (Omanyte). Both are revived on Cinnabar Island.
+[y]On the second basement floor you meet **Jessie and James** of Team Rocket for the first time.
+> Tip: Save the Moon Stone for Nidorino or Nidorina. Nidoking and Nidoqueen learn no more moves by level, but TMs make them incredibly versatile.
+
+## Route 4 and Cerulean City
+@maps ROUTE_4, CERULEAN_CITY
+@boss[rb] RIVAL1:7, RIVAL1:8, RIVAL1:9
+@boss[y] RIVAL1:3
+@music Music_Cities2
+After Mt. Moon, Route 4 takes you to Cerulean City. Your rival waits at the north edge of town, in front of the bridge.
+A house in the northeast was robbed: the Rocket Grunt behind it has stolen **TM28 Dig**. You can only get past after beating Misty and visiting Bill.
+[y]A girl in Cerulean City (Melanie) gives you a **Bulbasaur** if Pikachu is in a good mood.
+> Tip: The bike in the Bike Shop costs 1,000,000 ¥. Don't worry, you get a voucher later.
+
+## Nugget Bridge and Bill's House
+@maps ROUTE_24, ROUTE_25, BILLS_HOUSE
+@music Music_Routes2
+On Nugget Bridge north of Cerulean City five trainers challenge you in a row. Beat them all for a **Nugget** (5,000 ¥ when sold). Right after, a Rocket Grunt tries to recruit you.
+[y]Past the bridge a trainer gives you a **Charmander**.
+Route 25 leads east to Bill's house. Bill has accidentally turned himself into a Pokémon; help him, and he gives you the **S.S. Ticket** for the S.S. Anne.
+> Tip: **TM45 Thunder Wave** lies on Route 24, **TM19 Seismic Toss** on Route 25 (more items are hidden there).
+
+## Cerulean City: Misty and the Cascade Badge
+@maps CERULEAN_GYM
+@boss MISTY:1
+@badge Cascade Badge
+Misty uses Water. Her Starmie is fast and dangerous: it attacks with BubbleBeam and heals with Recover.
+[rb]- Grass and Electric are the best choice: Ivysaur, a Pikachu from Viridian Forest, or an Oddish from Route 24/25 (Red) or Bellsprout (Blue).
+[y]- Pikachu makes short work of her. Watch its HP and use Thundershock.
+Reward: the **Cascade Badge** (Pokémon up to level 30 obey, HM01 Cut outside battle) and **TM11 BubbleBeam**.
+Afterwards you can get past the policeman into the robbed house: out the back is the Rocket Grunt with **TM28 Dig**.
+
+## Routes 5, 6 and Vermilion City
+@maps ROUTE_5, DAYCARE, UNDERGROUND_PATH_ROUTE_5, ROUTE_6, VERMILION_CITY, POKEMON_FAN_CLUB
+@music Music_Vermilion
+South of Cerulean City is the Day Care on Route 5 (a Pokémon left there gains levels for a fee). Saffron City is still closed, so take the **Underground Path** beneath it to Route 6.
+In Vermilion City the S.S. Anne waits in the harbor. In the **Pokémon Fan Club** the chairman gives you the **Bike Voucher** after his long story. Trade it for the **Bicycle** at the Cerulean Bike Shop.
+> Tip: In Vermilion's trade house you can trade a Spearow for a **Farfetch'd** (Yellow has different trades). A Fishing Guru in a house near the Pokémon Center gives you the **Old Rod**.
+
+## The S.S. Anne
+@maps SS_ANNE_1F, SS_ANNE_2F, SS_ANNE_B1F, SS_ANNE_CAPTAINS_ROOM, SS_ANNE_1F_ROOMS, SS_ANNE_2F_ROOMS, SS_ANNE_B1F_ROOMS
+@boss[rb] RIVAL2:1, RIVAL2:2, RIVAL2:3
+@boss[y] RIVAL2:1
+@music Music_SSAnne
+Show the sailor your S.S. Ticket. The cabins are full of trainers, gentlemen and sailors, and items lie everywhere (among them **TM08 Body Slam** and **TM44 Rest**).
+On the second floor your rival meets you before you reach the captain. The captain is seasick: rub his back and he gives you **HM01 Cut**.
+> Tip: Only leave the ship once you are done. As soon as you get off, it sets sail and never comes back.
+
+## Vermilion City: Lt. Surge and the Thunder Badge
+@maps VERMILION_GYM
+@boss LT_SURGE:1
+@badge Thunder Badge
+Cut down the small tree in front of the gym. Inside you must find two switches in the trash cans: the second one is always right next to the first. Guess wrong and the switches are shuffled again.
+Lt. Surge uses Electric. **Ground** Pokémon are immune: Diglett from Diglett's Cave (Route 11) or Sandshrew are ideal.
+Reward: the **Thunder Badge** (Speed goes up, Fly outside battle) and **TM24 Thunderbolt**.
+[y]> Tip: In Yellow, Officer Jenny in Vermilion City gives you a **Squirtle** after the Thunder Badge.
+
+## Side Trip: Diglett's Cave and HM05 Flash
+@maps ROUTE_11, DIGLETTS_CAVE, ROUTE_2_GATE
+@music Music_Dungeon1
+East of Vermilion City, Route 11 holds the entrance to **Diglett's Cave**. It leads back to Route 2. Diglett and Dugtrio are perfect against Lt. Surge.
+At the end of Route 11 one of Prof. Oak's aides waits in the gate: if you have caught at least 30 different Pokémon, he gives you the **Itemfinder**. The aide in Route 2 (east gate) gives you **HM05 Flash** for 10 Pokémon; it lights up Rock Tunnel.
+> Tip: With Flash you don't have to walk blind in Rock Tunnel. Teach it to a weak Pokémon, it takes a move slot for good.
+
+## Routes 9, 10 and Rock Tunnel
+@maps ROUTE_9, ROUTE_10, ROCK_TUNNEL_POKECENTER, ROCK_TUNNEL_1F, ROCK_TUNNEL_B1F
+@music Music_Dungeon2
+From Cerulean City, Route 9 leads east (cut the tree). In front of Rock Tunnel stands a Pokémon Center, the tunnel itself is behind it. Hikers, PokéManiacs and Jr. Trainers wait inside.
+With **HM05 Flash** you can see the way; without it the tunnel is dark but doable. At the south end you reach Lavender Town.
+> Tip: You can only reach the Power Plant on Route 10 with Surf. The legendary Zapdos waits there later.
+
+## Lavender Town and the Road to Celadon City
+@maps LAVENDER_TOWN, ROUTE_8, UNDERGROUND_PATH_WEST_EAST, ROUTE_7, CELADON_CITY
+@music Music_Lavender
+Lavender Town is home to the Pokémon Tower. Without the Silph Scope you can't identify the ghosts, so come back later. To the west, Route 8 leads into the Underground Path below Saffron City and on to Route 7 and Celadon City.
+> Tip: The guards in front of Saffron City are thirsty. Buy a **Fresh Water** (or Soda Pop, Lemonade) on the roof of the Celadon Dept. Store and give it to a guard.
+
+## Celadon City: Department Store and Game Corner
+@maps CELADON_MART_1F, CELADON_MART_2F, CELADON_MART_4F, CELADON_MART_ROOF, CELADON_MANSION_ROOF_HOUSE, GAME_CORNER, GAME_CORNER_PRIZE_ROOM
+@music Music_Celadon
+The department store is the biggest shop in Kanto. Important purchases:
+- 2F: various TMs and balls.
+- 4F: evolution stones (Fire, Water, Thunder and Leaf Stone).
+- Roof: drinks from the vending machines. Give the girl there a drink for **TM13 Ice Beam** (Fresh Water), **TM48 Rock Slide** (Soda Pop) and **TM49 Tri Attack** (Lemonade).
+In the Celadon Mansion (up the back stairs), an **Eevee** lies on the table in the rooftop room.
+At the Game Corner you can exchange coins for Pokémon and TMs; prices differ between editions. You get the **Coin Case** in the diner next door.
+> Tip: The poster at the very back of the Game Corner hides a switch. Press it and the stairs to the Rocket Hideout open.
+
+## The Rocket Hideout
+@maps ROCKET_HIDEOUT_B1F, ROCKET_HIDEOUT_B2F, ROCKET_HIDEOUT_B3F, ROCKET_HIDEOUT_B4F
+@boss GIOVANNI:1
+@boss[y] ROCKET:43
+@music Music_Dungeon2
+The hideout has four basement floors with arrow tiles that push you across the room. On B4F a Rocket Grunt drops the **Lift Key**; without it the elevator won't take you to Giovanni.
+[y]Just before Giovanni, **Jessie and James** block your way again.
+Giovanni is the boss of Team Rocket. After defeating him you get the **Silph Scope**, which reveals the ghosts in the Pokémon Tower.
+> Tip: The hideout is full of useful items, including several TMs. The list below shows them all, the hidden ones too.
+
+## Celadon City: Erika and the Rainbow Badge
+@maps CELADON_GYM
+@boss ERIKA:1
+@badge Rainbow Badge
+Cut the tree at the gym entrance. Erika uses Grass Pokémon with sleep and poison moves.
+- Fire, Flying, Ice, Poison and Bug are effective. Charmeleon, Pidgeotto or a Growlithe from Routes 7/8 (Red) make it easy.
+Reward: the **Rainbow Badge** (Pokémon up to level 50 obey, HM04 Strength outside battle) and **TM21 Mega Drain**.
+
+## The Pokémon Tower in Lavender Town
+@maps POKEMON_TOWER_1F, POKEMON_TOWER_2F, POKEMON_TOWER_3F, POKEMON_TOWER_4F, POKEMON_TOWER_5F, POKEMON_TOWER_6F, POKEMON_TOWER_7F
+@boss[rb] RIVAL2:4, RIVAL2:5, RIVAL2:6
+@boss[y] RIVAL2:2, RIVAL2:3, RIVAL2:4, ROCKET:44
+@music Music_PokemonTower
+With the Silph Scope the ghosts turn out to be Gastly, Haunter and Gengar. Channelers attack you on every floor. There is a healing spot on 5F.
+On 6F the ghost of a Marowak mother blocks the way; with the Silph Scope you can battle it and set it free. At the top you rescue Mr. Fuji from Team Rocket. As thanks he gives you the **Poké Flute**.
+[y]At the top, **Jessie and James** wait for a third time.
+> Tip: Normal and Fighting moves don't hit ghosts. In Gen 1 Ghost moves also have no effect on Psychic Pokémon (a programming error).
+
+## Snorlax, Cycling Road and the Way to Fuchsia City
+@maps ROUTE_12, ROUTE_13, ROUTE_14, ROUTE_15, ROUTE_16, ROUTE_17, ROUTE_18
+@music Music_BikeRiding
+South of Lavender Town a **Snorlax** sleeps on Route 12. Wake it with the Poké Flute and catch it (level 30): it is one of the strongest Pokémon in the game. A second Snorlax lies on Route 16 west of Celadon City.
+There are two ways to Fuchsia City:
+- along the coast via Routes 12 to 15 (many trainers; a Fishing Guru on Route 12 gives you the **Super Rod**),
+- or by bike along **Cycling Road** (Routes 16 to 18) from Celadon City.
+> Tip: In the house on Route 16 (behind a tree) you get **HM02 Fly**.
+
+## Fuchsia City and the Safari Zone
+@maps FUCHSIA_CITY, SAFARI_ZONE_CENTER, SAFARI_ZONE_EAST, SAFARI_ZONE_NORTH, SAFARI_ZONE_WEST, SAFARI_ZONE_SECRET_HOUSE, WARDENS_HOUSE
+@music Music_SafariZone
+In the Safari Zone you can only catch with Safari Balls; rocks make Pokémon easier to catch but more likely to flee, bait calms them. You have 500 steps and 30 balls.
+- In the **Secret House** in the far west you get **HM03 Surf**.
+- The Warden's **Gold Teeth** lie in the western area. Bring them to him in Fuchsia City and he gives you **HM04 Strength**.
+- Rare Pokémon: Chansey, Kangaskhan, Scyther (Red)/Pinsir (Blue), Tauros, Dratini (fishing).
+> Tip: In a house in Fuchsia City a Fishing Guru gives you the **Good Rod**.
+
+## Fuchsia City: Koga and the Soul Badge
+@maps FUCHSIA_GYM
+@boss KOGA:1
+@badge Soul Badge
+Koga's gym has invisible walls. Follow the path along the trainers. Koga uses Poison Pokémon with Selfdestruct and Toxic.
+- Psychic and Ground moves are effective. Kadabra or Alakazam make short work of him.
+Reward: the **Soul Badge** (Defense goes up, Surf outside battle) and **TM06 Toxic**.
+
+## Saffron City and Silph Co.
+@maps SAFFRON_CITY, SILPH_CO_1F, SILPH_CO_3F, SILPH_CO_5F, SILPH_CO_7F, SILPH_CO_9F, SILPH_CO_11F
+@boss[rb] RIVAL2:7, RIVAL2:8, RIVAL2:9, GIOVANNI:2
+@boss[y] RIVAL2:5, RIVAL2:6, RIVAL2:7, ROCKET:45, GIOVANNI:2
+@music Music_SilphCo
+With a drink the guards let you into Saffron City. Team Rocket has taken over Silph Co. The building has eleven floors full of teleport pads and locked doors; the **Card Key** on 5F opens them all.
+On 7F an employee gives you a **Lapras** (level 15). Your rival is waiting close by.
+[y]On 11F **Jessie and James** block the way one last time.
+At the top you face Giovanni a second time. Afterwards the president gives you the **Master Ball**, which catches any Pokémon for sure.
+> Tip: Save the Master Ball for Mewtwo in Cerulean Cave. The birds can be caught with Ultra Balls and patience.
+
+## Saffron City: Fighting Dojo and Sabrina
+@maps FIGHTING_DOJO, SAFFRON_GYM
+@boss SABRINA:1
+@badge Marsh Badge
+In the **Fighting Dojo** next to the gym, beating the Karate Master lets you choose **Hitmonlee** or **Hitmonchan**.
+Sabrina uses Psychic Pokémon. Her gym is a maze of teleport pads. Psychic Pokémon have almost no weaknesses in Gen 1: Bug moves are the only effective option, and they are weak.
+- Your best bet are strong physical attackers at a high level: Snorlax, Tauros or Kangaskhan with Body Slam.
+Reward: the **Marsh Badge** (Pokémon up to level 70 obey) and **TM46 Psywave**.
+> Tip: In Mr. Psychic's house in Saffron City you get **TM29 Psychic**.
+
+## Seafoam Islands: Articuno
+@maps ROUTE_19, ROUTE_20, SEAFOAM_ISLANDS_1F, SEAFOAM_ISLANDS_B1F, SEAFOAM_ISLANDS_B2F, SEAFOAM_ISLANDS_B3F, SEAFOAM_ISLANDS_B4F
+@music Music_Dungeon3
+From Fuchsia City you surf across Routes 19 and 20 towards Cinnabar Island. Halfway there lie the Seafoam Islands. On the lowest floor the current is too strong: push boulders down the holes with **Strength** to stop it.
+At the very bottom the legendary Ice Pokémon **Articuno** waits at level 50.
+> Tip: Save before the battle. Paralyze it or put it to sleep, then Ultra Balls do the job.
+
+## Cinnabar Island: The Pokémon Mansion
+@maps CINNABAR_ISLAND, POKEMON_MANSION_1F, POKEMON_MANSION_2F, POKEMON_MANSION_3F, POKEMON_MANSION_B1F, CINNABAR_LAB_FOSSIL_ROOM
+@music Music_Cinnabar
+Cinnabar's gym is locked; the **Secret Key** lies in the burned-out Pokémon Mansion. Statues switch doors open and shut, and the journal entries tell the story of Mewtwo.
+In the island's lab your fossils are revived: the Helix Fossil becomes Omanyte, the Dome Fossil Kabuto and the Old Amber Aerodactyl.
+> Tip: Among other things, **TM14 Blizzard** and **TM22 SolarBeam** lie in the Mansion.
+
+## Cinnabar Island: Blaine and the Volcano Badge
+@maps CINNABAR_GYM
+@boss BLAINE:1
+@badge Volcano Badge
+Before each trainer a quiz machine asks you a Pokémon question. Correct answers open the door without a battle.
+Blaine uses Fire Pokémon. Water, Ground and Rock are effective: Lapras with Surf sweeps the gym.
+Reward: the **Volcano Badge** (Special goes up) and **TM38 Fire Blast**.
+
+## Viridian City: Giovanni and the Earth Badge
+@maps VIRIDIAN_GYM
+@boss GIOVANNI:3
+@badge Earth Badge
+@music Music_Gym
+The last gym is open now. Its leader is Giovanni, the boss of Team Rocket. The gym has arrow tiles like the Rocket Hideout.
+Giovanni uses Ground Pokémon. Water, Grass and Ice moves are super effective.
+Reward: the **Earth Badge** (all Pokémon obey) and **TM27 Fissure**.
+
+## Side Trip: Power Plant and Zapdos
+@maps ROUTE_10, POWER_PLANT
+@music Music_Dungeon2
+Surf from Route 10 to the abandoned **Power Plant**. Many items there are really Voltorb and Electrode. In the back room the legendary **Zapdos** waits at level 50.
+> Tip: Ground Pokémon are useless against Zapdos because it flies. Rock and Ice moves hit it well.
+
+## Routes 22, 23 and Victory Road
+@maps ROUTE_22, ROUTE_23, VICTORY_ROAD_1F, VICTORY_ROAD_2F, VICTORY_ROAD_3F
+@boss[rb] RIVAL2:10, RIVAL2:11, RIVAL2:12
+@boss[y] RIVAL2:8, RIVAL2:9, RIVAL2:10
+@music Music_Dungeon3
+On Route 22 your rival meets you one last time before the League. On Route 23 guards check all eight badges.
+Victory Road is a cave with boulders you push onto switches with **Strength**. Strong Cooltrainers live here, and the legendary **Moltres** waits at level 50.
+> Tip: Buy plenty of Max Potions and Revives at the Plateau shop before the League. You can't heal between the Elite Four battles.
+
+## The Elite Four and the Champion
+@maps INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM, LANCES_ROOM, CHAMPIONS_ROOM
+@boss LORELEI:1, BRUNO:1, AGATHA:1, LANCE:1
+@boss[rb] RIVAL3:1, RIVAL3:2, RIVAL3:3
+@boss[y] RIVAL3:1, RIVAL3:2, RIVAL3:3
+@music Music_IndigoPlateau
+The Elite Four fight one after another, with no break to heal at a Center:
+- **Lorelei** (Ice and Water): Electric and Fighting moves. Beware of her Lapras.
+- **Bruno** (Fighting and Rock): Psychic and Water moves.
+- **Agatha** (Ghost and Poison): Psychic and Ground moves. Her Gengar are fast and love to put you to sleep.
+- **Lance** (Dragon and Flying): Ice moves, especially against Dragonair and Dragonite.
+Then your rival waits as the Champion. His team is balanced; prepare for the starter that has the advantage over yours.
+> Tip: After winning you enter the Hall of Fame. Afterwards Cerulean Cave opens.
+
+## After the Credits: Cerulean Cave and Mewtwo
+@maps CERULEAN_CAVE_1F, CERULEAN_CAVE_2F, CERULEAN_CAVE_B1F
+@music Music_Dungeon1
+The guard at the entrance of **Cerulean Cave** (north of Cerulean City, across the water) lets you in once you are Champion. The strongest wild Pokémon in the game live here.
+At the very bottom **Mewtwo** waits at level 70, the strongest Pokémon of the first generation. Use the **Master Ball**.
+> Tip: Mew is not available in any edition through normal play. It was only given out at events.

@@ -1,0 +1,580 @@
+package app.pocketguide.ui.screens;
+
+import android.animation.ValueAnimator;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.GestureDetector;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import app.pocketguide.data.Data;
+import app.pocketguide.data.L;
+import app.pocketguide.data.Sound;
+import app.pocketguide.data.Sprites;
+import app.pocketguide.ui.MainActivity;
+import app.pocketguide.ui.Screen;
+import app.pocketguide.ui.kit.Flow;
+import app.pocketguide.ui.kit.Glyph;
+import app.pocketguide.ui.kit.Grid;
+import app.pocketguide.ui.kit.Key;
+import app.pocketguide.ui.kit.Sheet;
+import app.pocketguide.ui.kit.TypeTag;
+import app.pocketguide.ui.kit.Ui;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** A Pokédex entry: animated picture and cry, stats, moves, evolutions, locations and tips. Swipe for the next one. */
+public final class MonScreen extends Screen {
+    private final String game;
+    private final List<Integer> order;
+    private int no, tab;
+    private FrameLayout root;
+    private ScrollView scroll;
+    private LinearLayout page, tabBox;
+    private final List<Key> tabKeys = new ArrayList<Key>();
+    private ImageView sprite;
+    private boolean first = true;
+
+    public MonScreen(String game, int no, List<Integer> order) {
+        this.game = game;
+        this.no = no;
+        if (order == null || order.isEmpty()) {
+            order = new ArrayList<Integer>();
+            for (int i = 1; i <= Data.get().count(); i++) order.add(i);
+        }
+        this.order = order;
+    }
+
+    private static String[] tabs() {
+        return new String[]{"Info", L.t("Attacken", "Moves"), L.t("Entwicklung", "Evolution"), L.t("Fundorte", "Locations"), L.t("Tipps", "Tips")};
+    }
+
+    /** Opens an entry; the picture flies from where it was tapped into the display. */
+    public static void open(MainActivity a, String game, int no, ImageView from, List<Integer> order) {
+        MonScreen s = new MonScreen(game, no, order);
+        Drawable d = from == null ? null : from.getDrawable();
+        if (d != null && Ui.motion >= 0.5f && from.isAttachedToWindow()) {
+            int[] at = new int[2], st = new int[2];
+            from.getLocationInWindow(at);
+            a.stack.getLocationInWindow(st);
+            final ImageView fly = new ImageView(a);
+            fly.setImageDrawable(d.getConstantState() == null ? d : d.getConstantState().newDrawable());
+            fly.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(from.getWidth(), from.getHeight());
+            lp.leftMargin = at[0];
+            lp.topMargin = at[1];
+            a.root.addView(fly, lp);
+            fly.setElevation(Ui.dp(a, 30));
+            float size = Ui.dp(a, 170);
+            float tx = st[0] + a.stack.getWidth() / 2f - size / 2f - at[0], ty = st[1] + Ui.dp(a, 40) - at[1];
+            float sc = size / Math.max(1, from.getWidth());
+            fly.setPivotX(0);
+            fly.setPivotY(0);
+            fly.animate().translationX(tx).translationY(ty).scaleX(sc).scaleY(sc).setDuration(Ui.ms(360)).setInterpolator(Ui.EMPHASIZED)
+                .withEndAction(new Runnable() {
+                    @Override public void run() {
+                        fly.animate().alpha(0f).setDuration(Ui.ms(200)).withEndAction(new Runnable() {
+                            @Override public void run() { if (fly.getParent() != null) ((FrameLayout) fly.getParent()).removeView(fly); }
+                        }).start();
+                    }
+                }).start();
+        }
+        a.push(s, MainActivity.Anim.ZOOM);
+    }
+
+    @Override protected String title() { return "Nr." + Ui.no(no) + " " + Data.get().name(no); }
+
+    @Override protected String game() { return game; }
+
+    @Override protected Section section() { return Section.DEX; }
+
+    @Override protected boolean key(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.KEYCODE_BUTTON_R1) { step(1); return true; }
+        if (k == KeyEvent.KEYCODE_BUTTON_L1) { step(-1); return true; }
+        if (k == KeyEvent.KEYCODE_BUTTON_R2) { selectTab(Math.min(4, tab + 1)); return true; }
+        if (k == KeyEvent.KEYCODE_BUTTON_L2) { selectTab(Math.max(0, tab - 1)); return true; }
+        return false;
+    }
+
+    @Override protected View create() {
+        root = new FrameLayout(a);
+        scroll = new ScrollView(a);
+        scroll.setClipToPadding(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        page = Ui.col(a);
+        scroll.addView(page);
+        root.addView(scroll);
+        final GestureDetector gd = new GestureDetector(a, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (e1 == null || Math.abs(vx) < Math.abs(vy) * 1.6f || Math.abs(e2.getX() - e1.getX()) < dp(70)) return false;
+                step(vx < 0 ? 1 : -1);
+                return true;
+            }
+        });
+        scroll.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) { return gd.onTouchEvent(e); }
+        });
+        fill();
+        return root;
+    }
+
+    private void step(int dir) {
+        int i = order.indexOf(no), j = i + dir;
+        if (i < 0 || j < 0 || j >= order.size()) { Sound.get().sfx("SFX_Denied_1"); return; }
+        no = order.get(j);
+        Sound.get().sfx("SFX_Swap_1");
+        final int d = dir;
+        if (Ui.motion >= 0.5f) {
+            page.animate().translationX(-d * root.getWidth() * 0.2f).alpha(0f).setDuration(Ui.ms(120)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
+                @Override public void run() {
+                    fill();
+                    page.setTranslationX(d * root.getWidth() * 0.2f);
+                    page.animate().translationX(0).alpha(1f).setDuration(Ui.ms(240)).setInterpolator(Ui.DECEL).start();
+                }
+            }).start();
+        } else fill();
+    }
+
+    private int dpx(float v) { return dp(v); }
+
+    private void fill() {
+        Data d = Data.get();
+        JSONObject m = d.mon(no);
+        int color = d.primaryColor(no);
+        root.setBackground(new Grid(color, dp(18)));
+        page.removeAllViews();
+        scroll.scrollTo(0, 0);
+
+        // the entry header: picture on a lit platform, number, name, types
+        FrameLayout hero = new FrameLayout(a);
+        hero.setPadding(dp(12), dp(10), dp(12), 0);
+        LinearLayout center = Ui.col(a);
+        center.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout stage = new FrameLayout(a);
+        View glow = new View(a);
+        GradientDrawable gl = new GradientDrawable();
+        gl.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        gl.setColors(new int[]{Ui.alpha(Ui.lighter(color, 0.3f), 0.55f), 0});
+        gl.setGradientRadius(dp(110));
+        glow.setBackground(gl);
+        stage.addView(glow, Ui.flp(dp(220), dp(200), Gravity.CENTER));
+        View plat = new View(a);
+        GradientDrawable pg = new GradientDrawable();
+        pg.setShape(GradientDrawable.OVAL);
+        pg.setColors(new int[]{Ui.alpha(Ui.lighter(color, 0.2f), 0.5f), Ui.alpha(color, 0.1f)});
+        pg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        pg.setGradientRadius(dp(70));
+        plat.setBackground(pg);
+        stage.addView(plat, Ui.flp(dp(150), dp(30), Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM));
+        ((FrameLayout.LayoutParams) plat.getLayoutParams()).bottomMargin = dp(8);
+        sprite = new ImageView(a);
+        sprite.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        stage.addView(sprite, Ui.flp(dp(170), dp(170), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+        Sprites.into(sprite, no, Sprites.Kind.ANIM);
+        Ui.hover(sprite, 2200);
+        center.addView(stage, Ui.lp(dp(240), dp(200)));
+        center.addView(Ui.label(a, "NR." + Ui.no(no), 9, Ui.GOLD), Ui.lp(Ui.WRAP, Ui.WRAP));
+        center.addView(Ui.heading(a, m.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
+        center.addView(Ui.text(a, m.optString("genus") + (L.de() && !m.optString("en").equals(m.optString("name")) ? "  ·  " + m.optString("en") : ""), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(Ui.WRAP, Ui.WRAP));
+        LinearLayout types = Ui.row(a);
+        JSONArray ts = m.optJSONArray("types");
+        for (int i = 0; i < ts.length(); i++) types.addView(TypeTag.of(a, ts.optString(i), false), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(3), 0, dp(3), 0));
+        center.addView(types, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
+        LinearLayout acts = Ui.row(a);
+        Key prev = Key.glyph(a, Glyph.PREV, null, 0xFF2B2F38, false, new Runnable() { @Override public void run() { step(-1); } });
+        Key cry = Key.glyph(a, Glyph.SOUND, L.t("Ruf", "Cry"), Ui.BLUE, false, new Runnable() { @Override public void run() { cry(); } });
+        cry.sound(null);
+        Key fight = Key.glyph(a, Glyph.BATTLE, L.t("Konter", "Counter"), 0xFFFF7A1A, false, new Runnable() {
+            @Override public void run() { a.push(new BattleScreen(game, no), MainActivity.Anim.SLIDE); }
+        });
+        Key next = Key.glyph(a, Glyph.NEXT, null, 0xFF2B2F38, false, new Runnable() { @Override public void run() { step(1); } });
+        acts.addView(prev, Ui.lp(dp(52), dp(50)));
+        acts.addView(cry, Ui.margins(Ui.lp(0, dp(50), 1), dp(8), 0, dp(4), 0));
+        acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, dp(8), 0));
+        acts.addView(next, Ui.lp(dp(52), dp(50)));
+        center.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(16), 0, 0));
+        hero.addView(center, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
+        page.addView(hero);
+
+        HorizontalScrollView hs = new HorizontalScrollView(a);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout tr = Ui.row(a);
+        tr.setPadding(dp(12), dp(8), dp(12), dp(4));
+        tabKeys.clear();
+        String[] names = tabs();
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            Key t = Key.text(a, names[i], 0xFF2B3E57, new Runnable() { @Override public void run() { selectTab(k); } });
+            t.setPadding(dp(14), dp(8), dp(14), dp(13));
+            ((TextView) t.getChildAt(0)).setTextSize(14);
+            tabKeys.add(t);
+            tr.addView(t, Ui.margins(Ui.lp(Ui.WRAP, dp(44)), 0, 0, dp(6), 0));
+        }
+        hs.addView(tr);
+        page.addView(hs, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        tabBox = Ui.col(a);
+        tabBox.setPadding(dp(12), dp(8), dp(12), dp(24));
+        page.addView(tabBox);
+        selectTab(tab);
+        if (first) {
+            first = false;
+            a.main.postDelayed(new Runnable() { @Override public void run() { cry(); } }, 380);
+            Ui.enter(center, 80);
+        } else cry();
+    }
+
+    private void cry() {
+        Sound.get().cry(no);
+        a.pulse();
+        if (sprite != null && Ui.motion >= 0.5f) {
+            sprite.animate().scaleX(1.12f).scaleY(0.92f).setDuration(90).withEndAction(new Runnable() {
+                @Override public void run() { sprite.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(4f)).start(); }
+            }).start();
+        }
+    }
+
+    private void selectTab(int k) {
+        boolean changed = k != tab;
+        tab = k;
+        for (int i = 0; i < tabKeys.size(); i++) {
+            Key t = tabKeys.get(i);
+            t.setColor(i == k ? Data.get().primaryColor(no) : 0xFF2B3E57);
+            t.selected(i == k);
+            ((TextView) t.getChildAt(0)).setTextColor(Ui.ink(t.color()));
+        }
+        tabBox.removeAllViews();
+        switch (k) {
+            case 0: info(); break;
+            case 1: moves(); break;
+            case 2: evolutions(); break;
+            case 3: locations(); break;
+            default: tips();
+        }
+        Ui.stagger(tabBox, changed ? 0 : 150, 40);
+    }
+
+    // ------------------------------------------------------------------------------------------------- tabs
+
+    private LinearLayout card(String title) {
+        LinearLayout c = Ui.col(a);
+        c.setBackground(Ui.panel(a));
+        c.setPadding(dp(14), dp(12), dp(14), dp(14));
+        c.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+        if (title != null) c.addView(Ui.label(a, title.toUpperCase(Locale.ROOT), 8, Ui.CYAN), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(12)));
+        return c;
+    }
+
+    private void info() {
+        Data d = Data.get();
+        JSONObject m = d.mon(no);
+        LinearLayout dex = card("Pokédex " + d.game(game).optString("short"));
+        TextView txt = Ui.text(a, "", 16, Ui.TEXT, Ui.REGULAR);
+        txt.setLineSpacing(0, 1.3f);
+        dex.addView(txt);
+        typewriter(txt, m.optJSONObject("dex").optString(game));
+        tabBox.addView(dex);
+
+        LinearLayout facts = card(L.t("Steckbrief", "Profile"));
+        LinearLayout r1 = Ui.row(a);
+        r1.addView(fact(String.format(L.de() ? Locale.GERMAN : Locale.ENGLISH, "%.1f m", m.optDouble("height")), L.t("GRÖSSE", "HEIGHT")), Ui.lp(0, Ui.WRAP, 1));
+        r1.addView(fact(String.format(L.de() ? Locale.GERMAN : Locale.ENGLISH, "%.1f kg", m.optDouble("weight")), L.t("GEWICHT", "WEIGHT")), Ui.lp(0, Ui.WRAP, 1));
+        r1.addView(fact(String.valueOf(m.optInt("catch")), L.t("FANGRATE", "CATCH")), Ui.lp(0, Ui.WRAP, 1));
+        facts.addView(r1);
+        LinearLayout r2 = Ui.row(a);
+        r2.addView(fact(String.valueOf(m.optInt("exp")), L.t("BASIS-EP", "BASE EXP")), Ui.lp(0, Ui.WRAP, 1));
+        r2.addView(fact(m.optString("growth"), L.t("WACHSTUM", "GROWTH")), Ui.lp(0, Ui.WRAP, 2));
+        facts.addView(r2, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
+        tabBox.addView(facts);
+
+        LinearLayout st = card(L.t("Basiswerte", "Base stats"));
+        JSONObject stats = "yellow".equals(game) && m.has("yellow") ? m.optJSONObject("yellow").optJSONObject("stats") : m.optJSONObject("stats");
+        String[][] keys = {{"hp", L.t("KP", "HP")}, {"atk", L.t("ANG", "ATK")}, {"def", L.t("VER", "DEF")}, {"spd", L.t("INI", "SPD")}, {"spc", L.t("SPZ", "SPC")}};
+        int total = 0;
+        for (int i = 0; i < keys.length; i++) {
+            int v = stats.optInt(keys[i][0]);
+            total += v;
+            st.addView(statBar(keys[i][1], v, i));
+        }
+        LinearLayout tr = Ui.row(a);
+        tr.addView(Ui.label(a, L.t("SUMME", "TOTAL"), 7, Ui.DIM), Ui.lp(dp(64), Ui.WRAP));
+        TextView tv = Ui.heading(a, "0", 18);
+        Ui.countUp(tv, total, 150, "");
+        tr.addView(tv);
+        st.addView(tr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        st.addView(Ui.text(a, L.t("Gen 1 kennt nur einen Spezial-Wert: für spezielle Angriffe und deren Abwehr.",
+            "Gen 1 has a single Special stat: for special attacks and defending against them."), 12, Ui.FAINT, Ui.REGULAR), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        tabBox.addView(st);
+
+        LinearLayout eff = card(L.t("Schwächen (Gen 1)", "Weaknesses (Gen 1)"));
+        JSONArray ts = m.optJSONArray("types");
+        JSONObject era = d.era("1");
+        addEff(eff, L.t("Sehr effektiv gegen ", "Super effective against ") + m.optString("name"), era, ts, 2, 99);
+        addEff(eff, L.t("Nicht sehr effektiv", "Not very effective"), era, ts, 0.01, 0.99);
+        addEff(eff, L.t("Keine Wirkung", "No effect"), era, ts, -1, 0.001);
+        tabBox.addView(eff);
+
+        LinearLayout orig = card(L.t("Original-Sprites", "Original sprites"));
+        LinearLayout r = Ui.row(a);
+        r.addView(gbSprite(L.t("Rot / Blau", "Red / Blue"), Sprites.Kind.GB_RB), Ui.lp(0, Ui.WRAP, 1));
+        r.addView(gbSprite(L.t("Gelb", "Yellow"), Sprites.Kind.GB_Y), Ui.lp(0, Ui.WRAP, 1));
+        orig.addView(r);
+        tabBox.addView(orig);
+    }
+
+    private void typewriter(final TextView t, final String s) {
+        if (Ui.motion < 0.5f || s.isEmpty()) { t.setText(s); return; }
+        ValueAnimator va = ValueAnimator.ofInt(0, s.length());
+        va.setDuration(Math.min(1400, s.length() * 11L));
+        va.setStartDelay(200);
+        va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator v) { t.setText(s.substring(0, (int) v.getAnimatedValue())); }
+        });
+        t.setText("");
+        va.start();
+    }
+
+    private View fact(String v, String label) {
+        LinearLayout c = Ui.col(a);
+        c.addView(Ui.text(a, v, 17, Ui.TEXT, Ui.BLACK));
+        c.addView(Ui.label(a, label, 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        return c;
+    }
+
+    /** A stat as a row of lit segments, like a level meter. */
+    private View statBar(String label, int v, int i) {
+        LinearLayout r = Ui.row(a);
+        r.setPadding(0, dp(5), 0, dp(5));
+        r.addView(Ui.label(a, label, 7, Ui.DIM), Ui.lp(dp(40), Ui.WRAP));
+        TextView n = Ui.text(a, "0", 15, Ui.TEXT, Ui.BLACK);
+        Ui.countUp(n, v, 120 + i * 50, "");
+        r.addView(n, Ui.lp(dp(40), Ui.WRAP));
+        final Meter meter = new Meter(v);
+        r.addView(meter, Ui.lp(0, dp(14), 1));
+        ValueAnimator va = ValueAnimator.ofFloat(0, 1);
+        va.setStartDelay(Ui.ms(120 + i * 50));
+        va.setDuration(Ui.ms(700));
+        va.setInterpolator(Ui.DECEL);
+        va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator x) { meter.shown = (float) x.getAnimatedValue(); meter.invalidate(); }
+        });
+        va.start();
+        return r;
+    }
+
+    private final class Meter extends View {
+        final int value;
+        float shown;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Meter(int v) { super(a); value = v; }
+
+        @Override protected void onDraw(Canvas c) {
+            int segs = 20;
+            float gap = dp(2), w = (getWidth() - gap * (segs - 1)) / segs;
+            int lit = Math.round(Math.min(1f, value / 160f) * segs * shown);
+            int col = value < 50 ? 0xFFF06A4D : value < 80 ? 0xFFFFCB05 : value < 110 ? 0xFF3DDC84 : 0xFF5CE1E6;
+            for (int i = 0; i < segs; i++) {
+                p.setColor(i < lit ? Ui.mix(Ui.darker(col, 0.15f), Ui.lighter(col, 0.2f), i / (float) segs) : 0x1AFFFFFF);
+                float x = i * (w + gap);
+                c.drawRoundRect(x, 0, x + w, getHeight(), dp(2), dp(2), p);
+            }
+        }
+    }
+
+    private void addEff(LinearLayout card, String title, JSONObject era, JSONArray ts, double min, double max) {
+        Flow fl = new Flow(a, dp(6));
+        Data d = Data.get();
+        for (String t : d.typeIds(era)) {
+            double f = d.eff(era, t, ts);
+            if (f >= min && f <= max && !(min < 0 && f != 0)) {
+                TextView c = TypeTag.of(a, t, true);
+                if (f >= 4) c.setText(c.getText() + " ×4");
+                fl.addView(c);
+            }
+        }
+        if (fl.getChildCount() == 0) return;
+        card.addView(Ui.text(a, title, 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, dp(8)));
+        card.addView(fl, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+    }
+
+    private View gbSprite(String label, Sprites.Kind k) {
+        LinearLayout c = Ui.col(a);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView i = new ImageView(a);
+        i.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        GradientDrawable bg = Ui.gradient(0xFFE4EED8, 0xFFC9DBB8, GradientDrawable.Orientation.TOP_BOTTOM, dp(8));
+        bg.setStroke(dp(3), 0xFF3A4A35);
+        i.setBackground(bg);
+        i.setPadding(dp(8), dp(8), dp(8), dp(8));
+        Sprites.into(i, no, k);
+        c.addView(i, Ui.lp(dp(120), dp(120)));
+        c.addView(Ui.label(a, label.toUpperCase(Locale.ROOT), 6, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
+        return c;
+    }
+
+    private void moves() {
+        Data d = Data.get();
+        LinearLayout lv = card(L.t("Level-Aufstieg · ", "Level up · ") + ("yellow".equals(game) ? L.t("Gelb", "Yellow") : L.t("Rot/Blau", "Red/Blue")));
+        JSONArray l = d.learn(no, game);
+        for (int i = 0; i < l.length(); i++) {
+            JSONArray e = l.optJSONArray(i);
+            lv.addView(moveRow(e.optInt(0) <= 1 ? "START" : "LV" + e.optInt(0), d.move(e.optInt(1))));
+        }
+        tabBox.addView(lv);
+        LinearLayout tm = card(L.t("TMs und VMs", "TMs and HMs"));
+        JSONArray t = d.tms(no, game);
+        for (int i = 0; i < t.length(); i++) {
+            JSONObject mv = d.moveByTm(t.optString(i));
+            if (mv != null) tm.addView(moveRow(t.optString(i), mv));
+        }
+        if (t.length() == 0) tm.addView(Ui.body(a, L.t("Kann keine TM oder VM lernen.", "Can't learn any TM or HM.")));
+        tabBox.addView(tm);
+    }
+
+    private View moveRow(String left, final JSONObject mv) {
+        LinearLayout r = Ui.row(a);
+        r.setPadding(dp(4), dp(9), dp(4), dp(9));
+        r.addView(Ui.label(a, left, 7, Ui.GOLD), Ui.lp(dp(62), Ui.WRAP));
+        View bar = new View(a);
+        bar.setBackground(Ui.round(Data.get().typeColor(mv.optString("type")), dp(2)));
+        r.addView(bar, Ui.margins(Ui.lp(dp(5), dp(28)), 0, 0, dp(10), 0));
+        LinearLayout c = Ui.col(a);
+        c.addView(Ui.text(a, mv.optString("name"), 15, Ui.TEXT, Ui.BLACK));
+        c.addView(Ui.text(a, Data.get().typeName(mv.optString("type")), 11, Ui.FAINT, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, 0));
+        r.addView(c, Ui.lp(0, Ui.WRAP, 1));
+        int p = mv.optInt("power");
+        r.addView(Ui.text(a, p <= 1 ? "–" : String.valueOf(p), 14, Ui.TEXT, Ui.BLACK), Ui.lp(dp(36), Ui.WRAP));
+        r.addView(Ui.text(a, mv.optInt("acc") + "%", 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(46), Ui.WRAP));
+        r.addView(Ui.text(a, mv.optInt("pp") + L.t(" AP", " PP"), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(48), Ui.WRAP));
+        r.setClickable(true);
+        r.setFocusable(true);
+        r.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF), null, Ui.round(0xFFFFFFFF, dp(8))));
+        r.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Sound.get().sfx("SFX_Press_AB_1"); Sheet.move(a, mv); }
+        });
+        return r;
+    }
+
+    private void evolutions() {
+        Data d = Data.get();
+        int root = no;
+        while (d.mon(root).has("from")) root = d.mon(root).optInt("from");
+        LinearLayout c = card(L.t("Entwicklungsreihe", "Evolution line"));
+        chain(c, root, 0);
+        if (d.mon(root).optJSONArray("evo").length() == 0)
+            c.addView(Ui.body(a, d.name(no) + L.t(" entwickelt sich nicht.", " does not evolve.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, 0));
+        tabBox.addView(c);
+    }
+
+    private void chain(LinearLayout into, int n, int depth) {
+        Data d = Data.get();
+        LinearLayout r = Ui.row(a);
+        r.setPadding(dp(depth * 22), 0, 0, 0);
+        View t = Page.mon(a, n, game, 92, null);
+        if (n == no) {
+            GradientDrawable g = Ui.panel(a, d.primaryColor(n));
+            g.setStroke(dp(2.5f), Ui.GOLD);
+            t.setBackground(g);
+        }
+        r.addView(t);
+        into.addView(r);
+        JSONArray evo = d.mon(n).optJSONArray("evo");
+        for (int i = 0; i < evo.length(); i++) {
+            JSONObject e = evo.optJSONObject(i);
+            String how = "level".equals(e.optString("how")) ? L.t("ab Level ", "at level ") + e.optInt("lv")
+                : "item".equals(e.optString("how")) ? L.t("mit ", "with ") + e.optString("item") : L.t("durch Tausch", "by trade");
+            TextView arrow = Ui.label(a, "▼ " + how.toUpperCase(Locale.ROOT), 7, Ui.GOLD);
+            arrow.setPadding(dp(depth * 22 + 26), dp(8), 0, dp(8));
+            into.addView(arrow);
+            chain(into, e.optInt("to"), depth + (evo.length() > 1 ? 1 : 0));
+        }
+    }
+
+    private void locations() {
+        Data d = Data.get();
+        JSONObject m = d.mon(no);
+        LinearLayout av = card(L.t("Verfügbarkeit", "Availability"));
+        LinearLayout r = Ui.row(a);
+        JSONArray games = d.games();
+        for (int i = 0; i < games.length(); i++) {
+            JSONObject g = games.optJSONObject(i);
+            boolean has = d.has(g.optString("id"), no);
+            int c = Data.color(g.optString("color"));
+            TextView t = Ui.text(a, (has ? "✓ " : "✗ ") + g.optString("short"), 14, has ? Ui.ink(c) : Ui.FAINT, Ui.BLACK);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(0, dp(10), 0, dp(10));
+            t.setBackground(has ? Ui.outline(c, Ui.darker(c, 0.5f), dp(2), dp(8)) : Ui.outline(0, 0x33FFFFFF, dp(1.5f), dp(8)));
+            r.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(3), 0, dp(3), 0));
+        }
+        av.addView(r);
+        tabBox.addView(av);
+        LinearLayout c = card(L.t("Fundorte in ", "Locations in ") + d.game(game).optString("short"));
+        JSONArray list = m.optJSONObject("loc") == null ? null : m.optJSONObject("loc").optJSONArray(game);
+        if (list == null || list.length() == 0) {
+            String why = m.has("from") ? L.t("Entwickle ", "Evolve ") + d.name(m.optInt("from")) + L.t(" oder tausche mit einer anderen Edition.", " or trade with another edition.")
+                : L.t("Nur per Tausch mit einer anderen Edition.", "Only by trading with another edition.");
+            if (no == 151) why = L.t("Mew gab es nur auf offiziellen Events.", "Mew was only given out at official events.");
+            c.addView(Ui.body(a, why));
+        } else {
+            for (int i = 0; i < list.length(); i++) c.addView(locRow(list.optJSONObject(i)));
+            Key show = Key.glyph(a, Glyph.MAP, L.t("Auf der Karte zeigen", "Show on the map"), 0xFF3DDC84, false, new Runnable() {
+                @Override public void run() { a.push(new RegionScreen(game, no), MainActivity.Anim.SLIDE); }
+            });
+            c.addView(show, Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
+        }
+        tabBox.addView(c);
+    }
+
+    private View locRow(JSONObject e) {
+        Data d = Data.get();
+        LinearLayout r = Ui.row(a);
+        r.setPadding(0, dp(8), 0, dp(8));
+        LinearLayout c = Ui.col(a);
+        c.addView(Ui.text(a, d.mapName(e.optString("map")), 15, Ui.TEXT, Ui.BLACK));
+        String sub = Data.method(e.optString("how"));
+        JSONArray lv = e.optJSONArray("lv");
+        if (lv != null && lv.optInt(0) > 0) sub += "  ·  Lv. " + lv.optInt(0) + (lv.optInt(1) != lv.optInt(0) ? "–" + lv.optInt(1) : "");
+        if (e.has("coins")) sub += "  ·  " + e.optInt("coins") + L.t(" Münzen", " coins");
+        if (e.has("give")) sub += "  ·  " + L.t("gegen ", "for ") + d.name(e.optInt("give")) + " (" + e.optString("nick") + ")";
+        if (e.has("note") && !e.optString("note").isEmpty()) sub += "\n" + e.optString("note");
+        c.addView(Ui.body(a, sub), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));
+        r.addView(c, Ui.lp(0, Ui.WRAP, 1));
+        if (e.has("p")) {
+            double p = e.optDouble("p") * 100;
+            TextView pc = Ui.label(a, p >= 10 ? Math.round(p) + "%" : String.format(Locale.ROOT, "%.1f%%", p), 8, Ui.INK);
+            pc.setPadding(dp(8), dp(6), dp(8), dp(6));
+            pc.setBackground(Ui.round(p >= 20 ? Ui.GREEN : p >= 5 ? Ui.GOLD : 0xFFF06A4D, dp(6)));
+            r.addView(pc);
+        }
+        return r;
+    }
+
+    private void tips() {
+        JSONArray t = Data.get().mon(no).optJSONArray("tips");
+        for (int i = 0; t != null && i < t.length(); i++) {
+            LinearLayout c = card(null);
+            LinearLayout r = Ui.row(a);
+            r.setGravity(Gravity.TOP);
+            r.addView(new app.pocketguide.ui.kit.GlyphView(a, Glyph.STAR, Ui.GOLD), Ui.margins(Ui.lp(dp(20), dp(20)), 0, 0, dp(12), 0));
+            TextView x = Ui.text(a, Ui.rich(t.optString(i)), 15, Ui.TEXT, Ui.REGULAR);
+            x.setLineSpacing(0, 1.28f);
+            r.addView(x, Ui.lp(0, Ui.WRAP, 1));
+            c.addView(r);
+            tabBox.addView(c);
+        }
+    }
+}

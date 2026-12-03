@@ -1,0 +1,295 @@
+# Komplettlösung Pokémon Rot, Blau und Gelb.
+# Ein Kapitel beginnt mit "## Titel". Darunter:
+#   @maps KARTE, KARTE        Karten (pret-Konstanten), die das Kapitel als Bild zeigt; Trainer, Items und
+#                             wilde Pokémon dieser Karten listet die App automatisch auf
+#   @boss[rb] / @boss[y] ID   wichtige Kämpfe (KLASSE:Nummer aus data/trainers/parties.asm), ohne [..] für beide
+#   @badge Name               Orden, den es in diesem Kapitel gibt
+#   @music Music_Label        Musik des Kapitels (sonst die der ersten Karte)
+# Text: Absätze, "- " für Listen, "> " für einen Tipp-Kasten, **fett**.
+# Eine Zeile mit [rb] oder [y] am Anfang erscheint nur in diesen Spielen.
+
+## Alabastia: Der Anfang
+@maps PALLET_TOWN, REDS_HOUSE_1F, OAKS_LAB
+@boss[rb] RIVAL1:1, RIVAL1:2, RIVAL1:3
+@boss[y] RIVAL1:1
+@music Music_PalletTown
+Du startest in deinem Zimmer. Am PC im Obergeschoss liegt ein **Trank**, hol ihn dir gleich. Dann geht es nach draußen in Richtung Route 1. Im hohen Gras hält dich Prof. Eich auf und nimmt dich mit in sein Labor.
+[rb]Auf dem Tisch liegen drei Pokébälle: **Bisasam** (Pflanze), **Glumanda** (Feuer) und **Schiggy** (Wasser). Dein Rivale nimmt danach immer das Pokémon, das gegen deines im Vorteil ist.
+[rb]> Tipp: Bisasam macht die ersten beiden Arenen (Rocko, Misty) am leichtesten. Glumanda ist am Anfang am schwersten, wird als Glurak aber sehr stark.
+[y]Bevor du wählen kannst, schnappt sich dein Rivale das Evoli auf dem Tisch. Eich gibt dir stattdessen ein wildes **Pikachu**, das er gerade eingefangen hat. Pikachu bleibt nicht im Pokéball, es läuft hinter dir her. Sprich es an (A-Knopf, wenn du dich umdrehst), dann siehst du, wie es ihm geht.
+[y]> Tipp: Pikachus Laune ist wichtig. Lässt du es oft besiegt werden, sinkt sie. Ist sie hoch, schenkt dir Melanie in Azuria City später ein Bisasam.
+Dein Rivale fordert dich direkt im Labor heraus. Benutze ruhig nur die Normal-Attacke, Status-Attacken bringen hier nichts. Danach geht es nach Norden.
+
+## Route 1 und Vertania City: Eichs Paket
+@maps ROUTE_1, VIRIDIAN_CITY, VIRIDIAN_MART
+@music Music_Routes1
+Auf Route 1 schenkt dir ein Mitarbeiter des Pokémon-Supermarkts einen **Trank**. In Vertania City gibt dir der Verkäufer im Supermarkt **Eichs Paket** mit. Bring es zurück nach Alabastia.
+Prof. Eich gibt dir dafür den **Pokédex**, außerdem bekommst du fünf **Pokébälle**. Bei der Schwester deines Rivalen gibt es die **Karte**.
+Jetzt kannst du im Supermarkt von Vertania City Pokébälle kaufen. Fang auf Route 1 ein **Taubsi** oder **Rattfratz** als zweites Teammitglied.
+> Tipp: Die Arena von Vertania City ist noch verschlossen. Sie ist die letzte, die du besuchst.
+
+## Route 22: Erster Kampf gegen den Rivalen
+@maps ROUTE_22
+@boss[rb] RIVAL1:4, RIVAL1:5, RIVAL1:6
+@boss[y] RIVAL1:2
+Westlich von Vertania City liegt Route 22. Hier wartet dein Rivale, wenn du ihn direkt nach dem Pokédex besuchst. Der Kampf ist freiwillig, bringt aber gutes Geld und Erfahrung.
+Im Gras findest du **Nidoran♂** und **Nidoran♀**. Beide sind starke Partner für den Anfang: mit dem Mondstein entwickeln sie sich zu Nidoking und Nidoqueen.
+[y]In Gelb gibt es hier außerdem **Rattfratz**, **Habitak** und **Menki**.
+
+## Route 2 und der Vertania-Wald
+@maps ROUTE_2, VIRIDIAN_FOREST
+@music Music_Dungeon2
+Nördlich von Vertania City führt Route 2 in den Vertania-Wald. Im Wald gibt es viele Käfersammler, deren Raupen-Pokémon leicht Erfahrung bringen.
+- Gegenstände im Wald: Gegengift, Trank und ein Pokéball, dazu versteckte Items (der Detektor zeigt sie später an).
+[rb]- Hier lebt **Pikachu**, aber selten (etwa 5 %). Mit Pikachu wird Mistys Arena viel leichter.
+> Tipp: Raupy entwickelt sich auf Level 7 zu Safcon und auf Level 10 zu Smettbo. Smettbo lernt früh Konfusion, Schlafpuder und Stachelspore: ein ausgezeichneter Helfer für die ersten Arenen.
+
+## Marmoria City: Rocko und der Felsorden
+@maps PEWTER_CITY, PEWTER_GYM, MUSEUM_1F
+@boss BROCK:1
+@badge Felsorden
+@music Music_Cities1
+Rocko setzt auf Gestein und Boden. Wasser- und Pflanzen-Attacken sind sehr effektiv, Normal-Attacken kaum.
+[rb]- Mit **Bisasam** (Rankenhieb) oder **Schiggy** (Blubber) ist der Kampf leicht.
+[rb]- Mit **Glumanda** trainiere vorher ein Nidoran♂ bis Doppelkick (Level 12) oder fang im Vertania-Wald ein Raupy und entwickle es zu Smettbo (Konfusion).
+[y]- Pikachus Elektro-Attacken wirken gegen Rockos Kleinstein und Onix gar nicht. Fang ein **Nidoran♂** (Doppelkick ab Level 12) oder ein **Menki** (Karateschlag) auf Route 22, oder entwickle ein Raupy zu Smettbo.
+Belohnung: der **Felsorden** (Angriff steigt, VM05 Blitz außerhalb von Kämpfen) und **TM34 Geduld**.
+> Tipp: Das Museum kostet 50 ¥ Eintritt. Das **Altbernstein** liegt hinter dem Hintereingang, den du erst mit VM01 Zerschneider erreichst.
+
+## Route 3 und der Mondberg
+@maps ROUTE_3, MT_MOON_1F, MT_MOON_B1F, MT_MOON_B2F
+@boss[y] ROCKET:42
+@music Music_Routes3
+Route 3 ist voller Trainer. Heile dich im Pokémon-Center vor dem Mondberg; dort verkauft dir ein Mann für 500 ¥ ein **Karpador**. Es wirkt nutzlos, wird aber ab Level 20 zum mächtigen **Garados**.
+Im Mondberg gibt es Zubat, Kleinstein, Sandan und Piepi. Wichtige Gegenstände:
+- Zwei **Mondsteine**: einer liegt sichtbar herum, der zweite ist versteckt.
+- Dazu TMs, Fluchtseile und weitere Items, alle unten in der Liste.
+Am Ende stellt sich dir ein Supernerd in den Weg. Nach dem Sieg darfst du eines von zwei Fossilien nehmen: **Domfossil** (Kabuto) oder **Helixfossil** (Amonitas). Beide werden auf der Zinnoberinsel wiederbelebt.
+[y]Im zweiten Untergeschoss treffen dich zum ersten Mal **Jessie und James** von Team Rocket.
+> Tipp: Spar den Mondstein für Nidorino oder Nidorina. Nidoking und Nidoqueen lernen dafür zwar keine neuen Attacken mehr über Level, sind aber durch TMs enorm vielseitig.
+
+## Route 4 und Azuria City
+@maps ROUTE_4, CERULEAN_CITY
+@boss[rb] RIVAL1:7, RIVAL1:8, RIVAL1:9
+@boss[y] RIVAL1:3
+@music Music_Cities2
+Nach dem Mondberg erreichst du über Route 4 Azuria City. Am Nordrand der Stadt, vor der Brücke, wartet dein Rivale.
+Im Haus im Nordosten wurde eingebrochen: der Rocket-Rüpel dahinter hat **TM28 Schaufler** gestohlen. Du kommst erst nach dem Kampf gegen Misty und den Besuch bei Bill an ihm vorbei.
+[y]Ein Mädchen in Azuria City (Melanie) schenkt dir ein **Bisasam**, wenn Pikachu gut gelaunt ist.
+> Tipp: Im Fahrradladen kostet das Rad 1.000.000 ¥. Keine Sorge, später bekommst du einen Gutschein.
+
+## Nugget-Brücke und Bills Haus
+@maps ROUTE_24, ROUTE_25, BILLS_HOUSE
+@music Music_Routes2
+Auf der Nugget-Brücke nördlich von Azuria City stellen sich dir fünf Trainer nacheinander. Wer alle besiegt, bekommt einen **Nugget** (5.000 ¥ beim Verkauf). Direkt danach versucht ein Rocket-Rüpel dich anzuwerben.
+[y]Am Ende der Brücke bekommst du von einem Jungen ein **Glumanda**.
+Route 25 führt nach Osten zu Bills Haus. Bill hat sich versehentlich in ein Pokémon verwandelt; hilf ihm, dann schenkt er dir das **Bootsticket** für die M.S. Anne.
+> Tipp: Auf Route 24 liegt **TM45 Donnerwelle**, auf Route 25 **TM19 Geowurf** (versteckt sind dort weitere Items).
+
+## Azuria City: Misty und der Quellorden
+@maps CERULEAN_GYM
+@boss MISTY:1
+@badge Quellorden
+Misty setzt auf Wasser. Ihr Sterndu ist schnell und gefährlich: es greift mit Blubbstrahl an und heilt sich mit Genesung.
+[rb]- Pflanze und Elektro sind die beste Wahl: Bisaknosp, Pikachu aus dem Vertania-Wald oder ein Myrapla von Route 24/25 (Rot) bzw. Knofensa (Blau).
+[y]- Pikachu macht hier kurzen Prozess. Achte auf seine Kraftpunkte und benutze Donnerschock.
+Belohnung: der **Quellorden** (Pokémon bis Level 30 gehorchen, VM01 Zerschneider außerhalb von Kämpfen) und **TM11 Blubbstrahl**.
+Danach kannst du am Polizisten vorbei in das ausgeraubte Haus: hinten kommst du zum Rocket-Rüpel mit **TM28 Schaufler**.
+
+## Route 5, 6 und Orania City
+@maps ROUTE_5, DAYCARE, UNDERGROUND_PATH_ROUTE_5, ROUTE_6, VERMILION_CITY, POKEMON_FAN_CLUB
+@music Music_Vermilion
+Südlich von Azuria City liegt die Pension auf Route 5 (ein Pokémon kann dort gegen Geld Level gewinnen). Saffronia City ist noch abgesperrt, nimm den **Tunnelpfad** unter der Stadt hindurch nach Route 6.
+In Orania City wartet die M.S. Anne im Hafen. Im **Pokémon-Fanclub** gibt dir der Vorsitzende nach seiner langen Geschichte den **Rad-Coupon**. Tausche ihn im Fahrradladen in Azuria City gegen das **Fahrrad** ein.
+> Tipp: Im Tauschhaus in Orania City bekommst du für ein Habitak ein **Porenta**, in Gelb gibt es andere Tausche. Ein Angler im Haus nahe dem Pokémon-Center schenkt dir die **Angel**.
+
+## Die M.S. Anne
+@maps SS_ANNE_1F, SS_ANNE_2F, SS_ANNE_B1F, SS_ANNE_CAPTAINS_ROOM, SS_ANNE_1F_ROOMS, SS_ANNE_2F_ROOMS, SS_ANNE_B1F_ROOMS
+@boss[rb] RIVAL2:1, RIVAL2:2, RIVAL2:3
+@boss[y] RIVAL2:1
+@music Music_SSAnne
+Zeig dem Matrosen dein Bootsticket. Die Kabinen sind voller Trainer, Gentlemen und Matrosen; überall liegen Items (unter anderem **TM08 Bodyslam** und **TM44 Erholung**).
+Im zweiten Stock trifft dich dein Rivale, bevor du zum Kapitän kommst. Der Kapitän ist seekrank: reib ihm den Rücken und er gibt dir **VM01 Zerschneider**.
+> Tipp: Verlasse das Schiff erst, wenn du alles erledigt hast. Sobald du es verlässt, legt es ab und kommt nie wieder.
+
+## Orania City: Major Bob und der Donnerorden
+@maps VERMILION_GYM
+@boss LT_SURGE:1
+@badge Donnerorden
+Der kleine Baum vor der Arena lässt sich mit **Zerschneider** fällen. Drinnen musst du zwei Schalter in den Mülleimern finden: der zweite liegt immer direkt neben dem ersten. Liegst du falsch, werden die Schalter neu verteilt.
+Major Bob setzt auf Elektro. **Boden**-Pokémon sind immun: Digda aus der Digda-Höhle (Route 11) oder Sandan sind ideal.
+Belohnung: der **Donnerorden** (Initiative steigt, Fliegen außerhalb von Kämpfen) und **TM24 Donnerblitz**.
+[y]> Tipp: In Gelb schenkt dir Officer Rocky in Orania City nach dem Donnerorden ein **Schiggy**.
+
+## Abstecher: Digda-Höhle und VM05 Blitz
+@maps ROUTE_11, DIGLETTS_CAVE, ROUTE_2_GATE
+@music Music_Dungeon1
+Östlich von Orania City liegt Route 11 mit dem Eingang zur **Digda-Höhle**. Sie führt zurück zu Route 2. Digda und Digdri sind gegen Major Bob perfekt.
+Am Ende von Route 11 wartet im Tor ein Helfer von Prof. Eich: hast du mindestens 30 verschiedene Pokémon gefangen, gibt er dir den **Detektor**. Der Helfer in Route 2 (östliches Tor) gibt dir für 10 Pokémon **VM05 Blitz**, das den Felstunnel ausleuchtet.
+> Tipp: Mit Blitz musst du im Felstunnel nicht blind laufen. Lass es ein schwaches Pokémon lernen, es belegt einen Attackenplatz dauerhaft.
+
+## Route 9, 10 und der Felstunnel
+@maps ROUTE_9, ROUTE_10, ROCK_TUNNEL_POKECENTER, ROCK_TUNNEL_1F, ROCK_TUNNEL_B1F
+@music Music_Dungeon2
+Von Azuria City aus führt Route 9 nach Osten (der Baum lässt sich mit Zerschneider fällen). Vor dem Felstunnel steht ein Pokémon-Center, dahinter liegt der Felstunnel selbst. Wanderer, Pokémaniacs und Jungtrainer warten dort.
+Mit **VM05 Blitz** siehst du den Weg; ohne ist der Tunnel dunkel, aber machbar. Am Südende kommst du nach Lavandia.
+> Tipp: Das Kraftwerk an Route 10 erreichst du erst mit Surfer. Dort wartet später das legendäre Zapdos.
+
+## Lavandia und der Weg nach Prismania City
+@maps LAVENDER_TOWN, ROUTE_8, UNDERGROUND_PATH_WEST_EAST, ROUTE_7, CELADON_CITY
+@music Music_Lavender
+In Lavandia steht der Pokémon-Turm. Ohne Silph Scope kannst du die Geister dort nicht erkennen, komm später wieder. Westlich führt Route 8 zum Tunnelpfad unter Saffronia City hindurch nach Route 7 und Prismania City.
+> Tipp: Die Wachen vor Saffronia City haben Durst. Kauf im Kaufhaus von Prismania City auf dem Dach ein **Tafelwasser** (oder Sprudel, Limonade) und gib ihn einer Wache.
+
+## Prismania City: Kaufhaus und Spielhalle
+@maps CELADON_MART_1F, CELADON_MART_2F, CELADON_MART_4F, CELADON_MART_ROOF, CELADON_MANSION_ROOF_HOUSE, GAME_CORNER, GAME_CORNER_PRIZE_ROOM
+@music Music_Celadon
+Das Kaufhaus ist das größte Geschäft in Kanto. Wichtige Käufe:
+- 2. Stock: verschiedene TMs und Bälle.
+- 4. Stock: Steine für Entwicklungen (Feuer-, Wasser-, Donner-, Blattstein).
+- Dach: Getränke aus den Automaten. Gib dem Mädchen dort ein Getränk für **TM13 Eisstrahl** (Tafelwasser), **TM48 Steinhagel** (Sprudel) und **TM49 Triplette** (Limonade).
+Im Hinterhof der Villa (über den Hintereingang die Treppe hoch) liegt auf dem Tisch ein **Evoli**.
+In der Spielhalle kannst du Münzen gegen Pokémon und TMs tauschen; die Preise unterscheiden sich je nach Edition. Den **Münzkorb** gibt es im Restaurant nebenan.
+> Tipp: Das Plakat ganz hinten in der Spielhalle verbirgt einen Schalter. Drück ihn, dann öffnet sich die Treppe zum Rocket-Versteck.
+
+## Das Rocket-Versteck
+@maps ROCKET_HIDEOUT_B1F, ROCKET_HIDEOUT_B2F, ROCKET_HIDEOUT_B3F, ROCKET_HIDEOUT_B4F
+@boss GIOVANNI:1
+@boss[y] ROCKET:43
+@music Music_Dungeon2
+Das Versteck hat vier Untergeschosse mit Pfeilfeldern, die dich übers Feld schieben. Im vierten Untergeschoss liegt der **Liftöffner**, den ein Rocket-Rüpel fallen lässt; ohne ihn fährt der Aufzug nicht zu Giovanni.
+[y]Kurz vor Giovanni stellen sich dir wieder **Jessie und James** in den Weg.
+Giovanni ist der Boss von Team Rocket. Nach seiner Niederlage bekommst du das **Silph Scope**, mit dem du die Geister im Pokémon-Turm erkennst.
+> Tipp: Das Versteck ist voller nützlicher Items, darunter mehrere TMs. Die Liste unten zeigt alle, auch die versteckten.
+
+## Prismania City: Erika und der Farborden
+@maps CELADON_GYM
+@boss ERIKA:1
+@badge Farborden
+Fälle den Baum am Arenaeingang mit Zerschneider. Erika setzt auf Pflanzen-Pokémon mit Schlaf- und Gift-Attacken.
+- Feuer, Flug, Eis, Gift und Käfer sind effektiv. Glutexo, Tauboga oder ein Fukano aus Route 7/8 (Rot) machen es leicht.
+Belohnung: der **Farborden** (Pokémon bis Level 50 gehorchen, VM04 Stärke außerhalb von Kämpfen) und **TM21 Megasauger**.
+
+## Der Pokémon-Turm in Lavandia
+@maps POKEMON_TOWER_1F, POKEMON_TOWER_2F, POKEMON_TOWER_3F, POKEMON_TOWER_4F, POKEMON_TOWER_5F, POKEMON_TOWER_6F, POKEMON_TOWER_7F
+@boss[rb] RIVAL2:4, RIVAL2:5, RIVAL2:6
+@boss[y] RIVAL2:2, RIVAL2:3, RIVAL2:4, ROCKET:44
+@music Music_PokemonTower
+Mit dem Silph Scope erkennst du die Geister als Nebulak, Alpollo und Gengar. Medien greifen dich auf jedem Stockwerk an. Im fünften Stock ist ein Heilfeld.
+Im sechsten Stock blockiert der Geist einer Tragosso-Mutter den Weg; mit dem Silph Scope kannst du ihn bekämpfen und erlösen. Ganz oben befreist du Mr. Fuji von Team Rocket. Zum Dank schenkt er dir die **Pokéflöte**.
+[y]Im siebten Stock warten **Jessie und James** ein drittes Mal.
+> Tipp: Normal- und Kampf-Attacken treffen Geister nicht. In Gen 1 wirken Geist-Attacken außerdem nicht gegen Psycho-Pokémon (ein Programmierfehler).
+
+## Relaxo, Fahrradweg und der Weg nach Fuchsania City
+@maps ROUTE_12, ROUTE_13, ROUTE_14, ROUTE_15, ROUTE_16, ROUTE_17, ROUTE_18
+@music Music_BikeRiding
+Südlich von Lavandia schläft ein **Relaxo** auf Route 12. Weck es mit der Pokéflöte und fang es (Level 30): es ist eines der stärksten Pokémon im Spiel. Ein zweites Relaxo liegt auf Route 16 westlich von Prismania City.
+Nach Fuchsania City kommst du auf zwei Wegen:
+- über Route 12 bis 15 an der Küste entlang (viele Trainer, Angler auf Route 12 schenkt dir die **Superangel**),
+- oder mit dem Fahrrad über den **Fahrradweg** (Route 16 bis 18) von Prismania City aus.
+> Tipp: Im Haus auf Route 16 (hinter einem Baum) bekommst du **VM02 Fliegen**.
+
+## Fuchsania City und die Safari-Zone
+@maps FUCHSIA_CITY, SAFARI_ZONE_CENTER, SAFARI_ZONE_EAST, SAFARI_ZONE_NORTH, SAFARI_ZONE_WEST, SAFARI_ZONE_SECRET_HOUSE, WARDENS_HOUSE
+@music Music_SafariZone
+In der Safari-Zone kannst du nur mit Safaribällen fangen; Steine machen Pokémon leichter fangbar, aber auch fluchtbereiter, Köder beruhigen sie. Du hast 500 Schritte und 30 Bälle.
+- Im **Geheimhaus** ganz im Westen bekommst du **VM03 Surfer**.
+- Die **Goldzähne** des Wärters liegen im westlichen Bereich. Bring sie ihm nach Fuchsania City, dann gibt er dir **VM04 Stärke**.
+- Seltene Pokémon: Chaneira, Kangama, Sichlor (Rot)/Pinsir (Blau), Tauros, Dratini (angeln).
+> Tipp: In einem Haus in Fuchsania City schenkt dir ein Angler die **Profiangel**.
+
+## Fuchsania City: Koga und der Seelenorden
+@maps FUCHSIA_GYM
+@boss KOGA:1
+@badge Seelenorden
+Kogas Arena hat unsichtbare Wände. Folge dem Weg entlang der Trainer. Koga setzt auf Gift-Pokémon mit Selbstzerstörung und Toxin.
+- Psycho- und Boden-Attacken sind effektiv. Kadabra oder Simsala machen hier kurzen Prozess.
+Belohnung: der **Seelenorden** (Verteidigung steigt, Surfer außerhalb von Kämpfen) und **TM06 Toxin**.
+
+## Saffronia City und Silph Co.
+@maps SAFFRON_CITY, SILPH_CO_1F, SILPH_CO_3F, SILPH_CO_5F, SILPH_CO_7F, SILPH_CO_9F, SILPH_CO_11F
+@boss[rb] RIVAL2:7, RIVAL2:8, RIVAL2:9, GIOVANNI:2
+@boss[y] RIVAL2:5, RIVAL2:6, RIVAL2:7, ROCKET:45, GIOVANNI:2
+@music Music_SilphCo
+Mit dem Getränk lassen dich die Wachen nach Saffronia City. Team Rocket hat Silph Co. besetzt. Das Gebäude hat elf Stockwerke voller Teleportfelder und verschlossener Türen; der **Türöffner** im fünften Stock öffnet sie alle.
+Im siebten Stock schenkt dir ein Angestellter ein **Lapras** (Level 15). Ganz in der Nähe wartet dein Rivale.
+[y]Im 11. Stock blockieren **Jessie und James** ein letztes Mal den Weg.
+Ganz oben stellst du Giovanni ein zweites Mal. Danach gibt dir der Präsident den **Meisterball**, mit dem du jedes Pokémon sicher fängst.
+> Tipp: Spar den Meisterball für Mewtu in der Azuria-Höhle. Die Vögel lassen sich mit Hyperbällen und Geduld fangen.
+
+## Saffronia City: Kampf-Dojo und Sabrina
+@maps FIGHTING_DOJO, SAFFRON_GYM
+@boss SABRINA:1
+@badge Sumpforden
+Im **Kampf-Dojo** neben der Arena darfst du nach dem Sieg über den Karatemeister **Kicklee** oder **Nockchan** wählen.
+Sabrina setzt auf Psycho-Pokémon. Die Arena ist ein Labyrinth aus Teleportfeldern. Psycho-Pokémon haben in Gen 1 kaum Schwächen: Käfer-Attacken sind die einzige effektive Option und schwach.
+- Am besten bringen starke Normal- oder Physische Angreifer mit hohem Level: Relaxo, Tauros oder Kangama mit Bodyslam.
+Belohnung: der **Sumpforden** (Pokémon bis Level 70 gehorchen) und **TM46 Psywelle**.
+> Tipp: In Mr. Psychos Haus in Saffronia City bekommst du **TM29 Psychokinese**.
+
+## Seeschauminseln: Arktos
+@maps ROUTE_19, ROUTE_20, SEAFOAM_ISLANDS_1F, SEAFOAM_ISLANDS_B1F, SEAFOAM_ISLANDS_B2F, SEAFOAM_ISLANDS_B3F, SEAFOAM_ISLANDS_B4F
+@music Music_Dungeon3
+Von Fuchsania City aus surfst du über Route 19 und 20 Richtung Zinnoberinsel. Auf halbem Weg liegen die Seeschauminseln. Im untersten Stockwerk ist die Strömung zu stark: schiebe mit **Stärke** Felsbrocken durch die Löcher, um sie zu stoppen.
+Ganz unten wartet das legendäre Eis-Pokémon **Arktos** auf Level 50.
+> Tipp: Speichere vor dem Kampf. Lähme oder schläfere Arktos ein, dann helfen Hyperbälle.
+
+## Zinnoberinsel: Das Pokémon-Haus
+@maps CINNABAR_ISLAND, POKEMON_MANSION_1F, POKEMON_MANSION_2F, POKEMON_MANSION_3F, POKEMON_MANSION_B1F, CINNABAR_LAB_FOSSIL_ROOM
+@music Music_Cinnabar
+Die Arena der Zinnoberinsel ist verschlossen; der **Geheimschlüssel** liegt im verbrannten Pokémon-Haus. Statuen schalten Türen um, die Tagebucheinträge erzählen die Geschichte von Mewtu.
+Im Labor der Insel werden deine Fossilien wiederbelebt: aus dem Helixfossil wird Amonitas, aus dem Domfossil Kabuto, aus dem Altbernstein Aerodactyl.
+> Tipp: Im Pokémon-Haus liegen unter anderem **TM14 Blizzard** und **TM22 Solarstrahl**.
+
+## Zinnoberinsel: Pyro und der Vulkanorden
+@maps CINNABAR_GYM
+@boss BLAINE:1
+@badge Vulkanorden
+Vor jedem Trainer stellt dir ein Quizautomat eine Frage zu Pokémon. Richtige Antworten öffnen die Tür ohne Kampf.
+Pyro setzt auf Feuer-Pokémon. Wasser, Boden und Gestein sind effektiv: Lapras mit Surfer räumt hier alles ab.
+Belohnung: der **Vulkanorden** (Spezial steigt) und **TM38 Feuersturm**.
+
+## Vertania City: Giovanni und der Erdorden
+@maps VIRIDIAN_GYM
+@boss GIOVANNI:3
+@badge Erdorden
+@music Music_Gym
+Die letzte Arena ist jetzt offen. Ihr Leiter ist Giovanni, der Boss von Team Rocket. Die Arena hat Pfeilfelder wie das Rocket-Versteck.
+Giovanni setzt auf Boden-Pokémon. Wasser-, Pflanzen- und Eis-Attacken sind sehr effektiv.
+Belohnung: der **Erdorden** (alle Pokémon gehorchen) und **TM27 Geofissur**.
+
+## Abstecher: Kraftwerk und Zapdos
+@maps ROUTE_10, POWER_PLANT
+@music Music_Dungeon2
+Surfe von Route 10 aus zum verlassenen **Kraftwerk**. Viele Gegenstände dort sind in Wirklichkeit Voltobal und Lektrobal. Im hintersten Raum wartet das legendäre **Zapdos** auf Level 50.
+> Tipp: Boden-Pokémon sind gegen Zapdos nutzlos, weil es fliegt. Gestein- und Eis-Attacken treffen es gut.
+
+## Route 22, 23 und die Siegesstraße
+@maps ROUTE_22, ROUTE_23, VICTORY_ROAD_1F, VICTORY_ROAD_2F, VICTORY_ROAD_3F
+@boss[rb] RIVAL2:10, RIVAL2:11, RIVAL2:12
+@boss[y] RIVAL2:8, RIVAL2:9, RIVAL2:10
+@music Music_Dungeon3
+Auf Route 22 kommt dir dein Rivale ein letztes Mal vor der Liga entgegen. Auf Route 23 prüfen Wachen alle acht Orden.
+Die Siegesstraße ist eine Höhle mit Felsbrocken, die du mit **Stärke** auf Schalter schiebst. Hier gibt es starke Ass-Trainer, außerdem wartet das legendäre **Lavados** auf Level 50.
+> Tipp: Kaufe vor der Liga im Plateau-Laden viele Top-Tränke und Beleber. Zwischen den Kämpfen der Top Vier kannst du nicht mehr heilen.
+
+## Die Top Vier und der Champ
+@maps INDIGO_PLATEAU_LOBBY, LORELEIS_ROOM, BRUNOS_ROOM, AGATHAS_ROOM, LANCES_ROOM, CHAMPIONS_ROOM
+@boss LORELEI:1, BRUNO:1, AGATHA:1, LANCE:1
+@boss[rb] RIVAL3:1, RIVAL3:2, RIVAL3:3
+@boss[y] RIVAL3:1, RIVAL3:2, RIVAL3:3
+@music Music_IndigoPlateau
+Die Top Vier kämpfen nacheinander, ohne Pause zum Heilen:
+- **Lorelei** (Eis und Wasser): Elektro- und Kampf-Attacken. Vorsicht vor ihrem Lapras.
+- **Bruno** (Kampf und Gestein): Psycho- und Wasser-Attacken.
+- **Agathe** (Geist und Gift): Psycho- und Boden-Attacken. Ihre Gengar sind schnell und schlafen dich gern ein.
+- **Siegfried** (Drache und Flug): Eis-Attacken, besonders gegen Dragonir und Dragoran.
+Danach wartet dein Rivale als Champ. Sein Team ist ausgewogen; stelle dich auf das Starter-Pokémon ein, das gegen deines im Vorteil ist.
+> Tipp: Nach dem Sieg wirst du in der Ruhmeshalle verewigt. Danach öffnet sich die Azuria-Höhle.
+
+## Nach dem Abspann: Azuria-Höhle und Mewtu
+@maps CERULEAN_CAVE_1F, CERULEAN_CAVE_2F, CERULEAN_CAVE_B1F
+@music Music_Dungeon1
+Der Wachposten am Eingang der **Azuria-Höhle** (nördlich von Azuria City, über Wasser) lässt dich nach dem Champ-Titel durch. Hier leben die stärksten wilden Pokémon des Spiels.
+Ganz unten wartet **Mewtu** auf Level 70, das stärkste Pokémon der ersten Generation. Nutze den **Meisterball**.
+> Tipp: Mew ist in keiner Edition regulär erhältlich. Es wurde nur auf Events verteilt.

@@ -1,0 +1,13 @@
+<resources>
+    <color name="bg">#DC0A2D</color>
+    <color name="icon_bg">#DC0A2D</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">#F5C518</item>
+        <item name="android:colorBackgroundFloating">#181A22</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+<!-- A Poké Ball tilted like a compass: the app icon. 108×108 with the safe zone in the middle 66. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="-18" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#FFFFFF" android:pathData="M54,30a24,24 0,0 1,24 24h-15a9,9 0,0 0,-18 0h-15a24,24 0,0 1,24 -24z"/>
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.85" android:pathData="M30,57h15a9,9 0,0 0,18 0h15a24,24 0,0 1,-48 0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M54,48a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z"/>
+    </group>
+    <path android:fillColor="#F5C518" android:pathData="M80,24l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z"/>
+</vector>
