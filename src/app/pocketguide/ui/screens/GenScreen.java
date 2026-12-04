@@ -74,6 +74,11 @@ public final class GenScreen extends Screen {
             for (int i = 0; i < gs.length(); i++) carts.add(teaserCart(gs.optJSONObject(i).optString(L.lang()), color));
         }
         Page.grid(a, col, carts, 3, 12);
+        if (ready) {
+            col.addView(Page.section(a, L.t("Deine Abenteuer", "Your adventures"), color));
+            JSONArray gs = Data.get().games();
+            for (int i = 0; i < gs.length(); i++) col.addView(adventure(gs.optJSONObject(i)), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+        }
         Ui.stagger(col, 60, 60);
         p.reveal();
         return p.scroll;
@@ -83,6 +88,9 @@ public final class GenScreen extends Screen {
         LinearLayout c = Ui.col(a);
         c.setGravity(Gravity.END);
         TextView v = Ui.heading(a, "0", 24);
+        v.setSingleLine(true);
+        v.setGravity(Gravity.END);
+        v.setMinWidth((int) Math.ceil(v.getPaint().measureText(String.valueOf(n))) + dp(2));   // room for the final number while it counts up
         Ui.countUp(v, n, 200, "");
         c.addView(v);
         c.addView(Ui.label(a, label, 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, dp(8)));
@@ -123,6 +131,51 @@ public final class GenScreen extends Screen {
         int done = Prefs.chapter(a, gm.optString("id")) + 1;
         box.addView(Ui.label(a, done + "/" + Data.get().guide().length(), 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
         return box;
+    }
+
+    /** One edition: its mascot (hops and cries when tapped), how far the walkthrough is and the badges. A tap opens it. */
+    private View adventure(final JSONObject gm) {
+        final int c = Data.color(gm.optString("color"));
+        Data d = Data.get();
+        int total = d.guide().length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
+        for (int i = 0; i < done && i < total; i++) if (!d.guide().optJSONObject(i).optString("badge").isEmpty()) badges++;
+        LinearLayout card = Ui.row(a);
+        card.setBackground(Ui.panel(a, c));
+        card.setPadding(dp(8), dp(8), dp(16), dp(8));
+        final Buddy b = new Buddy(a, 84);
+        b.show(gm.optInt("mascot"), false);
+        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { b.hop(); } });
+        card.addView(b, Ui.lp(dp(112), dp(104)));
+        LinearLayout t = Ui.col(a);
+        t.addView(Ui.label(a, L.t("POKÉMON ", "POKÉMON ") + gm.optString("short").toUpperCase(java.util.Locale.ROOT), 7, Ui.HI));
+        String state = done == 0 ? L.t("Noch nicht begonnen", "Not started yet") : done >= total ? L.t("Durchgespielt!", "Finished!")
+            : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + d.guide().optJSONObject(Math.min(total - 1, done)).optString("title");
+        TextView st = Ui.text(a, state, 15, Ui.TEXT, Ui.BLACK);
+        st.setMaxLines(2);
+        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(st, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, dp(8)));
+        FrameLayout track = new FrameLayout(a);
+        track.setBackground(Ui.round(Ui.alpha(c, 0.18f), dp(4)));
+        View fill = new View(a);
+        fill.setBackground(Ui.round(c, dp(4)));
+        fill.setPivotX(0);
+        fill.setScaleX(0);
+        track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
+        fill.animate().scaleX(Math.max(0.02f, done / (float) Math.max(1, total))).setStartDelay(Ui.ms(300)).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
+        t.addView(track, Ui.lp(Ui.MATCH, dp(8)));
+        t.addView(Ui.label(a, done + "/" + total + L.t(" KAPITEL  ·  ", " CHAPTERS  ·  ") + badges + L.t("/8 ORDEN", "/8 BADGES"), 6, Ui.FAINT),
+            Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(6), 0, 0, 0));
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, dp(14))));
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Sound.get().sfx("SFX_Start_Menu_1");
+                a.push(new GameScreen(gm.optString("id")), MainActivity.Anim.REVEAL);
+            }
+        });
+        return card;
     }
 
     private View teaserCart(String name, int color) {
