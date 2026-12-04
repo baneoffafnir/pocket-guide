@@ -47,7 +47,7 @@ public final class DexScreen extends Screen {
     private TextView count;
     private Key typeKey;
     private int centered = -1;
-    private View halo;
+    private View halo, ring;
 
     public DexScreen(String game) { this.game = game; }
 
@@ -112,7 +112,18 @@ public final class DexScreen extends Screen {
         wheel.addFooterView(new Spacer(), null, false);
         wheel.setPadding(dp(34), 0, dp(14), 0);
         wheel.setFriction(android.view.ViewConfiguration.getScrollFriction() * 2.2f);   // short flings: the dial stops where you aim
-        FrameLayout dial = new FrameLayout(a);
+        FrameLayout dial = new FrameLayout(a) {
+            /** The picture in the middle sits on the display's centre line: the rows start half a picture left of it. */
+            @Override protected void onMeasure(int ws, int hs) {
+                int pad = Math.max(dp(34), MeasureSpec.getSize(ws) / 2 - dp(46));
+                if (pad != wheel.getPaddingLeft()) {
+                    wheel.setPadding(pad, 0, dp(14), 0);
+                    FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) halo.getLayoutParams();
+                    hp.leftMargin = pad + dp(46 - BEZEL);
+                }
+                super.onMeasure(ws, hs);
+            }
+        };
         halo = new View(a);
         GradientDrawable hg = new GradientDrawable();
         hg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
@@ -121,7 +132,8 @@ public final class DexScreen extends Screen {
         halo.setBackground(hg);
         FrameLayout.LayoutParams hl = Ui.flp(dp(2 * BEZEL), dp(2 * BEZEL), Gravity.START | Gravity.CENTER_VERTICAL);
         hl.leftMargin = dp(34 + 6 + 40 - BEZEL);
-        dial.addView(new Ring(color), Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
+        ring = new Ring(color);
+        dial.addView(ring, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         dial.addView(halo, hl);
         dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
@@ -199,7 +211,7 @@ public final class DexScreen extends Screen {
 
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (wheel == null || wheel.getHeight() == 0) return;
-            float r = dialRadius(), cx = dp(34 + 46) - r, cy = getHeight() / 2f, b = dp(BEZEL);
+            float r = dialRadius(), cx = wheel.getPaddingLeft() + dp(46) - r, cy = getHeight() / 2f, b = dp(BEZEL);
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(2 * b);
             p.setColor(Ui.alpha(Ui.mix(Ui.LINE, tint, 0.18f), 0.32f));
