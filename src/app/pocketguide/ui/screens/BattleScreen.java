@@ -59,7 +59,7 @@ public final class BattleScreen extends Screen {
         legend.addView(key(TypeWheel.STRONG, L.t("stark gegen", "strong against"), false));
         legend.addView(key(TypeWheel.WEAK, L.t("anfällig für", "weak to"), false));
         legend.addView(key(TypeWheel.NONE, L.t("keine Wirkung", "no effect"), true));
-        col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
+        col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, 0));
         // a Pokémon of the chosen type from this edition hops in; a tap opens its entry
         LinearLayout bb = Ui.col(a);
         bb.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
@@ -76,7 +76,7 @@ public final class BattleScreen extends Screen {
         bb.addView(buddyName, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
         buddyBox = bb;
         bb.setVisibility(View.GONE);
-        col.addView(bb, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, dp(4)));
+        col.addView(bb, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, -dp(32), 0, dp(4)));   // up under the legend: the box keeps room for a hop above
         detail = Ui.col(a);
         col.addView(detail);
         if (mon > 0) wheel.select(Data.get().monTypes(mon).optString(0));
