@@ -107,13 +107,14 @@ public final class MainActivity extends Activity {
     }
 
     private void started(Splash sp) {
-        push(new HomeScreen(), Anim.NONE);
+        Runnable home = new Runnable() { @Override public void run() { push(new HomeScreen(), Anim.NONE); } };
         Runnable after = new Runnable() {
             @Override public void run() {
                 if (!Pret.allReady(MainActivity.this)) push(new SetupScreen(), Anim.FADE);
             }
         };
-        if (sp != null) sp.open(after); else after.run();
+        if (sp != null) sp.open(home, after);
+        else { home.run(); after.run(); }
     }
 
     // ------------------------------------------------------------------------------------------------- frame
