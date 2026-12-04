@@ -17,13 +17,14 @@ import org.json.JSONObject;
 /**
  * The battle helper: a mind map of the types. Pick a type and see what it hits hard, what hits it hard and where
  * nothing happens. The chart follows the generation: Gen 1, Gen 2 to 5 (Dark and Steel) or Gen 6 onwards (Fairy).
+ * The map takes the room; no notes below it.
  * Counters for a single Pokémon live in its Pokédex entry.
  */
 public final class BattleScreen extends Screen {
     private final String game;
     private final int mon;
     private String eraId = "1";
-    private LinearLayout eraRow, detail, notes;
+    private LinearLayout eraRow, detail;
     private TypeWheel wheel;
 
     public BattleScreen(String game, int mon) {
@@ -48,7 +49,7 @@ public final class BattleScreen extends Screen {
         eraRow = Ui.row(a);
         col.addView(eraRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
         wheel = new TypeWheel(a).onPick(new TypeWheel.Pick() { @Override public void picked(String t) { fill(true); } });
-        col.addView(wheel, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), -dp(6), dp(6), -dp(6), 0));
+        col.addView(wheel, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), -dp(8), dp(10), -dp(8), dp(4)));
         LinearLayout legend = Ui.row(a);
         legend.setGravity(android.view.Gravity.CENTER);
         legend.addView(key(TypeWheel.STRONG, L.t("stark gegen", "strong against"), false));
@@ -57,8 +58,6 @@ public final class BattleScreen extends Screen {
         col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
         detail = Ui.col(a);
         col.addView(detail);
-        notes = Ui.col(a);
-        col.addView(notes);
         if (mon > 0) wheel.select(Data.get().monTypes(mon).optString(0));
         eras();
         Ui.stagger(col, 60, 50);
@@ -81,11 +80,6 @@ public final class BattleScreen extends Screen {
         }
         wheel.era(era());
         fill(false);
-        notes.removeAllViews();
-        JSONArray n = era().optJSONObject("notes").optJSONArray(L.lang());
-        if (n == null || n.length() == 0) return;
-        notes.addView(Page.section(a, L.t("Gut zu wissen", "Good to know"), Ui.GOLD));
-        for (int i = 0; i < n.length(); i++) notes.addView(Ui.body(a, "•  " + n.optString(i)), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
     }
 
     /** Below the map: the chosen type's matchups as rows of type keys; a key picks that type. */

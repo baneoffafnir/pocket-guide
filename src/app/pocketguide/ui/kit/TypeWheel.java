@@ -36,7 +36,7 @@ public final class TypeWheel extends View {
     private float[] xs = new float[0], ys = new float[0];
     private String sel;
     private long shownAt, pickedAt;
-    private float cx, cy, ring, nodeR;
+    private float cx, cy, ring, ringY, nodeR;   // ring: horizontal radius, ringY: vertical (an oval, taller than wide)
     private Pick pick;
 
     public TypeWheel(Context c) {
@@ -70,7 +70,7 @@ public final class TypeWheel extends View {
 
     @Override protected void onMeasure(int ws, int hs) {
         int w = MeasureSpec.getSize(ws);
-        setMeasuredDimension(w, w);
+        setMeasuredDimension(w, (int) (w * 1.22f));
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { place(); }
@@ -79,14 +79,19 @@ public final class TypeWheel extends View {
         float w = getWidth(), h = getHeight();
         cx = w / 2;
         cy = h / 2;
-        nodeR = Math.min(Ui.dp(getContext(), 17), (float) (Math.PI * w / 2.6f / Math.max(1, types.length)) * 0.42f);
-        ring = Math.min(w, h) / 2 - nodeR - Ui.dp(getContext(), 50);
+        nodeR = Math.min(Ui.dp(getContext(), 23), (float) (Math.PI * w / 2.3f / Math.max(1, types.length)) * 0.42f);
+        // room for the longest name left and right of the ring
+        text.setTextSize(Ui.dp(getContext(), 13f));
+        float label = 0;
+        for (String t : types) label = Math.max(label, text.measureText(Data.get().typeName(t)));
+        ring = w / 2 - nodeR - Ui.dp(getContext(), 7 + 6) - label;
+        ringY = h / 2 - nodeR - Ui.dp(getContext(), 26);
         xs = new float[types.length];
         ys = new float[types.length];
         for (int i = 0; i < types.length; i++) {
             double a = -Math.PI / 2 + i * 2 * Math.PI / types.length;
             xs[i] = cx + (float) Math.cos(a) * ring;
-            ys[i] = cy + (float) Math.sin(a) * ring;
+            ys[i] = cy + (float) Math.sin(a) * ringY;
         }
     }
 
@@ -121,11 +126,14 @@ public final class TypeWheel extends View {
 
         // the ring itself, softly
         glow.setShader(new RadialGradient(cx, cy, ring + nodeR * 2, new int[]{0x00FFFFFF, 0x10000000, 0x00000000}, new float[]{0.55f, 0.85f, 1f}, Shader.TileMode.CLAMP));
+        c.save();
+        c.scale(1f, ringY / ring, cx, cy);
         c.drawCircle(cx, cy, ring + nodeR * 2, glow);
+        c.restore();
         line.setPathEffect(null);
         line.setStrokeWidth(Ui.dp(getContext(), 1));
         line.setColor(0x14000000);
-        c.drawCircle(cx, cy, ring, line);
+        c.drawOval(cx - ring, cy - ringY, cx + ring, cy + ringY, line);
 
         int si = sel == null ? -1 : index(sel);
         if (si < 0) {   // the whole web, faint
@@ -146,7 +154,7 @@ public final class TypeWheel extends View {
         }
 
         // the nodes
-        text.setTextSize(Ui.dp(getContext(), 10.5f));
+        text.setTextSize(Ui.dp(getContext(), 13f));
         for (int i = 0; i < types.length; i++) {
             String t = types[i];
             float p = Math.max(0, Math.min(1, (intro - i * 0.6f / types.length) / 0.4f));
@@ -173,10 +181,10 @@ public final class TypeWheel extends View {
                 c.drawCircle(xs[i], ys[i], r + Ui.dp(getContext(), 4), line);
             }
             // the name outside the ring
-            double a = Math.atan2(ys[i] - cy, xs[i] - cx);
+            double a = Math.atan2((ys[i] - cy) / ringY, (xs[i] - cx) / ring);
             float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
-            float lr = ring + nodeR + Ui.dp(getContext(), Math.abs(ca) > 0.35f ? 6 : 13);
-            float lx = cx + ca * lr, ly = cy + sa * lr + text.getTextSize() * 0.35f;
+            float gap = nodeR + Ui.dp(getContext(), Math.abs(ca) > 0.35f ? 7 : 14);
+            float lx = xs[i] + ca * gap, ly = ys[i] + sa * gap + text.getTextSize() * 0.35f;
             text.setTextAlign(ca > 0.35f ? Paint.Align.LEFT : ca < -0.35f ? Paint.Align.RIGHT : Paint.Align.CENTER);
             text.setColor(Ui.alpha(i == si ? Ui.darker(col, 0.25f) : Ui.DIM, alpha * Math.min(1, pop)));
             c.drawText(d.typeName(t), lx, ly, text);
@@ -184,7 +192,7 @@ public final class TypeWheel extends View {
         }
 
         // the middle: the chosen type, or a hint
-        text.setTextSize(Ui.dp(getContext(), si < 0 ? 13 : 22));
+        text.setTextSize(Ui.dp(getContext(), si < 0 ? 15 : 28));
         text.setTypeface(si < 0 ? Ui.MEDIUM : Ui.BLACK);
         text.setColor(si < 0 ? Ui.FAINT : Ui.alpha(Ui.darker(d.typeColor(sel), 0.2f), ease));
         String mid = si < 0 ? app.pocketguide.data.L.t("Tippe auf einen Typ", "Tap a type") : d.typeName(sel);
