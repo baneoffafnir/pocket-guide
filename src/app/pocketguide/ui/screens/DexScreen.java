@@ -116,12 +116,12 @@ public final class DexScreen extends Screen {
         halo = new View(a);
         GradientDrawable hg = new GradientDrawable();
         hg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        hg.setGradientRadius(dp(62));
+        hg.setGradientRadius(dp(BEZEL));
         hg.setColors(new int[]{0, 0});
         halo.setBackground(hg);
-        FrameLayout.LayoutParams hl = Ui.flp(dp(124), dp(124), Gravity.START | Gravity.CENTER_VERTICAL);
-        hl.leftMargin = dp(34 + 6 + 40 - 62);
-        dial.addView(new Ring(), Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
+        FrameLayout.LayoutParams hl = Ui.flp(dp(2 * BEZEL), dp(2 * BEZEL), Gravity.START | Gravity.CENTER_VERTICAL);
+        hl.leftMargin = dp(34 + 6 + 40 - BEZEL);
+        dial.addView(new Ring(color), Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         dial.addView(halo, hl);
         dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
@@ -184,30 +184,41 @@ public final class DexScreen extends Screen {
     /** The dial's radius: a real circle whose centre lies left of the display, so its right half runs along the list. */
     private float dialRadius() { return wheel.getHeight() * 0.62f; }
 
-    /** The ring the pictures run on, with a notch where the chosen entry sits. Drawn behind the list. */
+    /** Half the width of the bezel: the band of the dial the pictures sit in, centred on the circle through them. */
+    private static final int BEZEL = 44;
+
+    /**
+     * The bezel the pictures run in, like the ring of a watch: a softly tinted band between two circles, centred on
+     * the circle the pictures' centres follow, with ticks on its outer edge between the entries. Drawn behind the list.
+     */
     private final class Ring extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int tint;
 
-        Ring() { super(a); p.setStyle(android.graphics.Paint.Style.STROKE); }
+        Ring(int tint) { super(a); this.tint = tint; }
 
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (wheel == null || wheel.getHeight() == 0) return;
-            float r = dialRadius(), cx = dp(34 + 46) - r, cy = getHeight() / 2f;
+            float r = dialRadius(), cx = dp(34 + 46) - r, cy = getHeight() / 2f, b = dp(BEZEL);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(2 * b);
+            p.setColor(Ui.alpha(Ui.mix(Ui.LINE, tint, 0.18f), 0.32f));
+            c.drawCircle(cx, cy, r, p);   // the band
             p.setStrokeWidth(dp(2));
-            p.setColor(Ui.alpha(Ui.LINE, 0.9f));
-            c.drawCircle(cx, cy, r, p);
+            p.setColor(Ui.alpha(Ui.LINE, 0.95f));
+            c.drawCircle(cx, cy, r + b, p);
             p.setStrokeWidth(dp(1));
-            p.setColor(Ui.alpha(Ui.LINE, 0.6f));
-            c.drawCircle(cx, cy, r - dp(56), p);
-            // ticks between the entries, like the bezel of a watch
+            p.setColor(Ui.alpha(Ui.LINE, 0.7f));
+            c.drawCircle(cx, cy, r - b, p);
+            // ticks between the entries on the outer edge, like the bezel of a watch
             p.setStrokeWidth(dp(2));
             p.setColor(Ui.alpha(Ui.FAINT, 0.35f));
             for (int i = -8; i <= 8; i++) {
                 float y = i * dp(ROW) + dp(ROW) / 2f;
                 if (Math.abs(y) >= r) continue;
                 double th = Math.asin(y / r);
-                float x0 = cx + (float) Math.cos(th) * (r - dp(6)), y0 = cy + (float) Math.sin(th) * (r - dp(6));
-                float x1 = cx + (float) Math.cos(th) * (r + dp(6)), y1 = cy + (float) Math.sin(th) * (r + dp(6));
+                float x0 = cx + (float) Math.cos(th) * (r + b - dp(9)), y0 = cy + (float) Math.sin(th) * (r + b - dp(9));
+                float x1 = cx + (float) Math.cos(th) * (r + b), y1 = cy + (float) Math.sin(th) * (r + b);
                 c.drawLine(x0, y0, x1, y1, p);
             }
         }
@@ -341,7 +352,7 @@ public final class DexScreen extends Screen {
         final FrameLayout root = new FrameLayout(a);
         final LinearLayout card = Ui.row(a);
         final ImageView img = new ImageView(a);
-        final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 21, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 6, Ui.INK);
+        final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 21, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 5, Ui.INK);
         final TextView types = Ui.text(a, "", 12, Ui.DIM, Ui.CONDENSED);
         int mon, color, pos;
         float lit = -1;
@@ -354,16 +365,18 @@ public final class DexScreen extends Screen {
             img.setScaleType(ImageView.ScaleType.FIT_CENTER);
             card.addView(img, Ui.lp(dp(80), dp(80)));
             LinearLayout t = Ui.col(a);
-            t.addView(no);
+            LinearLayout line = Ui.row(a);   // number, and the trade or event tag right after it
+            line.addView(no);
+            badge.setPadding(dp(5), dp(3), dp(5), dp(3));
+            badge.setBackground(Ui.round(Ui.GOLD, dp(4)));
+            line.addView(badge, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
+            t.addView(line);
             name.setSingleLine(true);
             t.addView(name, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, dp(3)));
             types.setLetterSpacing(0.06f);
             types.setSingleLine(true);
             t.addView(types);
-            card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(16), 0, 0, 0));
-            badge.setPadding(dp(6), dp(4), dp(6), dp(4));
-            badge.setBackground(Ui.round(Ui.GOLD, dp(4)));
-            card.addView(badge);
+            card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(22), 0, 0, 0));
             root.setClickable(true);
             root.setFocusable(true);
             root.setOnClickListener(new View.OnClickListener() {
