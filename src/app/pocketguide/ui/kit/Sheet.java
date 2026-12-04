@@ -22,7 +22,7 @@ public final class Sheet {
         dim.setClickable(true);
         final LinearLayout card = Ui.col(a);
         GradientDrawable g = Ui.gradient(Ui.PANEL2, Ui.SCREEN2, GradientDrawable.Orientation.TOP_BOTTOM, Ui.dp(a, 18));
-        g.setStroke(Ui.dp(a, 2), Ui.CYAN & 0x66FFFFFF);
+        g.setStroke(Ui.dp(a, 1.5f), Ui.LINE);
         card.setBackground(g);
         card.setPadding(Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 18), Ui.dp(a, 30));
         View grip = new View(a);

@@ -52,7 +52,7 @@ public final class MapScreen extends Screen {
 
     @Override protected View create() {
         FrameLayout f = new FrameLayout(a);
-        f.setBackgroundColor(0xFF070B11);
+        f.setBackgroundColor(Ui.SCREEN);
         pan = new PanView(a);
         f.addView(pan);
         final LinearLayout legend = Ui.row(a);
@@ -60,8 +60,8 @@ public final class MapScreen extends Screen {
         legend.addView(key(0xFFE3350D, L.t("Trainer", "Trainer")));
         legend.addView(key(0xFFF5C518, "Item"));
         legend.addView(key(0xFF3FA9F5, "Pokémon"));
-        legend.addView(key(0x99FFFFFF, L.t("versteckt", "hidden")));
-        legend.setBackground(Ui.outline(0xE60C1724, Ui.LINE, dp(1.5f), dp(10)));
+        legend.addView(key(Ui.FAINT, L.t("versteckt", "hidden")));
+        legend.setBackground(Ui.outline(0xF2FFFFFF, Ui.LINE, dp(1.5f), dp(10)));
         legend.setPadding(dp(12), dp(8), dp(12), dp(8));
         f.addView(legend, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         ((FrameLayout.LayoutParams) legend.getLayoutParams()).bottomMargin = dp(12);
