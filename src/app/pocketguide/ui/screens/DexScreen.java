@@ -47,6 +47,7 @@ public final class DexScreen extends Screen {
     private TextView count;
     private Key typeKey;
     private int centered = -1;
+    private View halo;
 
     public DexScreen(String game) { this.game = game; }
 
@@ -109,8 +110,20 @@ public final class DexScreen extends Screen {
         // spacers above and below, half a wheel high: the first and last entry can reach the middle
         wheel.addHeaderView(new Spacer(), null, false);
         wheel.addFooterView(new Spacer(), null, false);
-        wheel.setPadding(dp(14), 0, dp(14), 0);
-        col.addView(wheel, Ui.lp(Ui.MATCH, 0, 1));
+        wheel.setPadding(dp(34), 0, dp(14), 0);
+        wheel.setFriction(android.view.ViewConfiguration.getScrollFriction() * 2.2f);   // short flings: the dial stops where you aim
+        FrameLayout dial = new FrameLayout(a);
+        halo = new View(a);
+        GradientDrawable hg = new GradientDrawable();
+        hg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        hg.setGradientRadius(dp(62));
+        hg.setColors(new int[]{0, 0});
+        halo.setBackground(hg);
+        FrameLayout.LayoutParams hl = Ui.flp(dp(124), dp(124), Gravity.START | Gravity.CENTER_VERTICAL);
+        hl.leftMargin = dp(34 + 6 + 40 - 62);
+        dial.addView(halo, hl);
+        dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
+        col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
         filter();
         return col;
     }
@@ -129,34 +142,84 @@ public final class DexScreen extends Screen {
         }
     }
 
-    /** Shapes the rows like a drum: full size in the middle, smaller, fainter and tilted further away. */
+    /**
+     * Turns the rows around a dial like a list on a round watch: the row in the middle sits furthest out and is the
+     * big one; rows above and below run along a half circle whose centre lies left of the display, turn with it,
+     * shrink and fade. Every row that reaches the middle clicks.
+     */
     private void bend() {
-        int mid = wheel.getHeight() / 2;
+        int h = wheel.getHeight(), mid = h / 2;
         if (mid == 0) return;
+        float r = h * 0.56f;
         int best = -1, bestD = Integer.MAX_VALUE;
         for (int i = 0; i < wheel.getChildCount(); i++) {
             View c = wheel.getChildAt(i);
-            float center = c.getTop() + c.getHeight() / 2f;
-            float d = Math.max(-1f, Math.min(1f, (center - mid) / (float) mid));
-            float ad = Math.abs(d);
-            c.setScaleX(1f - 0.14f * ad * ad - 0.04f * ad);
-            c.setScaleY(1f - 0.12f * ad);
-            c.setAlpha(1f - 0.6f * ad * ad);
-            c.setRotationX(-d * 24f);
-            c.setCameraDistance(dp(900));
+            float dy = c.getTop() + c.getHeight() / 2f - mid;
+            float th = Math.max(-1.45f, Math.min(1.45f, dy / r));   // the distance along the dial, as an angle
+            float ath = Math.abs(th);
+            c.setPivotX(dp(40));
+            c.setPivotY(c.getHeight() / 2f);
+            c.setTranslationY((float) (r * Math.sin(th)) - dy);
+            c.setTranslationX((float) (r * 0.5f * (Math.cos(th) - 1)));
+            c.setRotation((float) Math.toDegrees(th) * 0.4f);
+            float sc = 1f - 0.32f * Math.min(1f, ath / 1.1f);
+            c.setScaleX(sc);
+            c.setScaleY(sc);
+            c.setAlpha(Math.max(0f, 1f - 0.9f * (ath / 1.2f) * (ath / 1.2f)));
             Object tag = c.getTag();
             if (!(tag instanceof Cell)) continue;
-            int dd = (int) Math.abs(center - mid);
+            int dd = (int) Math.abs(dy);
             if (dd < bestD) { bestD = dd; best = ((Cell) tag).pos; }
-            ((Cell) tag).focus(1f - Math.min(1f, ad * 3f));
+            ((Cell) tag).focus(1f - Math.min(1f, ath * 3.2f));
         }
         if (best != centered) {
-            if (centered >= 0) wheel.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            if (centered >= 0 && best >= 0) tick();
             centered = best;
+            if (best >= 0 && best < shown.size()) halo(Data.get().primaryColor(shown.get(best)));
         }
     }
 
-    /** After a fling, the wheel comes to rest with an entry in the middle. */
+    private long lastTick;
+
+    /** A dry click and a haptic tick for each row that passes the middle; a fast fling does not rattle. */
+    private void tick() {
+        long now = android.os.SystemClock.uptimeMillis();
+        wheel.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        if (now - lastTick < 45) return;
+        lastTick = now;
+        Sound.get().sfx("SFX_Noise_Instrument01_1");
+    }
+
+    private int haloColor;
+
+    /** The soft disc behind the picture in the middle takes the colour of the Pokémon on it. */
+    private void halo(final int color) {
+        if (halo == null || color == haloColor) return;
+        final int from = haloColor == 0 ? color : haloColor;
+        haloColor = color;
+        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(Ui.ms(180));
+        v.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(android.animation.ValueAnimator an) {
+                int c = Ui.mix(from, color, (Float) an.getAnimatedValue());
+                ((GradientDrawable) halo.getBackground()).setColors(new int[]{Ui.alpha(Ui.lighter(c, 0.25f), 0.55f), Ui.alpha(c, 0f)});
+            }
+        });
+        v.start();
+    }
+
+    /** Turns the dial until row pos sits in the middle. */
+    private void scrollTo(int pos) {
+        for (int i = 0; i < wheel.getChildCount(); i++) {
+            View c = wheel.getChildAt(i);
+            Object tag = c.getTag();
+            if (tag instanceof Cell && ((Cell) tag).pos == pos) {
+                wheel.smoothScrollBy(c.getTop() + c.getHeight() / 2 - wheel.getHeight() / 2, (int) Ui.ms(220));
+                return;
+            }
+        }
+    }
+
+    /** After a fling, the wheel snaps quickly onto the row nearest the middle. */
     private void settle() {
         if (centered < 0 || centered >= shown.size()) return;
         View c = null;
@@ -166,7 +229,7 @@ public final class DexScreen extends Screen {
         }
         if (c == null) return;
         int off = c.getTop() + c.getHeight() / 2 - wheel.getHeight() / 2;
-        if (Math.abs(off) > dp(2)) wheel.smoothScrollBy(off, (int) Ui.ms(220));
+        if (Math.abs(off) > dp(1)) wheel.smoothScrollBy(off, (int) Ui.ms(140));
     }
 
     private void pickType() {
@@ -239,37 +302,39 @@ public final class DexScreen extends Screen {
         }
     }
 
-    /** One entry: picture, number, name, types, and a badge when it is only available by trade. */
+    /** One entry, without a card: picture, number, name and the types as coloured words. */
     private final class Cell {
         final FrameLayout root = new FrameLayout(a);
         final LinearLayout card = Ui.row(a);
         final ImageView img = new ImageView(a);
-        final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 19, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 6, Ui.INK);
-        final LinearLayout types = Ui.row(a);
+        final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 21, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 6, Ui.INK);
+        final TextView types = Ui.text(a, "", 12, Ui.DIM, Ui.CONDENSED);
         int mon, color, pos;
         float lit = -1;
 
         Cell() {
             root.setTag(this);
             root.setLayoutParams(new AbsListView.LayoutParams(AbsListView.LayoutParams.MATCH_PARENT, dp(ROW)));
-            card.setPadding(dp(10), 0, dp(14), 0);
-            root.addView(card, Ui.flp(Ui.MATCH, dp(ROW - 10), Gravity.CENTER_VERTICAL));
+            card.setPadding(dp(6), 0, dp(10), 0);
+            root.addView(card, Ui.flp(Ui.MATCH, dp(ROW - 6), Gravity.CENTER_VERTICAL));
             img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.addView(img, Ui.lp(dp(72), dp(72)));
+            card.addView(img, Ui.lp(dp(80), dp(80)));
             LinearLayout t = Ui.col(a);
             t.addView(no);
             name.setSingleLine(true);
-            t.addView(name, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, dp(6)));
+            t.addView(name, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, dp(3)));
+            types.setLetterSpacing(0.06f);
+            types.setSingleLine(true);
             t.addView(types);
-            card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(12), 0, 0, 0));
+            card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(16), 0, 0, 0));
             badge.setPadding(dp(6), dp(4), dp(6), dp(4));
             badge.setBackground(Ui.round(Ui.GOLD, dp(4)));
             card.addView(badge);
             root.setClickable(true);
             root.setFocusable(true);
-            card.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, dp(16))));
             root.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
+                    if (pos != centered) { scrollTo(pos); return; }   // a row off the middle first turns to the middle
                     Sound.get().sfx("SFX_Press_AB_1");
                     MonScreen.open(a, game, mon, img, new ArrayList<Integer>(shown));
                 }
@@ -283,24 +348,32 @@ public final class DexScreen extends Screen {
             color = Data.get().primaryColor(n);
             no.setText("NR." + Ui.no(n));
             name.setText(m.optString("name"));
-            types.removeAllViews();
+            android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
             JSONArray ts = m.optJSONArray("types");
-            for (int i = 0; i < ts.length(); i++) types.addView(TypeTag.of(a, ts.optString(i), true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(5), 0));
+            for (int i = 0; i < ts.length(); i++) {
+                String t = ts.optString(i);
+                if (i > 0) sb.append("   ");
+                int st = sb.length();
+                sb.append("● ").append(Data.get().typeName(t).toUpperCase(Locale.ROOT));
+                sb.setSpan(new android.text.style.ForegroundColorSpan(Ui.darker(Data.get().typeColor(t), 0.1f)), st, st + 1, 0);
+            }
+            types.setText(sb);
             boolean has = Data.get().has(game, n);
             badge.setVisibility(has ? View.GONE : View.VISIBLE);
             badge.setText(n == 151 ? "EVENT" : L.t("TAUSCH", "TRADE"));
-            Sprites.into(img, n, Sprites.Kind.STATIC);
+            Sprites.into(img, n, Sprites.Kind.THUMB);
             focus(0f);
         }
 
-        /** 1 = in the middle of the wheel: tinted card with a strong rim. */
+        /** 1 = in the middle of the dial: full ink, a bigger picture. */
         void focus(float f) {
             if (Math.abs(f - lit) < 0.02f) return;
             lit = f;
-            GradientDrawable g = Ui.gradient(Ui.mix(Ui.PANEL, color, 0.08f + 0.22f * f), Ui.mix(Ui.SCREEN2, color, 0.03f + 0.08f * f), GradientDrawable.Orientation.LEFT_RIGHT, dp(16));
-            g.setStroke(dp(1.5f + 1.5f * f), Ui.mix(Ui.LINE, color, 0.35f + 0.5f * f));
-            card.setBackground(g);
-            card.setElevation(dp(1 + 5 * f));
+            name.setTextColor(Ui.mix(Ui.DIM, Ui.TEXT, f));
+            no.setTextColor(Ui.mix(Ui.FAINT, Ui.HI, f));
+            float s = 0.86f + 0.14f * f;
+            img.setScaleX(s);
+            img.setScaleY(s);
         }
     }
 }
