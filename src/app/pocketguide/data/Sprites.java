@@ -29,8 +29,11 @@ import java.util.concurrent.TimeUnit;
  * sprites repository (pinned commit) and are kept on disk; the original Game Boy sprites come from the pret archive.
  */
 public final class Sprites {
-    /** HD: smooth 512 px renders (Pokémon HOME) for the Pokédex entry; ANIM and STATIC: Black/White pixel sprites. */
-    public enum Kind { HD, ANIM, STATIC, ART, GB_RB, GB_Y }
+    /**
+     * HD: smooth 512 px renders (Pokémon HOME), the Pokédex entry; THUMB: the same render at 256 px for lists and
+     * tiles, so every picture of a Pokémon looks alike; ANIM and STATIC: Black/White pixel sprites (fallbacks).
+     */
+    public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
     /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
@@ -51,7 +54,7 @@ public final class Sprites {
 
     public static String url(Kind k, int no) {
         switch (k) {
-            case HD: return BASE + "other/home/" + no + ".png";
+            case HD: case THUMB: return BASE + "other/home/" + no + ".png";
             case ANIM: return BASE + "versions/generation-v/black-white/animated/" + no + ".gif";
             case STATIC: return BASE + "versions/generation-v/black-white/" + no + ".png";
             default: return BASE + "other/official-artwork/" + no + ".png";
@@ -59,6 +62,7 @@ public final class Sprites {
     }
 
     public static File file(Kind k, int no) {
+        if (k == Kind.THUMB) k = Kind.HD;   // one file, two sizes in memory
         File d = new File(app.getFilesDir(), "sprites");
         d.mkdirs();
         return new File(d, k.name().toLowerCase(java.util.Locale.ROOT) + "_" + no + (k == Kind.ANIM ? ".gif" : ".png"));
@@ -91,17 +95,21 @@ public final class Sprites {
         v.setTag(key);
         Bitmap hit = MEM.get(key);
         if (hit != null && kind != Kind.ANIM) { show(v, new BitmapDrawable(v.getResources(), hit), kind, false); return; }
-        v.setImageDrawable(null);
+        // the entry opens with the list's smaller copy of the same render: the switch to the full size is invisible
+        Bitmap thumb = kind == Kind.HD ? MEM.get(Kind.THUMB + ":" + no) : null;
+        final boolean quiet = thumb != null;
+        if (thumb != null) show(v, new BitmapDrawable(v.getResources(), thumb), kind, false);
+        else v.setImageDrawable(null);
         POOL.execute(new Runnable() {
             @Override public void run() {
                 Drawable d = load(kind, no, v.getContext());
-                if (d == null && kind == Kind.HD) d = load(Kind.ANIM, no, v.getContext());
-                if (d == null && (kind == Kind.ANIM || kind == Kind.HD)) d = load(Kind.STATIC, no, v.getContext());
+                if (d == null && (kind == Kind.HD || kind == Kind.THUMB)) d = load(Kind.ANIM, no, v.getContext());
+                if (d == null && (kind == Kind.ANIM || kind == Kind.HD || kind == Kind.THUMB)) d = load(Kind.STATIC, no, v.getContext());
                 final Drawable fd = d;
                 MAIN.post(new Runnable() {
                     @Override public void run() {
                         if (!key.equals(v.getTag()) || fd == null) return;
-                        show(v, fd, kind, true);
+                        show(v, fd, kind, !quiet);
                     }
                 });
             }
@@ -109,7 +117,7 @@ public final class Sprites {
     }
 
     private static void show(ImageView v, Drawable d, Kind kind, boolean fade) {
-        if (d instanceof BitmapDrawable) ((BitmapDrawable) d).setFilterBitmap(kind == Kind.ART || kind == Kind.HD);
+        if (d instanceof BitmapDrawable) ((BitmapDrawable) d).setFilterBitmap(kind == Kind.ART || kind == Kind.HD || kind == Kind.THUMB);
         v.setImageDrawable(d);
         if (d instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) d).start();
         if (fade) {
@@ -139,6 +147,7 @@ public final class Sprites {
                 return d;
             }
             BitmapFactory.Options o = new BitmapFactory.Options();
+            if (kind == Kind.THUMB) o.inSampleSize = 2;
             Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
             if (b == null) return null;
             if (kind == Kind.STATIC) b = Bitmap.createScaledBitmap(b, b.getWidth() * 2, b.getHeight() * 2, false);

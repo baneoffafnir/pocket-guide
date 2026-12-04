@@ -63,7 +63,7 @@ public final class GameScreen extends Screen {
         hero.addView(ht);
         ImageView mascot = new ImageView(a);
         mascot.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        Sprites.into(mascot, g.optInt("mascot"), Sprites.Kind.ANIM);
+        Sprites.into(mascot, g.optInt("mascot"), Sprites.Kind.THUMB);
         hero.addView(mascot, Ui.flp(dp(130), dp(130), Gravity.END | Gravity.CENTER_VERTICAL));
         Ui.hover(mascot, 2200);
         col.addView(hero);

@@ -105,7 +105,7 @@ final class Page {
         c.setBackground(Ui.panel(a, Data.get().primaryColor(no)));
         final ImageView i = new ImageView(a);
         i.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        Sprites.into(i, no, Sprites.Kind.STATIC);
+        Sprites.into(i, no, Sprites.Kind.THUMB);
         c.addView(i, Ui.lp(Ui.dp(a, sizeDp - 10), Ui.dp(a, sizeDp - 10)));
         TextView t = Ui.text(a, Data.get().name(no), 12, Ui.TEXT, Ui.BOLD);
         t.setGravity(android.view.Gravity.CENTER);
