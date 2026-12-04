@@ -78,9 +78,10 @@ public final class MainActivity extends Activity {
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.SHELL_LIGHT, Ui.SHELL, Ui.SHELL_DARK}));
         buildFrame();
         setContentView(root);
+        immersive();
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
-                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets i = in.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
                 insetTop = i.top; insetBottom = i.bottom; insetLeft = i.left; insetRight = i.right;
                 layoutFrame();
                 for (Runnable r : new ArrayList<Runnable>(insetListeners)) r.run();
@@ -445,6 +446,19 @@ public final class MainActivity extends Activity {
         toast.animate().alpha(1f).translationY(0).setDuration(Ui.ms(200)).setInterpolator(Ui.DECEL).withEndAction(new Runnable() {
             @Override public void run() { toast.animate().alpha(0f).setStartDelay(2400).setDuration(Ui.ms(300)).start(); }
         }).start();
+    }
+
+    /** Fullscreen: status and navigation bars stay hidden; a swipe from the edge shows them briefly. */
+    private void immersive() {
+        android.view.WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsets.Type.systemBars());
+    }
+
+    @Override public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if (focus) immersive();
     }
 
     @Override protected void onResume() {
