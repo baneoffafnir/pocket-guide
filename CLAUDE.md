@@ -9,7 +9,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 - No Gradle. `./build.sh` compiles with javac/d8/aapt2 from `~/Android` (JDK 21, SDK 36). See README for all modes.
 - `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py), `types.json` (tools/types.py) and
-  `world.json` (tools/frlg.py). The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
+  `world.json` (tools/kanto.py). The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
   is reproducible: unchanged sources give an identical diff.
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
@@ -63,21 +63,21 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
   scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
 - `DexScreen` is a watch-style dial: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
-  `setSelectionFromTop`); `bend()` slides rows sideways onto a true circle (`dialRadius()`, centre left of the display,
+  `setSelectionFromTop`); `bend()` slides rows sideways onto a true circle (`dialRadius()`, centre left of the display; the middle picture sits on the display's centre line, padding set in the dial's `onMeasure`,
   drawn by `Ring` as a tinted bezel band centred on the pictures, ticks on its outer edge; no rotation, text stays
   level), rows have no cards, the trade/event tag follows the number;
   higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
-- Region map: `tools/frlg.py` walks pret/pokefirered's map connections from Pallet Town and writes positions, sizes,
-  layout and tileset paths of Kanto's outdoor maps to `assets/data/world.json` (ids mapped to Gen 1 constants, e.g.
-  `ROUTE_21`; Route 21 has two parts). `World` downloads tiles.png (4-bit indexed, decoded by its own PNG reader),
-  palettes (0-6 primary, 7-12 secondary), metatiles.bin and map.bin into `files/frlg/<sha>`, renders blocks (8 tile
-  entries, bottom then top layer) and the animated tiles (water 416, shore 464, flowers 508). `overview()` reduces
-  each block to a flat class color (cached as `overview2.png`). `WorldView` draws the overview, cross-fades to the
-  detailed maps with a smooth step from 4 to 12 px per block (rendered ahead from 2.5 px, overview fills gaps),
-  draws animated blocks per 133 ms step, flings, and `flyTo()` follows van Wijk/Nuij (zoom out, glide, zoom in).
-  No allocations in `onDraw`. `RegionScreen` places dungeons by a least-squares fit from Town Map coordinates.
-- Dungeons: `frlg.py` also writes `dungeons` (floors of the region's non-town places, Gen 1 ids, FRLG layouts);
-  their tilesets are not in the initial download, `World.fetch(area)` gets them when `DungeonScreen` opens a floor.
+- Region map: Kanto as in Red/Blue and Yellow (not FireRed/LeafGreen, whose maps are all redrawn and larger).
+  `tools/kanto.py` walks pokered's map connections from Pallet Town and writes positions and sizes in steps (16 px,
+  a block is 2×2 steps), the .blk/.bst/tileset paths, the tile animation and the Super Game Boy palette of each map
+  (`SetPal_Overworld` rules; both games' `sgb_palettes.asm`) to `assets/data/world.json`, plus `dungeons` (floors of
+  the region's non-town places). `World.get(c, game)` draws from the pret archive of the game's side (`Pret.file`),
+  nothing extra to download; water ($14, rotated sideways in 8 steps) and flowers ($03, 3 pictures) animate per
+  `TICK_MS` (350 ms). `overview()` reduces each step to a flat class (water, path, grass, dense; towns tinted) and
+  caches it in `cache/maps`. `WorldView` draws the overview, cross-fades to the detailed maps with a smooth step from
+  4 to 12 px per step (rendered ahead from 2.5 px, overview fills gaps), draws the animated steps, flings, and
+  `flyTo()` follows van Wijk/Nuij. No allocations in `onDraw`. `RegionScreen` places dungeons by a least-squares fit
+  from Town Map coordinates; `DungeonScreen` shows a place's floors.
 - `content/gen1`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format at the top of
   `guide.de.txt`; `[rb]`/`[y]` prefixes per game), `games.json` with `{"de","en"}` texts, `gifts.json`.
   `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
@@ -101,7 +101,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 ## Content rules
 
 - Copyrighted game media (music, sprites, maps, box art) must not be committed or bundled in the APK; the app
-  fetches them at runtime from pret (incl. pokefirered), PokeAPI and libretro-thumbnails. Facts (stats, learnsets, encounter tables,
+  fetches them at runtime from pret PokeAPI and libretro-thumbnails. Facts (stats, learnsets, encounter tables,
   prize lists) and our own texts are fine.
 - Check facts in the walkthrough against at least one source (Serebii, PokéWiki; Bulbapedia blocks automated reads).
   pret's data files (e.g. `data/events/prizes.asm`) are the game itself and count as a source.

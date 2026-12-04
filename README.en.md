@@ -32,8 +32,9 @@
 
 ## What's new in 0.1.3?
 
+- **The original map of Red, Blue and Yellow:** the region map and the dungeons now show the Game Boy games' maps instead of the FireRed/LeafGreen remake, whose maps are all redrawn and larger. They are coloured with the games' own Super Game Boy palettes: every town in its colour, Yellow with its own. Water and flowers move like in the game. Nothing extra needs to be downloaded for the map any more.
 - **Real badges:** every badge has its own emblem (stone, drop, sun, flower, heart, ring, flame, leaf). Earned badges shine in their colour, the others are a pale tint. On the map, in the walkthrough and in the chapters.
-- **Bezel in the Pokédex:** the Pokémon sit centred in a tinted ring like the bezel of a watch. The "Trade" or "Event" tag sits right next to the Pokédex number.
+- **Bezel in the Pokédex:** the Pokémon run in a tinted ring like the bezel of a watch; the one in the middle sits right in the centre of the screen. The "Trade" or "Event" tag sits right next to the Pokédex number.
 - **Swipe sheets away:** sheets such as the counters close with a swipe down, from the grip at the top or anywhere while the content is scrolled to the top. A short pull springs back.
 - **Battle helper:** the Pokémon of the chosen type sits closer under the mind map.
 - **Folding jukebox:** each edition folds its tracks in and out with a tap; all start folded.
@@ -68,6 +69,7 @@
 
 ## Fixes
 
+- **0.1.3:** the region map showed Kanto from FireRed/LeafGreen instead of the edition being played.
 - **0.1.3:** the badges on the map looked like placeholders: all had the same icon, and the ones not yet earned were barely visible.
 - **0.1.3:** the game and generation pages still showed the old progress after "Finish chapter" until the app was restarted.
 - **0.1.2:** pressing a key briefly interrupted the background music.
@@ -86,7 +88,7 @@
 | 📕 **Pokédex** | All 151 Pokémon on a wheel like on a smartwatch, clicking as it turns, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original Game Boy sprites and tips. Swipe to page. |
 | 🔀 **Differences** | Per edition the Pokémon missing there and which editions have them, plus what is special about Yellow. |
 | 🗺️ **Walkthrough** | 32 chapters from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
-| 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the detailed, animated town map (FireRed/LeafGreen) as you zoom in, plus every dungeon floor by floor. Type a Pokémon's name and its locations pulse. |
+| 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the edition's original map in its Super Game Boy colours with moving water as you zoom in, plus every dungeon floor by floor. Type a Pokémon's name and its locations pulse. |
 | ⚔️ **Battle helper** | A type mind map: which type beats which? With the type charts of Gen 1, Gen 2 to 5 and Gen 6 onwards. Counters for a Pokémon are in its Pokédex entry. |
 | 🔊 **Original music** | Music, sound effects and cries play through a recreated Game Boy sound engine, with a jukebox by edition (Yellow included). Music and effects don't get in each other's way, and each can be switched off. |
 | 🌍 **German and English** | Switchable in Settings, including all Pokémon, move and place names. |
@@ -148,7 +150,7 @@ src/app/pocketguide/
 ├── ui             Pokédex shell and navigation
 ├── ui/kit         Keys, icons, lens, cartridges, type badges, zoom view
 └── ui/screens     Overview, generation, game, Pokédex, entry, walkthrough, chapter, maps, battle, settings
-tools/             gen1.py (game data), types.py (type charts of all generations), frlg.py (world map)
+tools/             gen1.py (game data), types.py (type charts of all generations), kanto.py (region map)
 content/gen1/      Hand-written: walkthrough and tips (de/en), editions, gift Pokémon
 assets/data/       Generated data and the generations overview
 ```
@@ -159,9 +161,8 @@ PockétGuide stands on the shoulders of great community projects:
 
 | Content | Source |
 |---|---|
-| Stats, types, moves, learnsets, locations, trainers, items, maps, music and sound effects | [pret/pokered](https://github.com/pret/pokered) and [pret/pokeyellow](https://github.com/pret/pokeyellow) |
+| Stats, types, moves, learnsets, locations, trainers, items, maps (the region map and dungeons too, with the Super Game Boy colours), music and sound effects | [pret/pokered](https://github.com/pret/pokered) and [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | German and English names, Pokédex texts, move descriptions | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Region map, town and dungeon maps (FireRed/LeafGreen) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animated sprites, 3D renders and artwork | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Box art of the editions | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Fact-checking of the walkthrough and type charts | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |

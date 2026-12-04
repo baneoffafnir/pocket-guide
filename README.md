@@ -33,8 +33,9 @@
 
 ## Was ist neu in 0.1.3?
 
+- **Die Originalkarte aus Rot, Blau und Gelb:** Regionskarte und Dungeons zeigen jetzt die Karten der Game-Boy-Spiele statt der Neuauflage Feuerrot/Blattgrün, deren Karten alle neu gezeichnet und größer sind. Gefärbt sind sie mit den Super-Game-Boy-Farben der Spiele selbst: jede Stadt in ihrer Farbe, Gelb mit seinen eigenen. Wasser und Blumen bewegen sich wie im Spiel. Für die Karte muss nichts mehr extra geladen werden.
 - **Echte Orden:** Jeder Orden hat sein eigenes Emblem (Stein, Tropfen, Sonne, Blume, Herz, Ring, Flamme, Blatt). Gewonnene Orden leuchten in ihrer Farbe, die übrigen sind blass getönt. Zu sehen auf der Karte, in der Komplettlösung und in den Kapiteln.
-- **Lünette im Pokédex:** Die Pokémon sitzen mittig in einem getönten Ring wie in der Lünette einer Uhr. Die Markierung „Tausch“ bzw. „Event“ steht direkt neben der Pokédex-Nummer.
+- **Lünette im Pokédex:** Die Pokémon laufen in einem getönten Ring wie in der Lünette einer Uhr, das mittlere liegt genau in der Bildschirmmitte. Die Markierung „Tausch“ bzw. „Event“ steht direkt neben der Pokédex-Nummer.
 - **Fenster wegwischen:** Fenster wie die Konter lassen sich nach unten wegwischen, am Griff oben oder überall, solange der Inhalt ganz oben steht. Ein kurzer Zug federt zurück.
 - **Kampf-Helfer:** Das Pokémon des gewählten Typs sitzt näher unter der Mindmap.
 - **Musikbox zum Aufklappen:** Jede Edition klappt ihre Stücke per Tipp auf und zu; anfangs sind alle zugeklappt.
@@ -69,6 +70,7 @@
 
 ## Fixes
 
+- **0.1.3:** Die Regionskarte zeigte Kanto aus Feuerrot/Blattgrün statt aus der gespielten Edition.
 - **0.1.3:** Die Orden auf der Karte sahen wie Platzhalter aus: alle hatten dasselbe Symbol, nicht gewonnene waren kaum zu erkennen.
 - **0.1.3:** Spielseite und Generationsseite zeigten nach „Kapitel abschließen“ noch den alten Fortschritt, bis die App neu gestartet wurde.
 - **0.1.2:** Ein Tastendruck hat die Hintergrundmusik kurz unterbrochen.
@@ -87,7 +89,7 @@
 | 📕 **Pokédex** | Alle 151 Pokémon auf einem Rad wie auf einer Smartwatch, mit Klick beim Drehen, Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
 | 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
 | 🗺️ **Komplettlösung** | 32 Kapitel von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
-| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die detaillierte, animierte Stadtkarte (Feuerrot/Blattgrün), dazu alle Dungeons Etage für Etage. Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
+| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die Originalkarte der Edition in ihren Super-Game-Boy-Farben mit bewegtem Wasser, dazu alle Dungeons Etage für Etage. Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
 | ⚔️ **Kampf-Helfer** | Eine Typen-Mindmap: Welcher Typ schlägt welchen? Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6. Konter für ein Pokémon stehen im Pokédex-Eintrag. |
 | 🔊 **Original-Musik** | Musik, Soundeffekte und Rufe laufen über eine nachgebaute Game-Boy-Soundengine, mit Musikbox nach Edition (inklusive Gelb). Musik und Effekte stören sich nicht, alles ist einzeln abschaltbar. |
 | 🌍 **Deutsch und Englisch** | Umschaltbar in den Einstellungen, inklusive aller Pokémon-, Attacken- und Ortsnamen. |
@@ -151,7 +153,7 @@ src/app/pocketguide/
 ├── ui             Pokédex-Gehäuse und Navigation
 ├── ui/kit         Tasten, Icons, Linse, Module, Typ-Abzeichen, Zoom-Ansicht
 └── ui/screens     Übersicht, Generation, Spiel, Pokédex, Eintrag, Lösung, Kapitel, Karten, Kampf, Einstellungen
-tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen), frlg.py (Weltkarte)
+tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen), kanto.py (Regionskarte)
 content/gen1/      Handgeschrieben: Komplettlösung und Tipps (de/en), Editionen, Geschenk-Pokémon
 assets/data/       Erzeugte Daten und die Generationen-Übersicht
 ```
@@ -162,9 +164,8 @@ PockétGuide steht auf den Schultern großartiger Community-Projekte:
 
 | Inhalt | Quelle |
 |---|---|
-| Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten, Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
+| Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten (auch Regionskarte und Dungeons, mit den Super-Game-Boy-Farben), Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | Deutsche und englische Namen, Pokédex-Texte, Attacken-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Regionskarte, Stadt- und Dungeon-Karten (Feuerrot/Blattgrün) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animierte Sprites, 3D-Bilder und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Cover der Editionen | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Faktenprüfung der Komplettlösung und der Typentabellen | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
