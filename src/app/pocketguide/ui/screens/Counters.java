@@ -51,8 +51,6 @@ final class Counters {
             List<Integer> top = new ArrayList<Integer>();
             for (int i = 0; i < Math.min(9, scored.size()); i++) top.add(scored.get(i)[0]);
             c.addView(Page.strip(a, top, game, 78));
-            c.addView(Ui.text(a, L.t("Ihre Typen sind sehr effektiv und sie halten die Typ-Attacken des Gegners gut aus.",
-                "Their types are super effective, and they take the opponent's type moves well."), 12, Ui.FAINT, Ui.REGULAR), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, Ui.dp(a, 8), 0, 0));
         }
         Sheet.show(a, c);
     }
