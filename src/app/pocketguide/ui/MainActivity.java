@@ -394,12 +394,13 @@ public final class MainActivity extends Activity {
         chrome();
     }
 
-    /** Switches the language: rebuilds everything without the start animation. */
+    /**
+     * Switches the language: rebuilds everything without the start animation. recreate() keeps the task; starting a
+     * new copy of this singleTask activity and finishing the old one closed the app instead.
+     */
     public void relaunch() {
-        startActivity(getIntent().putExtra("noSplash", true).addFlags(android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
-        finish();
-        overridePendingTransition(0, 0);
         Data.reset();
+        recreate();
     }
 
     @SuppressWarnings("deprecation")
