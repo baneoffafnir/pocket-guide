@@ -28,17 +28,23 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 - `core/audio`: `GbAsm` assembles pret's audio macros into the bytes the game reads; `GbEngine` ports pokered's
   `audio/engine_1.asm` (8 channels, music, sfx, cries, its quirks); `GbApu` emulates the sound hardware.
+  `Sound` runs separate engines for music (Red/Blue, and Yellow for `"Y:"` labels) and for effects/cries and mixes
+  them, so an effect never takes a channel from the music (`./build.sh test` checks this).
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
   repo URLs), `World` (the region map, see below).
-- `Sprites` kinds: `STATIC`/`ANIM` (Black/White pixel sprites, tiles and lists), `HD` (512 px HOME renders, the
-  Pokédex entry; falls back to `ANIM`), `ART` (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret).
+- `Sprites` kinds: `HD` (512 px HOME renders, the Pokédex entry), `THUMB` (same file at 256 px: Dex list, tiles,
+  game page; `HD` starts from a cached `THUMB` so the entry opens seamlessly), `STATIC`/`ANIM` (fallbacks), `ART`
+  (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret). One look everywhere: no pixel sprites in lists.
   `Sprites.cover(view, name)` loads edition box art from libretro-thumbnails (pinned commit) by its libretro name
   (`"cover"` in `games.json`, per language).
 - `ui`: `MainActivity` draws the Pokédex (shell, lens, LEDs, LCD title, display, keys; landscape layout for the
   Retroid Pocket Duo), runs immersive fullscreen (`immersive()`, re-applied on focus) and stacks `Screen`s with
-  transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`.
+  transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`. `frameRate()`
+  requests the display's fastest mode when `Prefs.highFps` is on (Settings, "Hohe Bildrate").
+- `Splash`: lid halves sized in `onMeasure`; our own mascot `kit/Trainer` (vector, original design, never a game
+  character) pops up and winks; `open(prepare, after)` builds the home page right before the lid opens.
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
   HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
@@ -49,20 +55,24 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `ui/screens`: one class per page. Navigation: `HomeScreen` (generations only) → `GenScreen` (games as cover
   cartridges) → `GameScreen` (four section keys, differences) → `DexScreen`, `GuideScreen`/`ChapterScreen`,
   `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys.
-- `BattleScreen` is only the type mind map (`TypeWheel`, era keys, matchups as type keys, era notes). Counters for
-  one Pokémon are a sheet from the entry's "Konter" key (`Counters.show`).
+- `BattleScreen` is only the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
+  matchups as type keys; no notes). Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
   scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
-- `DexScreen` is a wheel: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
-  `setSelectionFromTop`), `bend()` scales/tilts rows by distance from the middle, `settle()` snaps after a fling.
+- `DexScreen` is a watch-style dial: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
+  `setSelectionFromTop`); `bend()` moves rows onto a half circle (translation, rotation, scale), rows have no cards;
+  higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
 - Region map: `tools/frlg.py` walks pret/pokefirered's map connections from Pallet Town and writes positions, sizes,
   layout and tileset paths of Kanto's outdoor maps to `assets/data/world.json` (ids mapped to Gen 1 constants, e.g.
   `ROUTE_21`; Route 21 has two parts). `World` downloads tiles.png (4-bit indexed, decoded by its own PNG reader),
   palettes (0-6 primary, 7-12 secondary), metatiles.bin and map.bin into `files/frlg/<sha>`, renders blocks (8 tile
   entries, bottom then top layer) and the animated tiles (water 416, shore 464, flowers 508). `overview()` reduces
   each block to a flat class color (cached as `overview2.png`). `WorldView` draws the overview, cross-fades to the
-  detailed maps from about 6 px per block (LRU of rendered maps), draws animated blocks per 133 ms step, flings and
-  `flyTo()`s. `RegionScreen` places dungeons by a least-squares fit from Town Map coordinates.
+  detailed maps with a smooth step from 4 to 12 px per block (rendered ahead from 2.5 px, overview fills gaps),
+  draws animated blocks per 133 ms step, flings, and `flyTo()` follows van Wijk/Nuij (zoom out, glide, zoom in).
+  No allocations in `onDraw`. `RegionScreen` places dungeons by a least-squares fit from Town Map coordinates.
+- Dungeons: `frlg.py` also writes `dungeons` (floors of the region's non-town places, Gen 1 ids, FRLG layouts);
+  their tilesets are not in the initial download, `World.fetch(area)` gets them when `DungeonScreen` opens a floor.
 - `content/gen1`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format at the top of
   `guide.de.txt`; `[rb]`/`[y]` prefixes per game), `games.json` with `{"de","en"}` texts, `gifts.json`.
   `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
