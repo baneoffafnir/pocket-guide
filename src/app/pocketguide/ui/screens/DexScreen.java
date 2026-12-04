@@ -121,6 +121,7 @@ public final class DexScreen extends Screen {
         halo.setBackground(hg);
         FrameLayout.LayoutParams hl = Ui.flp(dp(124), dp(124), Gravity.START | Gravity.CENTER_VERTICAL);
         hl.leftMargin = dp(34 + 6 + 40 - 62);
+        dial.addView(new Ring(), Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         dial.addView(halo, hl);
         dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
@@ -150,32 +151,65 @@ public final class DexScreen extends Screen {
     private void bend() {
         int h = wheel.getHeight(), mid = h / 2;
         if (mid == 0) return;
-        float r = h * 0.56f;
+        float r = dialRadius();
         int best = -1, bestD = Integer.MAX_VALUE;
         for (int i = 0; i < wheel.getChildCount(); i++) {
             View c = wheel.getChildAt(i);
             float dy = c.getTop() + c.getHeight() / 2f - mid;
-            float th = Math.max(-1.45f, Math.min(1.45f, dy / r));   // the distance along the dial, as an angle
-            float ath = Math.abs(th);
-            c.setPivotX(dp(40));
+            float ady = Math.min(Math.abs(dy), r * 0.98f);
+            float k = Math.min(1f, Math.abs(dy) / mid);   // 0 in the middle, 1 at the top or bottom edge
+            // the picture sits on a true circle: the rows keep their height and slide along the ring, text stays level
+            c.setPivotX(dp(46));
             c.setPivotY(c.getHeight() / 2f);
-            c.setTranslationY((float) (r * Math.sin(th)) - dy);
-            c.setTranslationX((float) (r * 0.5f * (Math.cos(th) - 1)));
-            c.setRotation((float) Math.toDegrees(th) * 0.4f);
-            float sc = 1f - 0.32f * Math.min(1f, ath / 1.1f);
+            c.setTranslationY(0);
+            c.setTranslationX((float) (Math.sqrt(r * r - ady * ady) - r));
+            c.setRotation(0);
+            float sc = 1f - 0.3f * k;
             c.setScaleX(sc);
             c.setScaleY(sc);
-            c.setAlpha(Math.max(0f, 1f - 0.9f * (ath / 1.2f) * (ath / 1.2f)));
+            c.setAlpha(Math.max(0f, 1f - 0.85f * k * k));
             Object tag = c.getTag();
             if (!(tag instanceof Cell)) continue;
             int dd = (int) Math.abs(dy);
             if (dd < bestD) { bestD = dd; best = ((Cell) tag).pos; }
-            ((Cell) tag).focus(1f - Math.min(1f, ath * 3.2f));
+            ((Cell) tag).focus(1f - Math.min(1f, Math.abs(dy) / dp(ROW) * 1.1f));
         }
         if (best != centered) {
             if (centered >= 0 && best >= 0) tick();
             centered = best;
             if (best >= 0 && best < shown.size()) halo(Data.get().primaryColor(shown.get(best)));
+        }
+    }
+
+    /** The dial's radius: a real circle whose centre lies left of the display, so its right half runs along the list. */
+    private float dialRadius() { return wheel.getHeight() * 0.62f; }
+
+    /** The ring the pictures run on, with a notch where the chosen entry sits. Drawn behind the list. */
+    private final class Ring extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        Ring() { super(a); p.setStyle(android.graphics.Paint.Style.STROKE); }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            if (wheel == null || wheel.getHeight() == 0) return;
+            float r = dialRadius(), cx = dp(34 + 46) - r, cy = getHeight() / 2f;
+            p.setStrokeWidth(dp(2));
+            p.setColor(Ui.alpha(Ui.LINE, 0.9f));
+            c.drawCircle(cx, cy, r, p);
+            p.setStrokeWidth(dp(1));
+            p.setColor(Ui.alpha(Ui.LINE, 0.6f));
+            c.drawCircle(cx, cy, r - dp(56), p);
+            // ticks between the entries, like the bezel of a watch
+            p.setStrokeWidth(dp(2));
+            p.setColor(Ui.alpha(Ui.FAINT, 0.35f));
+            for (int i = -8; i <= 8; i++) {
+                float y = i * dp(ROW) + dp(ROW) / 2f;
+                if (Math.abs(y) >= r) continue;
+                double th = Math.asin(y / r);
+                float x0 = cx + (float) Math.cos(th) * (r - dp(6)), y0 = cy + (float) Math.sin(th) * (r - dp(6));
+                float x1 = cx + (float) Math.cos(th) * (r + dp(6)), y1 = cy + (float) Math.sin(th) * (r + dp(6));
+                c.drawLine(x0, y0, x1, y1, p);
+            }
         }
     }
 
