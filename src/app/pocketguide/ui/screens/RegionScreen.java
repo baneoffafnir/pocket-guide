@@ -87,7 +87,7 @@ public final class RegionScreen extends Screen {
         search.setElevation(dp(4));
         search.addView(new GlyphView(a, Glyph.SEARCH, Ui.FAINT), Ui.lp(dp(18), dp(18)));
         final EditText field = new EditText(a);
-        field.setHint(L.t("Wo lebt …? (Pokémon-Name)", "Where does … live? (Pokémon name)"));
+        field.setHint(L.t("Wo lebt …?", "Where does … live?"));
         field.setHintTextColor(Ui.FAINT);
         field.setTextColor(Ui.TEXT);
         field.setTypeface(Ui.BOLD);
@@ -465,6 +465,16 @@ public final class RegionScreen extends Screen {
             g.addView(gt, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(12), 0, dp(8), 0));
             g.addView(TypeTag.of(a, gym.optString("type"), true));
             c.addView(g, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        }
+        final List<World.Area> floors = DungeonScreen.floorsOf(world, pl.optJSONArray("maps"));
+        if (!floors.isEmpty() && !"city".equals(pl.optString("kind")) && !"route".equals(pl.optString("kind"))) {
+            String n = floors.size() == 1 ? L.t("Karte ansehen", "View the map") : L.t("Karten der ", "Maps of the ") + floors.size() + L.t(" Etagen", " floors");
+            c.addView(Key.glyph(a, Glyph.MAP, n, 0xFF3DDC84, false, new Runnable() {
+                @Override public void run() {
+                    if (a.sheetClose != null) a.sheetClose.run();
+                    a.push(new DungeonScreen(game, pl.optString("name"), floors), MainActivity.Anim.ZOOM);
+                }
+            }), Ui.margins(Ui.lp(Ui.MATCH, dp(54)), 0, dp(12), 0, 0));
         }
         Map<String, List<JSONObject>> by = new LinkedHashMap<String, List<JSONObject>>();
         Set<String> seen = new HashSet<String>();
