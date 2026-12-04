@@ -13,25 +13,33 @@ import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
-import app.pocketguide.ui.kit.Flow;
 import app.pocketguide.ui.kit.Glyph;
 import app.pocketguide.ui.kit.Key;
 import app.pocketguide.ui.kit.Ui;
 
 /** Language, sound, a jukebox with the original music, game data, updates and sources. */
 public final class SettingsScreen extends Screen {
-    private static final String[][] SONGS = {
-        {"Music_TitleScreen", "Titelbild", "Title screen"}, {"Music_PalletTown", "Alabastia", "Pallet Town"}, {"Music_OaksLab", "Eichs Labor", "Oak's Lab"},
-        {"Music_Routes1", "Route 1", "Route 1"}, {"Music_Routes3", "Route 3", "Route 3"}, {"Music_Cities1", "Vertania City", "Viridian City"},
-        {"Music_Cities2", "Azuria City", "Cerulean City"}, {"Music_Vermilion", "Orania City", "Vermilion City"}, {"Music_Lavender", "Lavandia", "Lavender Town"},
-        {"Music_Celadon", "Prismania City", "Celadon City"}, {"Music_Cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"Music_Pokecenter", "Pokémon-Center", "Pokémon Center"},
-        {"Music_Gym", "Arena", "Gym"}, {"Music_SSAnne", "M.S. Anne", "S.S. Anne"}, {"Music_PokemonTower", "Pokémon-Turm", "Pokémon Tower"},
-        {"Music_SilphCo", "Silph Co.", "Silph Co."}, {"Music_SafariZone", "Safari-Zone", "Safari Zone"}, {"Music_BikeRiding", "Fahrrad", "Bicycle"},
-        {"Music_Surfing", "Surfen", "Surfing"}, {"Music_Dungeon2", "Höhle", "Cave"}, {"Music_GameCorner", "Spielhalle", "Game Corner"},
+    /** The jukebox by edition: label, German, English. "Y:" plays from Yellow's own sound data. */
+    private static final String[][] RED_BLUE = {
+        {"Music_TitleScreen", "Titelbild", "Title screen"}, {"Music_PalletTown", "Alabastia", "Pallet Town"}, {"Music_MeetProfOak", "Professor Eich", "Professor Oak"},
+        {"Music_OaksLab", "Eichs Labor", "Oak's Lab"}, {"Music_MeetRival", "Der Rivale", "The rival"}, {"Music_Routes1", "Route 1", "Route 1"},
+        {"Music_Cities1", "Vertania City", "Viridian City"}, {"Music_Pokecenter", "Pokémon-Center", "Pokémon Center"},
+        {"Music_Routes2", "Route 2", "Route 2"}, {"Music_Dungeon2", "Vertania-Wald", "Viridian Forest"}, {"Music_Routes3", "Route 3", "Route 3"},
+        {"Music_Gym", "Arena", "Gym"}, {"Music_Dungeon3", "Mondberg", "Mt. Moon"}, {"Music_Cities2", "Azuria City", "Cerulean City"},
+        {"Music_Routes4", "Route 24", "Route 24"}, {"Music_Vermilion", "Orania City", "Vermilion City"}, {"Music_SSAnne", "M.S. Anne", "S.S. Anne"},
+        {"Music_Dungeon1", "Felstunnel", "Rock Tunnel"}, {"Music_Lavender", "Lavandia", "Lavender Town"}, {"Music_PokemonTower", "Pokémon-Turm", "Pokémon Tower"},
+        {"Music_Celadon", "Prismania City", "Celadon City"}, {"Music_GameCorner", "Spielhalle", "Game Corner"}, {"Music_BikeRiding", "Fahrrad", "Bicycle"},
+        {"Music_SafariZone", "Safari-Zone", "Safari Zone"}, {"Music_SilphCo", "Silph Co.", "Silph Co."}, {"Music_Surfing", "Surfen", "Surfing"},
+        {"Music_Cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"Music_CinnabarMansion", "Pokémon-Villa", "Pokémon Mansion"},
+        {"Music_MuseumGuy", "Museum", "Museum"}, {"Music_JigglypuffSong", "Pummeluffs Lied", "Jigglypuff's song"},
+        {"Music_MeetMaleTrainer", "Trainer in Sicht", "A trainer spots you"}, {"Music_MeetEvilTrainer", "Team Rocket in Sicht", "Team Rocket spots you"},
         {"Music_WildBattle", "Kampf: Wild", "Wild battle"}, {"Music_TrainerBattle", "Kampf: Trainer", "Trainer battle"},
-        {"Music_GymLeaderBattle", "Kampf: Arenaleiter", "Gym Leader battle"}, {"Music_FinalBattle", "Kampf: Champ", "Champion battle"},
-        {"Music_IndigoPlateau", "Indigo Plateau", "Indigo Plateau"}, {"Music_HallOfFame", "Ruhmeshalle", "Hall of Fame"}, {"Music_Credits", "Abspann", "Credits"},
-        {"Music_MeetRival", "Der Rivale", "The rival"}, {"Music_JigglypuffSong", "Pummeluffs Lied", "Jigglypuff's song"}};
+        {"Music_GymLeaderBattle", "Kampf: Arenaleiter", "Gym Leader battle"}, {"Music_DefeatedTrainer", "Sieg über Trainer", "Victory over a trainer"},
+        {"Music_DefeatedGymLeader", "Sieg über Arenaleiter", "Victory over a Gym Leader"}, {"Music_IndigoPlateau", "Indigo Plateau", "Indigo Plateau"},
+        {"Music_FinalBattle", "Kampf: Champ", "Champion battle"}, {"Music_HallOfFame", "Ruhmeshalle", "Hall of Fame"}, {"Music_Credits", "Abspann", "Credits"}};
+    private static final String[][] YELLOW = {
+        {"Y:Music_YellowIntro", "Intro mit Pikachu", "Intro with Pikachu"}, {"Y:Music_MeetJessieJames", "Jessie und James", "Jessie and James"},
+        {"Y:Music_SurfingPikachu", "Surfendes Pikachu", "Surfing Pikachu"}, {"Y:Music_YellowUnusedSong", "Unbenutztes Stück", "Unused track"}};
 
     private TextView content;
     private String playing;
@@ -60,24 +68,19 @@ public final class SettingsScreen extends Screen {
         snd.addView(toggle(L.t("Pokémon-Rufe", "Pokémon cries"), L.t("Der Ruf beim Öffnen eines Pokédex-Eintrags", "The cry when opening a Pokédex entry"), s.criesOn(), "cries"));
         col.addView(snd);
 
+        LinearLayout disp = card(L.t("Anzeige", "Display"));
+        disp.addView(toggle(L.t("Hohe Bildrate", "High frame rate"), L.t("Bis zu 120 Hz für flüssiges Scrollen und Animationen; braucht etwas mehr Akku",
+            "Up to 120 Hz for smooth scrolling and animations; uses a little more battery"), app.pocketguide.data.Prefs.highFps(a), "highFps"));
+        TextView hz = Ui.label(a, L.t("BILDSCHIRM: ", "DISPLAY: ") + rates(), 6, Ui.FAINT);
+        disp.addView(hz, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        col.addView(disp);
+
         LinearLayout box = card(L.t("Musikbox", "Jukebox"));
         box.addView(Ui.body(a, L.t("Alle Stücke laufen live über die nachgebaute Sound-Engine des Game Boy.",
-            "Every track plays live through the recreated Game Boy sound engine.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(10)));
-        Flow fl = new Flow(a, dp(6));
-        for (final String[] song : SONGS) {
-            final String name = L.t(song[1], song[2]);
-            Key k = Key.text(a, "♪ " + name, Ui.KEY, new Runnable() {
-                @Override public void run() {
-                    playing = song[0];
-                    Sound.get().music(song[0]);
-                    a.toast(L.t("Jetzt läuft: ", "Now playing: ") + name);
-                }
-            });
-            k.setPadding(dp(11), dp(6), dp(11), dp(11));
-            ((TextView) k.getChildAt(0)).setTextSize(12);
-            fl.addView(k);
-        }
-        box.addView(fl);
+            "Every track plays live through the recreated Game Boy sound engine.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(6)));
+        tracks.clear();
+        edition(box, L.t("Rot und Blau", "Red and Blue"), 0xFFE3350D, RED_BLUE);
+        if (Sound.get().yellowReady()) edition(box, L.t("Gelb", "Yellow"), 0xFFFFCB05, YELLOW);
         col.addView(box);
 
         LinearLayout data = card(L.t("Spieldaten", "Game data"));
@@ -129,6 +132,76 @@ public final class SettingsScreen extends Screen {
         return p.scroll;
     }
 
+    private final java.util.List<Key> tracks = new java.util.ArrayList<Key>();
+
+    /** One edition of the jukebox: a heading and its tracks as a numbered list, one key per row. */
+    private void edition(LinearLayout into, String name, int color, String[][] songs) {
+        LinearLayout h = Ui.row(a);
+        View bar = new View(a);
+        bar.setBackground(Ui.round(color, dp(2)));
+        h.addView(bar, Ui.margins(Ui.lp(dp(4), dp(16)), 0, 0, dp(8), 0));
+        h.addView(Ui.label(a, name.toUpperCase(java.util.Locale.ROOT), 7, Ui.HI));
+        h.addView(new View(a), Ui.lp(0, 1, 1));
+        h.addView(Ui.label(a, songs.length + L.t(" STÜCKE", " TRACKS"), 6, Ui.FAINT));
+        into.addView(h, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(8)));
+        for (int i = 0; i < songs.length; i++) {
+            final String[] song = songs[i];
+            final String title = L.t(song[1], song[2]);
+            final Key k = new Key(a, Ui.KEY);
+            k.radius(10).depth(3);
+            k.setTag(song[0]);
+            LinearLayout r = Ui.row(a);
+            TextView no = Ui.label(a, String.format(java.util.Locale.ROOT, "%02d", i + 1), 7, Ui.FAINT);
+            r.addView(no, Ui.lp(dp(30), Ui.WRAP));
+            TextView t = Ui.text(a, title, 15, Ui.TEXT, Ui.BOLD);
+            t.setMaxLines(1);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            r.addView(t, Ui.lp(0, Ui.WRAP, 1));
+            app.pocketguide.ui.kit.GlyphView g = new app.pocketguide.ui.kit.GlyphView(a, Glyph.MUSIC, Ui.FAINT);
+            r.addView(g, Ui.lp(dp(18), dp(18)));
+            k.addView(r, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+            k.setPadding(dp(12), dp(8), dp(12), dp(8) + dp(3));
+            k.sound(null);
+            k.onTap(new Runnable() {
+                @Override public void run() {
+                    playing = song[0];
+                    Sound.get().music(song[0]);
+                    paintTracks();
+                    a.toast(L.t("Jetzt läuft: ", "Now playing: ") + title);
+                }
+            });
+            tracks.add(k);
+            into.addView(k, Ui.margins(Ui.lp(Ui.MATCH, dp(50)), 0, 0, 0, dp(5)));
+        }
+        paintTracks();
+    }
+
+    /** The track that plays stands out in its edition's colour. */
+    private void paintTracks() {
+        String now = music();   // this screen's track: the one that plays once the page is open
+        for (Key k : tracks) {
+            boolean on = k.getTag().equals(now);
+            int c = on ? (((String) k.getTag()).startsWith("Y:") ? 0xFFFFCB05 : 0xFFE3350D) : Ui.KEY;
+            k.setColor(c);
+            k.selected(on);
+            LinearLayout r = (LinearLayout) k.getChildAt(0);
+            ((TextView) r.getChildAt(0)).setTextColor(on ? Ui.ink(c) : Ui.FAINT);
+            ((TextView) r.getChildAt(1)).setTextColor(Ui.ink(c));
+            ((app.pocketguide.ui.kit.GlyphView) r.getChildAt(2)).set(Glyph.MUSIC, on ? Ui.ink(c) : Ui.FAINT);
+        }
+    }
+
+    /** The refresh rates this display offers, e.g. "60 / 120 HZ". */
+    private String rates() {
+        android.view.Display d = a.getDisplay();
+        if (d == null) return "?";
+        java.util.TreeSet<Integer> r = new java.util.TreeSet<Integer>();
+        for (android.view.Display.Mode m : d.getSupportedModes()) r.add(Math.round(m.getRefreshRate()));
+        StringBuilder sb = new StringBuilder();
+        for (int v : r) sb.append(sb.length() == 0 ? "" : " / ").append(v);
+        return sb + " HZ";
+    }
+
     private String version() {
         try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
     }
@@ -175,7 +248,10 @@ public final class SettingsScreen extends Screen {
         k.onTap(new Runnable() {
             @Override public void run() {
                 state[0] = !state[0];
-                Sound.get().set(pref, state[0]);
+                if (pref.equals("highFps")) {
+                    app.pocketguide.data.Prefs.highFps(a, state[0]);
+                    a.frameRate();
+                } else Sound.get().set(pref, state[0]);
                 k.setColor(state[0] ? Ui.GREEN : Ui.KEY);
                 TextView t = (TextView) k.getChildAt(0);
                 t.setText(state[0] ? L.t("AN", "ON") : L.t("AUS", "OFF"));
