@@ -88,7 +88,7 @@ public final class ChapterScreen extends Screen {
         hero.addView(Ui.heading(a, ch.optString("title"), 25), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         if (!ch.optString("badge").isEmpty()) {
             LinearLayout b = Ui.row(a);
-            b.addView(new GlyphView(a, Glyph.BADGE, Ui.HI), Ui.lp(dp(20), dp(20)));
+            b.addView(GuideScreen.badge(a, GuideScreen.badgeNo(idx), true), Ui.lp(dp(24), dp(24)));
             b.addView(Ui.label(a, ch.optString("badge").toUpperCase(java.util.Locale.ROOT), 7, Ui.HI), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
             hero.addView(b, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
         }

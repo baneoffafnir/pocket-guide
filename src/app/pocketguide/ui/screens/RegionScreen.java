@@ -119,9 +119,9 @@ public final class RegionScreen extends Screen {
             final JSONObject g = gs.optJSONObject(i);
             final int n = g.optInt("n");
             boolean have = badgeChapter(g.optString("badge")) <= done && badgeChapter(g.optString("badge")) >= 0;
-            Key k = new Key(a, have ? GuideScreen.BADGE_COLORS[n - 1] : Ui.KEY);
+            Key k = new Key(a, have ? Ui.mix(Ui.KEY, GuideScreen.BADGE_COLORS[n - 1], 0.22f) : Ui.KEY);
             View b = GuideScreen.badge(a, n, have);
-            k.addView(b, Ui.flp(dp(24), dp(24), Gravity.CENTER));
+            k.addView(b, Ui.flp(dp(28), dp(28), Gravity.CENTER));
             k.setPadding(dp(2), dp(6), dp(2), dp(11));
             k.setContentDescription(String.valueOf(n));
             k.onTap(new Runnable() { @Override public void run() { openPlace(placeOfMap(g.optString("city")), true); } });
