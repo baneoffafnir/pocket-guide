@@ -8,8 +8,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 ## Build and run
 
 - No Gradle. `./build.sh` compiles with javac/d8/aapt2 from `~/Android` (JDK 21, SDK 36). See README for all modes.
-- `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py) and `types.json` (tools/types.py).
-  The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
+- `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py), `types.json` (tools/types.py) and
+  `world.json` (tools/frlg.py). The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
   is reproducible: unchanged sources give an identical diff.
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
@@ -30,8 +30,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   `audio/engine_1.asm` (8 channels, music, sfx, cries, its quirks); `GbApu` emulates the sound hardware.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
-  archives), `Sprites`, `MapArt` (maps from `.blk`/`.bst`/tilesets, the Town Map from `town_map.rle`), `Sound`,
-  `Links` (release and repo URLs).
+  archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
+  repo URLs), `World` (the region map, see below).
 - `Sprites` kinds: `STATIC`/`ANIM` (Black/White pixel sprites, tiles and lists), `HD` (512 px HOME renders, the
   Pokédex entry; falls back to `ANIM`), `ART` (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret).
   `Sprites.cover(view, name)` loads edition box art from libretro-thumbnails (pinned commit) by its libretro name
@@ -39,15 +39,30 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `ui`: `MainActivity` draws the Pokédex (shell, lens, LEDs, LCD title, display, keys; landscape layout for the
   Retroid Pocket Duo), runs immersive fullscreen (`immersive()`, re-applied on focus) and stacks `Screen`s with
   transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`.
-- `ui/kit`: `Key` (physical buttons), `Glyph` (vector icons), `Cartridge` (`aspect()` for covers, `labelInsets`),
-  `Lens`, `Grid` (display background), `PanView`, `Sheet` (bottom sheet), `TypeTag`, `Flow` (wrapping row), `Ui`.
+- `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
+  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Grid` (display
+  background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
+  sheet), `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
+- `Key` look: flat rounded surface, light top sheen, hairline; the shadow is the native elevation shadow tinted with
+  the key color (outline provider). `onAttachedToWindow` turns off `clipChildren` on up to three parents so shadows
+  are not cut. Keep elevation within `depth` (the space reserved below the body). `glyphSize(dp)` resizes icons.
 - `ui/screens`: one class per page. Navigation: `HomeScreen` (generations only) → `GenScreen` (games as cover
   cartridges) → `GameScreen` (four section keys, differences) → `DexScreen`, `GuideScreen`/`ChapterScreen`,
   `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys.
+- `BattleScreen` is only the type mind map (`TypeWheel`, era keys, matchups as type keys, era notes). Counters for
+  one Pokémon are a sheet from the entry's "Konter" key (`Counters.show`).
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
   scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
 - `DexScreen` is a wheel: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
   `setSelectionFromTop`), `bend()` scales/tilts rows by distance from the middle, `settle()` snaps after a fling.
+- Region map: `tools/frlg.py` walks pret/pokefirered's map connections from Pallet Town and writes positions, sizes,
+  layout and tileset paths of Kanto's outdoor maps to `assets/data/world.json` (ids mapped to Gen 1 constants, e.g.
+  `ROUTE_21`; Route 21 has two parts). `World` downloads tiles.png (4-bit indexed, decoded by its own PNG reader),
+  palettes (0-6 primary, 7-12 secondary), metatiles.bin and map.bin into `files/frlg/<sha>`, renders blocks (8 tile
+  entries, bottom then top layer) and the animated tiles (water 416, shore 464, flowers 508). `overview()` reduces
+  each block to a flat class color (cached as `overview2.png`). `WorldView` draws the overview, cross-fades to the
+  detailed maps from about 6 px per block (LRU of rendered maps), draws animated blocks per 133 ms step, flings and
+  `flyTo()`s. `RegionScreen` places dungeons by a least-squares fit from Town Map coordinates.
 - `content/gen1`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format at the top of
   `guide.de.txt`; `[rb]`/`[y]` prefixes per game), `games.json` with `{"de","en"}` texts, `gifts.json`.
   `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
@@ -59,7 +74,10 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   `HI` (gold-brown) and `TEAL` for small pixel labels on white (never `GOLD`/`CYAN` as text), `KEY` for neutral keys.
   `Ui.panel(c, tint)` gives a tinted card. Dark colors only on the shell (lid, deck, settings key).
 - No sideways scrolling anywhere: no `HorizontalScrollView`. Wrap with `Flow`, `Page.grid`/`rows`, a fitted row of
-  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`) is the only exception.
+  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) is the only
+  exception.
+- Modern and consistent: flat surfaces, soft shadows, rounded corners, white search fields. No retro LCD boxes on
+  the display (the LCD title in the lid is the one exception).
 - One-pager feel: pages scroll vertically; new tiles enter with `Ui.stagger` and `Page.reveal()`.
 - Every button is a `Key` (or `Cartridge`): click sound, haptics, press animation, gold focus ring for controllers.
   A = confirm, B = back, Start = overview, L1/R1 = previous/next where it makes sense.
@@ -68,7 +86,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 ## Content rules
 
 - Copyrighted game media (music, sprites, maps, box art) must not be committed or bundled in the APK; the app
-  fetches them at runtime from pret, PokeAPI and libretro-thumbnails. Facts (stats, learnsets, encounter tables,
+  fetches them at runtime from pret (incl. pokefirered), PokeAPI and libretro-thumbnails. Facts (stats, learnsets, encounter tables,
   prize lists) and our own texts are fine.
 - Check facts in the walkthrough against at least one source (Serebii, PokéWiki; Bulbapedia blocks automated reads).
   pret's data files (e.g. `data/events/prizes.asm`) are the game itself and count as a source.
