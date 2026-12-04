@@ -36,6 +36,8 @@ public final class World {
 
     public final int w, h;
     public final List<Area> areas = new ArrayList<Area>();
+    /** The dungeon floors (caves, towers, buildings): maps of their own, not placed in the world. */
+    public final List<Area> dungeons = new ArrayList<Area>();
     private final JSONObject json;
     private final File dir;
     private final String raw;
@@ -90,6 +92,20 @@ public final class World {
             a.secondary = m.getString("secondary");
             areas.add(a);
         }
+        JSONArray ds = json.optJSONArray("dungeons");
+        for (int i = 0; ds != null && i < ds.length(); i++) {
+            JSONObject m = ds.getJSONObject(i);
+            Area a = new Area();
+            a.id = m.getString("id");
+            a.frlg = m.getString("frlg");
+            a.type = "dungeon";
+            a.w = m.getInt("w");
+            a.h = m.getInt("h");
+            a.blocksPath = m.getString("blocks");
+            a.primary = m.getString("primary");
+            a.secondary = m.getString("secondary");
+            dungeons.add(a);
+        }
         JSONArray an = json.getJSONArray("anims");
         for (int i = 0; i < an.length(); i++) {
             JSONObject o = an.getJSONObject(i);
@@ -125,6 +141,33 @@ public final class World {
         for (Area a : areas) if (!f.contains(a.blocksPath)) f.add(a.blocksPath);
         for (Anim a : anims) for (int i = 0; i < a.frames; i++) f.add(a.dir + "/" + i + ".png");
         return f;
+    }
+
+    /** The floor of a dungeon by its Gen 1 id (MT_MOON_1F), or null. */
+    public Area dungeon(String id) {
+        for (Area a : dungeons) if (a.id.equals(id)) return a;
+        return null;
+    }
+
+    /** The files one dungeon floor needs: its block data, both tilesets and their palettes. */
+    private List<String> files(Area a) {
+        List<String> f = new ArrayList<String>();
+        for (String t : new String[]{a.primary, a.secondary}) {
+            boolean primary = t.contains("/primary/");
+            f.add(t + "/tiles.png");
+            f.add(t + "/metatiles.bin");
+            for (int p = primary ? 0 : PRIMARY_PALS; p < (primary ? PRIMARY_PALS : 13); p++) f.add(t + String.format(java.util.Locale.ROOT, "/palettes/%02d.pal", p));
+        }
+        f.add(a.blocksPath);
+        for (Anim an : anims) for (int i = 0; i < an.frames; i++) f.add(an.dir + "/" + i + ".png");
+        return f;
+    }
+
+    /** Fetches what a dungeon floor still misses. Blocks; false when offline. */
+    public boolean fetch(Area a) {
+        boolean ok = true;
+        for (String p : files(a)) if (!new File(dir, p).exists() && !fetch(p)) ok = false;
+        return ok;
     }
 
     public boolean ready() {

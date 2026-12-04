@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds assets/data/world.json: the outdoor maps of Kanto from pret/pokefirered (FireRed/LeafGreen), stitched into
-one world by their connections. Only facts go into the file: positions, sizes, which layout and tilesets each map
+one world by their connections, and the floors of the dungeons (caves, towers, Silph Co. ...) as separate maps. Only facts go into the file: positions, sizes, which layout and tilesets each map
 uses, and the file paths to fetch. The app downloads the graphics itself at runtime from the pinned commit.
 
 usage: frlg.py CACHE_DIR ROOT
@@ -107,14 +107,44 @@ def main():
                      "w": lay["width"], "h": lay["height"], "blocks": lay["blockdata_filepath"], "primary": prim, "secondary": sec})
     w = max(m["x"] + m["w"] for m in maps)
     h = max(m["y"] + m["h"] for m in maps)
-    world = {"sha": SHA, "w": w, "h": h, "maps": maps, "tilesets": sorted(tilesets),
+
+    # the dungeons: every floor of the caves, towers and buildings the region map lists as places (Gen 1 ids)
+    norm = lambda s: re.sub(r"[^A-Z0-9]", "", s.upper())
+    frlg = {norm(n): n for n in names.values()}
+    alias = {"POKEMON_LEAGUE": "POKEMON_LEAGUE", "DIGLETTS_CAVE": "DiglettsCave_B1F", "SS_ANNE_BOW": "SSAnne_Deck",
+             "SS_ANNE_CAPTAINS_ROOM": "SSAnne_CaptainsOffice", "UNDERGROUND_PATH_NORTH_SOUTH": "UndergroundPath_NorthSouthTunnel",
+             "UNDERGROUND_PATH_WEST_EAST": "UndergroundPath_EastWestTunnel", "LORELEIS_ROOM": "PokemonLeague_LoreleisRoom",
+             "BRUNOS_ROOM": "PokemonLeague_BrunosRoom", "AGATHAS_ROOM": "PokemonLeague_AgathasRoom", "LANCES_ROOM": "PokemonLeague_LancesRoom",
+             "CHAMPIONS_ROOM": "PokemonLeague_ChampionsRoom", "HALL_OF_FAME": "PokemonLeague_HallOfFame"}
+    skip = ("ROOMS", "REST_HOUSE", "GATE", "ELEVATOR", "POKECENTER", "TRADE_CENTER", "COLOSSEUM", "SECRET_HOUSE", "BILLS_HOUSE")
+    with open(os.path.join(ROOT, "assets/data/gen1.de.json"), encoding="utf-8") as f:
+        region = json.load(f)["region"]
+    dungeons, seen = [], set()
+    for ed in ("rb", "y"):
+        for pl in region[ed]:
+            if pl["kind"] in ("city", "route"):
+                continue
+            for mid in pl["maps"]:
+                if mid in seen or any(k in mid for k in skip):
+                    continue
+                seen.add(mid)
+                name = alias.get(mid) or frlg.get(norm(mid)) or frlg.get(norm(mid + "_CORRIDOR"))
+                if not name:
+                    continue
+                j = json.loads(get(f"data/maps/{name}/map.json"))
+                lay = layouts[j["layout"]]
+                prim, sec = dirs[lay["primary_tileset"]], dirs[lay["secondary_tileset"]]   # fetched when the floor is opened
+                dungeons.append({"id": mid, "frlg": name, "w": lay["width"], "h": lay["height"], "blocks": lay["blockdata_filepath"],
+                                 "primary": prim, "secondary": sec})
+
+    world = {"sha": SHA, "w": w, "h": h, "maps": maps, "dungeons": dungeons, "tilesets": sorted(tilesets),
              "anims": [{"dir": "data/tilesets/primary/general/anim/water_current_landwatersedge", "frames": 8, "tile": 416, "tiles": 48, "ticks": 2},
                        {"dir": "data/tilesets/primary/general/anim/sandwatersedge", "frames": 8, "tile": 464, "tiles": 18, "ticks": 1},
                        {"dir": "data/tilesets/primary/general/anim/flower", "frames": 5, "tile": 508, "tiles": 4, "ticks": 2}]}
     out = os.path.join(ROOT, "assets/data/world.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(world, f, separators=(",", ":"))
-    print(f"world.json: {len(maps)} Karten, {w}x{h} Blöcke, {len(tilesets)} Tilesets")
+    print(f"world.json: {len(maps)} Karten, {len(dungeons)} Dungeon-Etagen, {w}x{h} Blöcke, {len(tilesets)} Tilesets")
 
 
 if __name__ == "__main__":
