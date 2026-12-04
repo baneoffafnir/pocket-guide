@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
     private final Key[] sectionKeys = new Key[4];
     private final List<Screen> screens = new ArrayList<Screen>();
     private final List<Runnable> insetListeners = new ArrayList<Runnable>();
-    private boolean busy;
+    private boolean busy, laidOut;
     private TextView toast;
 
     @Override protected void onCreate(Bundle b) {
@@ -83,7 +83,11 @@ public final class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
                 android.graphics.Insets i = in.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
+                // the keyboard changes the insets too: only a changed cutout re-arranges the shell. Rebuilding it
+                // takes the focused search field out of the window, and the keyboard then types into nothing.
+                if (i.top == insetTop && i.bottom == insetBottom && i.left == insetLeft && i.right == insetRight && laidOut) return in;
                 insetTop = i.top; insetBottom = i.bottom; insetLeft = i.left; insetRight = i.right;
+                laidOut = true;
                 layoutFrame();
                 for (Runnable r : new ArrayList<Runnable>(insetListeners)) r.run();
                 return in;
