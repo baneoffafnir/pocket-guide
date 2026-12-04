@@ -55,14 +55,14 @@ final class Page {
         t.setSingleLine(true);
         c.addView(t, Ui.lp(Ui.dp(a, sizeDp + 4), Ui.WRAP));
         if (extra != null) {
-            TextView x = Ui.label(a, extra, 7, Ui.GOLD);
+            TextView x = Ui.label(a, extra, 7, Ui.HI);
             x.setGravity(android.view.Gravity.CENTER);
             c.addView(x, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 5), 0, 0));
         }
         c.setLayoutParams(Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, Ui.dp(a, 8), 0));
         c.setClickable(true);
         c.setFocusable(true);
-        c.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, Ui.round(0xFFFFFFFF, Ui.dp(a, 14))));
+        c.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, Ui.dp(a, 14))));
         c.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 app.pocketguide.data.Sound.get().sfx("SFX_Press_AB_1");

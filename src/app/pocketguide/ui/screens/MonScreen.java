@@ -186,7 +186,7 @@ public final class MonScreen extends Screen {
         Sprites.into(sprite, no, Sprites.Kind.ANIM);
         Ui.hover(sprite, 2200);
         center.addView(stage, Ui.lp(dp(240), dp(200)));
-        center.addView(Ui.label(a, "NR." + Ui.no(no), 9, Ui.GOLD), Ui.lp(Ui.WRAP, Ui.WRAP));
+        center.addView(Ui.label(a, "NR." + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
         center.addView(Ui.heading(a, m.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         center.addView(Ui.text(a, m.optString("genus") + (L.de() && !m.optString("en").equals(m.optString("name")) ? "  ·  " + m.optString("en") : ""), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(Ui.WRAP, Ui.WRAP));
         LinearLayout types = Ui.row(a);
@@ -194,13 +194,13 @@ public final class MonScreen extends Screen {
         for (int i = 0; i < ts.length(); i++) types.addView(TypeTag.of(a, ts.optString(i), false), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(3), 0, dp(3), 0));
         center.addView(types, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
         LinearLayout acts = Ui.row(a);
-        Key prev = Key.glyph(a, Glyph.PREV, null, 0xFF2B2F38, false, new Runnable() { @Override public void run() { step(-1); } });
+        Key prev = Key.glyph(a, Glyph.PREV, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(-1); } });
         Key cry = Key.glyph(a, Glyph.SOUND, L.t("Ruf", "Cry"), Ui.BLUE, false, new Runnable() { @Override public void run() { cry(); } });
         cry.sound(null);
         Key fight = Key.glyph(a, Glyph.BATTLE, L.t("Konter", "Counter"), 0xFFFF7A1A, false, new Runnable() {
             @Override public void run() { a.push(new BattleScreen(game, no), MainActivity.Anim.SLIDE); }
         });
-        Key next = Key.glyph(a, Glyph.NEXT, null, 0xFF2B2F38, false, new Runnable() { @Override public void run() { step(1); } });
+        Key next = Key.glyph(a, Glyph.NEXT, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(1); } });
         acts.addView(prev, Ui.lp(dp(52), dp(50)));
         acts.addView(cry, Ui.margins(Ui.lp(0, dp(50), 1), dp(8), 0, dp(4), 0));
         acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, dp(8), 0));
@@ -218,7 +218,7 @@ public final class MonScreen extends Screen {
         String[] names = tabs();
         for (int i = 0; i < names.length; i++) {
             final int k = i;
-            Key t = Key.text(a, names[i], 0xFF2B3E57, new Runnable() { @Override public void run() { selectTab(k); } });
+            Key t = Key.text(a, names[i], Ui.KEY, new Runnable() { @Override public void run() { selectTab(k); } });
             t.setPadding(dp(14), dp(8), dp(14), dp(13));
             ((TextView) t.getChildAt(0)).setTextSize(14);
             tabKeys.add(t);
@@ -252,7 +252,7 @@ public final class MonScreen extends Screen {
         tab = k;
         for (int i = 0; i < tabKeys.size(); i++) {
             Key t = tabKeys.get(i);
-            t.setColor(i == k ? Data.get().primaryColor(no) : 0xFF2B3E57);
+            t.setColor(i == k ? Data.get().primaryColor(no) : Ui.KEY);
             t.selected(i == k);
             ((TextView) t.getChildAt(0)).setTextColor(Ui.ink(t.color()));
         }
@@ -274,7 +274,7 @@ public final class MonScreen extends Screen {
         c.setBackground(Ui.panel(a));
         c.setPadding(dp(14), dp(12), dp(14), dp(14));
         c.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
-        if (title != null) c.addView(Ui.label(a, title.toUpperCase(Locale.ROOT), 8, Ui.CYAN), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(12)));
+        if (title != null) c.addView(Ui.label(a, title.toUpperCase(Locale.ROOT), 8, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(12)));
         return c;
     }
 
@@ -388,7 +388,7 @@ public final class MonScreen extends Screen {
             int lit = Math.round(Math.min(1f, value / 160f) * segs * shown);
             int col = value < 50 ? 0xFFF06A4D : value < 80 ? 0xFFFFCB05 : value < 110 ? 0xFF3DDC84 : 0xFF5CE1E6;
             for (int i = 0; i < segs; i++) {
-                p.setColor(i < lit ? Ui.mix(Ui.darker(col, 0.15f), Ui.lighter(col, 0.2f), i / (float) segs) : 0x1AFFFFFF);
+                p.setColor(i < lit ? Ui.mix(Ui.darker(col, 0.15f), Ui.lighter(col, 0.2f), i / (float) segs) : 0x14000000);
                 float x = i * (w + gap);
                 c.drawRoundRect(x, 0, x + w, getHeight(), dp(2), dp(2), p);
             }
@@ -448,7 +448,7 @@ public final class MonScreen extends Screen {
     private View moveRow(String left, final JSONObject mv) {
         LinearLayout r = Ui.row(a);
         r.setPadding(dp(4), dp(9), dp(4), dp(9));
-        r.addView(Ui.label(a, left, 7, Ui.GOLD), Ui.lp(dp(62), Ui.WRAP));
+        r.addView(Ui.label(a, left, 7, Ui.HI), Ui.lp(dp(62), Ui.WRAP));
         View bar = new View(a);
         bar.setBackground(Ui.round(Data.get().typeColor(mv.optString("type")), dp(2)));
         r.addView(bar, Ui.margins(Ui.lp(dp(5), dp(28)), 0, 0, dp(10), 0));
@@ -462,7 +462,7 @@ public final class MonScreen extends Screen {
         r.addView(Ui.text(a, mv.optInt("pp") + L.t(" AP", " PP"), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(48), Ui.WRAP));
         r.setClickable(true);
         r.setFocusable(true);
-        r.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF), null, Ui.round(0xFFFFFFFF, dp(8))));
+        r.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x18000000), null, Ui.round(0xFFFFFFFF, dp(8))));
         r.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { Sound.get().sfx("SFX_Press_AB_1"); Sheet.move(a, mv); }
         });
@@ -497,7 +497,7 @@ public final class MonScreen extends Screen {
             JSONObject e = evo.optJSONObject(i);
             String how = "level".equals(e.optString("how")) ? L.t("ab Level ", "at level ") + e.optInt("lv")
                 : "item".equals(e.optString("how")) ? L.t("mit ", "with ") + e.optString("item") : L.t("durch Tausch", "by trade");
-            TextView arrow = Ui.label(a, "▼ " + how.toUpperCase(Locale.ROOT), 7, Ui.GOLD);
+            TextView arrow = Ui.label(a, "▼ " + how.toUpperCase(Locale.ROOT), 7, Ui.HI);
             arrow.setPadding(dp(depth * 22 + 26), dp(8), 0, dp(8));
             into.addView(arrow);
             chain(into, e.optInt("to"), depth + (evo.length() > 1 ? 1 : 0));
@@ -517,7 +517,7 @@ public final class MonScreen extends Screen {
             TextView t = Ui.text(a, (has ? "✓ " : "✗ ") + g.optString("short"), 14, has ? Ui.ink(c) : Ui.FAINT, Ui.BLACK);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(10), 0, dp(10));
-            t.setBackground(has ? Ui.outline(c, Ui.darker(c, 0.5f), dp(2), dp(8)) : Ui.outline(0, 0x33FFFFFF, dp(1.5f), dp(8)));
+            t.setBackground(has ? Ui.outline(c, Ui.darker(c, 0.5f), dp(2), dp(8)) : Ui.outline(0, 0x22000000, dp(1.5f), dp(8)));
             r.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(3), 0, dp(3), 0));
         }
         av.addView(r);
@@ -569,7 +569,7 @@ public final class MonScreen extends Screen {
             LinearLayout c = card(null);
             LinearLayout r = Ui.row(a);
             r.setGravity(Gravity.TOP);
-            r.addView(new app.pocketguide.ui.kit.GlyphView(a, Glyph.STAR, Ui.GOLD), Ui.margins(Ui.lp(dp(20), dp(20)), 0, 0, dp(12), 0));
+            r.addView(new app.pocketguide.ui.kit.GlyphView(a, Glyph.STAR, Ui.HI), Ui.margins(Ui.lp(dp(20), dp(20)), 0, 0, dp(12), 0));
             TextView x = Ui.text(a, Ui.rich(t.optString(i)), 15, Ui.TEXT, Ui.REGULAR);
             x.setLineSpacing(0, 1.28f);
             r.addView(x, Ui.lp(0, Ui.WRAP, 1));

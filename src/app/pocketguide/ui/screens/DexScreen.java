@@ -197,7 +197,7 @@ public final class DexScreen extends Screen {
             ((FrameLayout.LayoutParams) badge.getLayoutParams()).setMargins(0, dp(7), dp(7), 0);
             root.setClickable(true);
             root.setFocusable(true);
-            root.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, Ui.round(0xFFFFFFFF, dp(14))));
+            root.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, dp(14))));
             root.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Sound.get().sfx("SFX_Press_AB_1");

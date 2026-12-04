@@ -21,12 +21,14 @@ import app.pocketguide.R;
 
 /** The look of the app: Pokédex colors, type, shapes, and the small animations every screen shares. */
 public final class Ui {
-    // The device: red shell, light bezel, dark glass screen.
+    // The device: red shell, white display with light cards and dark ink.
     public static final int SHELL = 0xFFDC0A2D, SHELL_DARK = 0xFF8E0718, SHELL_LIGHT = 0xFFFF4D5E;
     public static final int BEZEL = 0xFFE9EDF2, BEZEL_DARK = 0xFFB9C1CC;
-    public static final int SCREEN = 0xFF0C1724, SCREEN2 = 0xFF12243A, PANEL = 0xFF183049, PANEL2 = 0xFF1F3A57, LINE = 0xFF2E4D6E;
-    public static final int TEXT = 0xFFF2F7FA, DIM = 0xFFA9BED3, FAINT = 0xFF6F89A3;
+    public static final int SCREEN = 0xFFF3F5F8, SCREEN2 = 0xFFFFFFFF, PANEL = 0xFFFFFFFF, PANEL2 = 0xFFF1F4F8, LINE = 0xFFDDE3EA;
+    public static final int TEXT = 0xFF161B24, DIM = 0xFF4D5868, FAINT = 0xFF8792A2;
     public static final int GOLD = 0xFFFFCB05, CYAN = 0xFF5CE1E6, GREEN = 0xFF3DDC84, BLUE = 0xFF2A75FF, INK = 0xFF0A0F16;
+    /** Readable on white: gold and teal for small labels, the light gray of neutral keys. */
+    public static final int HI = 0xFFB4560A, TEAL = 0xFF0B7F8A, KEY = 0xFFE3E7ED;
 
     public static final Interpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
     public static final Interpolator DECEL = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
@@ -106,7 +108,7 @@ public final class Ui {
         return g;
     }
 
-    /** A screen panel: dark glass with a light rim, like a window on the Pokédex display. */
+    /** A card on the display: white with a thin rim. */
     public static GradientDrawable panel(Context c) {
         GradientDrawable g = gradient(PANEL, SCREEN2, GradientDrawable.Orientation.TOP_BOTTOM, dp(c, 14));
         g.setStroke(dp(c, 1.5f), LINE);
@@ -115,8 +117,8 @@ public final class Ui {
 
     public static GradientDrawable panel(Context c, int tint) {
         if (tint == 0) return panel(c);
-        GradientDrawable g = gradient(mix(PANEL, tint, 0.28f), mix(SCREEN2, tint, 0.08f), GradientDrawable.Orientation.TOP_BOTTOM, dp(c, 14));
-        g.setStroke(dp(c, 1.5f), mix(LINE, tint, 0.55f));
+        GradientDrawable g = gradient(mix(PANEL, tint, 0.16f), mix(SCREEN2, tint, 0.05f), GradientDrawable.Orientation.TOP_BOTTOM, dp(c, 14));
+        g.setStroke(dp(c, 1.5f), mix(LINE, tint, 0.45f));
         return g;
     }
 

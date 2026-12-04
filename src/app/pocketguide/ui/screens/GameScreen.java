@@ -44,7 +44,7 @@ public final class GameScreen extends Screen {
         hero.setBackground(Ui.panel(a, color));
         LinearLayout ht = Ui.col(a);
         ht.setPadding(dp(16), dp(14), dp(130), dp(16));
-        ht.addView(Ui.label(a, "POKÉMON", 8, Ui.GOLD));
+        ht.addView(Ui.label(a, "POKÉMON", 8, Ui.HI));
         ht.addView(Ui.heading(a, g.optString("short").toUpperCase(java.util.Locale.ROOT), 40), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, dp(4)));
         ht.addView(Ui.body(a, g.optString("tagline")));
         int done = Prefs.chapter(a, game) + 1, total = Data.get().guide().length();

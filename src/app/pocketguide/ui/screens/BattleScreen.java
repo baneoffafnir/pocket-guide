@@ -78,8 +78,8 @@ public final class BattleScreen extends Screen {
 
     private void tabs() {
         tabRow.removeAllViews();
-        Key helper = Key.glyph(a, Glyph.BATTLE, L.t("Helfer", "Helper"), chartTab ? 0xFF2B3E57 : 0xFFFF7A1A, false, new Runnable() { @Override public void run() { chartTab = false; tabs(); rebuild(); } });
-        Key chart = Key.glyph(a, Glyph.TYPES, L.t("Tabelle", "Chart"), chartTab ? 0xFFFF7A1A : 0xFF2B3E57, false, new Runnable() { @Override public void run() { chartTab = true; tabs(); rebuild(); } });
+        Key helper = Key.glyph(a, Glyph.BATTLE, L.t("Helfer", "Helper"), chartTab ? Ui.KEY : 0xFFFF7A1A, false, new Runnable() { @Override public void run() { chartTab = false; tabs(); rebuild(); } });
+        Key chart = Key.glyph(a, Glyph.TYPES, L.t("Tabelle", "Chart"), chartTab ? 0xFFFF7A1A : Ui.KEY, false, new Runnable() { @Override public void run() { chartTab = true; tabs(); rebuild(); } });
         helper.selected(!chartTab);
         chart.selected(chartTab);
         tabRow.addView(helper, Ui.margins(Ui.lp(0, dp(50), 1), 0, 0, dp(5), 0));
@@ -94,7 +94,7 @@ public final class BattleScreen extends Screen {
         for (int i = 0; i < eras.length(); i++) {
             final JSONObject e = eras.optJSONObject(i);
             String label = e.optString("id").equals("1") ? "Gen 1" : e.optString("id").equals("2") ? "Gen 2–5" : "Gen 6+";
-            Key k = Key.text(a, label, e.optString("id").equals(eraId) ? Ui.CYAN : 0xFF2B3E57, new Runnable() {
+            Key k = Key.text(a, label, e.optString("id").equals(eraId) ? Ui.CYAN : Ui.KEY, new Runnable() {
                 @Override public void run() {
                     eraId = e.optString("id");
                     List<String> valid = java.util.Arrays.asList(Data.get().typeIds(era()));
@@ -290,7 +290,7 @@ public final class BattleScreen extends Screen {
     private View key(int c, String s) {
         LinearLayout r = Ui.row(a);
         View d = new View(a);
-        d.setBackground(Ui.outline(c, 0x44FFFFFF, dp(1), dp(3)));
+        d.setBackground(Ui.outline(c, 0x33000000, dp(1), dp(3)));
         r.addView(d, Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
         r.addView(Ui.label(a, s, 8, Ui.DIM));
         r.setLayoutParams(Ui.lp(0, Ui.WRAP, 1));
@@ -331,7 +331,7 @@ public final class BattleScreen extends Screen {
                 c.save();
                 float x = L0 + j * s + s / 2;
                 c.rotate(-60, x, L0 - dp(4));
-                t.setColor(j == selCol ? Ui.GOLD : Ui.DIM);
+                t.setColor(j == selCol ? Ui.HI : Ui.DIM);
                 c.drawText(d.typeName(types[j]), x, L0 - dp(4), t);
                 c.restore();
             }
@@ -344,7 +344,7 @@ public final class BattleScreen extends Screen {
                 c.drawText(d.typeName(types[i]), dp(4), y + s / 2 + t.getTextSize() / 3, t);
                 for (int j = 0; j < types.length; j++) {
                     double f = d.eff(era, types[i], types[j]);
-                    int col = f >= 2 ? 0xFF3DDC84 : f == 0 ? 0xFF05080C : f < 1 ? 0xFFF06A4D : 0x14FFFFFF;
+                    int col = f >= 2 ? 0xFF3DDC84 : f == 0 ? 0xFF05080C : f < 1 ? 0xFFF06A4D : 0x0C000000;
                     boolean lit = i == selRow || j == selCol;
                     if ((selRow >= 0 || selCol >= 0) && !lit) col = Ui.alpha(col, (col >>> 24) / 255f * 0.35f);
                     p.setColor(col);

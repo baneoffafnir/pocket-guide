@@ -39,7 +39,7 @@ public final class GuideScreen extends Screen {
         int color = Data.get().gameColor(game);
         Page p = new Page(a, color);
         LinearLayout col = p.col;
-        col.addView(Ui.label(a, L.t("KOMPLETTLÖSUNG", "WALKTHROUGH"), 9, Ui.GOLD));
+        col.addView(Ui.label(a, L.t("KOMPLETTLÖSUNG", "WALKTHROUGH"), 9, Ui.HI));
         col.addView(Ui.heading(a, L.t("Von Alabastia bis zum Champ", "From Pallet Town to Champion"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
         LinearLayout badges = Ui.col(a);
         badges.setBackground(Ui.panel(a, color));
@@ -62,9 +62,9 @@ public final class GuideScreen extends Screen {
 
     /** One badge, lit or dark. */
     static View badge(MainActivity a, int n, boolean have) {
-        GlyphView v = new GlyphView(a, Glyph.BADGE, have ? 0xFF1B1E24 : 0x55FFFFFF);
+        GlyphView v = new GlyphView(a, Glyph.BADGE, have ? 0xFF1B1E24 : 0x33000000);
         int c = BADGE_COLORS[(n - 1) % 8];
-        GradientDrawable g = have ? Ui.gradient(Ui.lighter(c, 0.35f), c, GradientDrawable.Orientation.TL_BR, Ui.dp(a, 40)) : Ui.outline(0, 0x33FFFFFF, Ui.dp(a, 1.5f), Ui.dp(a, 40));
+        GradientDrawable g = have ? Ui.gradient(Ui.lighter(c, 0.35f), c, GradientDrawable.Orientation.TL_BR, Ui.dp(a, 40)) : Ui.outline(0, 0x22000000, Ui.dp(a, 1.5f), Ui.dp(a, 40));
         if (have) g.setStroke(Ui.dp(a, 2), Ui.darker(c, 0.45f));
         v.setBackground(g);
         v.setPadding(Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5), Ui.dp(a, 5));
@@ -87,7 +87,7 @@ public final class GuideScreen extends Screen {
             int idx = (Integer) r.getTag();
             TextView num = (TextView) r.findViewWithTag("num");
             boolean isDone = idx <= done, next = idx == done + 1;
-            GradientDrawable bg = isDone ? Ui.round(Ui.GREEN, dp(8)) : next ? Ui.round(Ui.GOLD, dp(8)) : Ui.outline(0, 0x44FFFFFF, dp(1.5f), dp(8));
+            GradientDrawable bg = isDone ? Ui.round(Ui.GREEN, dp(8)) : next ? Ui.round(Ui.GOLD, dp(8)) : Ui.outline(0, 0x33000000, dp(1.5f), dp(8));
             if (isDone || next) bg.setStroke(dp(2), 0x66000000);
             num.setBackground(bg);
             num.setTextColor(isDone || next ? Ui.INK : Ui.DIM);
@@ -119,12 +119,12 @@ public final class GuideScreen extends Screen {
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         c.addView(s, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, 0));
         r.addView(c, Ui.lp(0, Ui.WRAP, 1));
-        if (!ch.optString("badge").isEmpty()) r.addView(new GlyphView(a, Glyph.BADGE, Ui.GOLD), Ui.margins(Ui.lp(dp(22), dp(22)), dp(8), 0, 0, 0));
+        if (!ch.optString("badge").isEmpty()) r.addView(new GlyphView(a, Glyph.BADGE, Ui.HI), Ui.margins(Ui.lp(dp(22), dp(22)), dp(8), 0, 0, 0));
         r.addView(new GlyphView(a, Glyph.NEXT, Ui.FAINT), Ui.margins(Ui.lp(dp(18), dp(18)), dp(6), 0, 0, 0));
         r.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
         r.setClickable(true);
         r.setFocusable(true);
-        r.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, Ui.round(0xFFFFFFFF, dp(14))));
+        r.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, dp(14))));
         r.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Sound.get().sfx("SFX_Press_AB_1");

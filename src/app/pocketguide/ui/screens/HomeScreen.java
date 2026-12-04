@@ -40,7 +40,7 @@ public final class HomeScreen extends Screen {
         Page p = new Page(a, Ui.SHELL);
         LinearLayout col = p.col;
         LinearLayout top = Ui.row(a);
-        top.addView(Ui.label(a, "POCKÉTGUIDE", 9, Ui.GOLD), Ui.lp(0, Ui.WRAP, 1));
+        top.addView(Ui.label(a, "POCKÉTGUIDE", 9, Ui.HI), Ui.lp(0, Ui.WRAP, 1));
         Key gh = Key.glyph(a, app.pocketguide.ui.kit.Glyph.DOWNLOAD, "GitHub", 0xFF24292F, false, new Runnable() {
             @Override public void run() { app.pocketguide.data.Links.open(a, app.pocketguide.data.Links.LATEST_RELEASE); }
         });
@@ -117,7 +117,7 @@ public final class HomeScreen extends Screen {
         hero.setBackground(Ui.panel(a, color));
         hero.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout t = Ui.col(a);
-        t.addView(Ui.label(a, "GEN " + ROMAN[g.optInt("gen")] + "  " + g.optString("years"), 8, Ui.GOLD));
+        t.addView(Ui.label(a, "GEN " + ROMAN[g.optInt("gen")] + "  " + g.optString("years"), 8, Ui.HI));
         t.addView(Ui.heading(a, L.of(g, "region"), 36), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         t.addView(Ui.body(a, L.of(g, "blurb")));
         hero.addView(t, Ui.lp(0, Ui.WRAP, 1));
@@ -244,7 +244,7 @@ public final class HomeScreen extends Screen {
         art.setColorFilter(new ColorMatrixColorFilter(cm));
         card.addView(art, Ui.lp(dp(150), dp(150)));
         Ui.hover(art, 2600);
-        card.addView(Ui.label(a, "GEN " + ROMAN[g.optInt("gen")] + "  " + g.optString("years"), 8, Ui.GOLD), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(14), 0, 0));
+        card.addView(Ui.label(a, "GEN " + ROMAN[g.optInt("gen")] + "  " + g.optString("years"), 8, Ui.HI), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(14), 0, 0));
         card.addView(Ui.heading(a, L.of(g, "region"), 34), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(6)));
         TextView b = Ui.body(a, L.of(g, "blurb"));
         b.setGravity(Gravity.CENTER);

@@ -49,7 +49,7 @@ public final class SetupScreen extends Screen {
         retry = Key.text(a, L.t("Nochmal versuchen", "Try again"), Ui.GOLD, new Runnable() { @Override public void run() { go(); } });
         retry.setVisibility(View.GONE);
         c.addView(retry, Ui.lp(dp(240), dp(54)));
-        skip = Key.text(a, L.t("Ohne Musik und Karten weiter", "Continue without music and maps"), 0xFF2B2F38, new Runnable() { @Override public void run() { a.dismiss(SetupScreen.this); } });
+        skip = Key.text(a, L.t("Ohne Musik und Karten weiter", "Continue without music and maps"), Ui.KEY, new Runnable() { @Override public void run() { a.dismiss(SetupScreen.this); } });
         skip.setVisibility(View.GONE);
         c.addView(skip, Ui.margins(Ui.lp(dp(240), dp(54)), 0, dp(10), 0, 0));
         f.addView(c, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER));
@@ -110,7 +110,7 @@ public final class SetupScreen extends Screen {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(w * 0.03f);
             p.setStrokeCap(Paint.Cap.ROUND);
-            p.setColor(0x22FFFFFF);
+            p.setColor(0x18000000);
             r.set(cx - rad * 1.38f, cy - rad * 1.38f, cx + rad * 1.38f, cy + rad * 1.38f);
             c.drawArc(r, 0, 360, false, p);
             p.setColor(done ? 0xFF4CD07A : Ui.GOLD);

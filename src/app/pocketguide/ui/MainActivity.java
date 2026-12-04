@@ -130,13 +130,13 @@ public final class MainActivity extends Activity {
         LinearLayout ledBox = new LinearLayout(this);
         ledBox.setGravity(Gravity.CENTER);
         leds = new Lens.Led[]{new Lens.Led(this, 0xFFFF3B3B), new Lens.Led(this, 0xFFFFD43B), new Lens.Led(this, 0xFF4CE07A)};
-        for (Lens.Led l : leds) ledBox.addView(l, Ui.margins(Ui.lp(dp(13), dp(13)), dp(3), dp(3), dp(3), dp(3)));
+        for (Lens.Led l : leds) ledBox.addView(l, Ui.margins(Ui.lp(dp(10), dp(10)), dp(3), dp(3), dp(3), dp(3)));
         lid.addView(ledBox);
         lcd = Ui.label(this, "", 9, 0xFF0E2A1A);
         lcd.setGravity(Gravity.CENTER_VERTICAL);
         lcd.setSingleLine(true);
         lcd.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        lcd.setPadding(dp(10), dp(8), dp(10), dp(8));
+        lcd.setPadding(dp(10), dp(6), dp(10), dp(6));
         GradientDrawable lcdBg = Ui.gradient(0xFF9BD7A6, 0xFF7CC08B, GradientDrawable.Orientation.TOP_BOTTOM, dp(6));
         lcdBg.setStroke(dp(2), 0xFF2B3A2F);
         lcd.setBackground(lcdBg);
@@ -144,24 +144,20 @@ public final class MainActivity extends Activity {
         setKey = (Key) Key.glyph(this, Glyph.SETTINGS, null, 0xFF2B2F38, false, new Runnable() {
             @Override public void run() { if (!(top() instanceof SettingsScreen)) push(new SettingsScreen(), Anim.SLIDE); }
         }).circle().depth(4);
-        setKey.setPadding(dp(10), dp(10), dp(10), dp(14));
+        setKey.setPadding(dp(8), dp(8), dp(8), dp(11));
         lid.addView(setKey);
 
         bezel = new FrameLayout(this);
-        GradientDrawable bz = Ui.gradient(Ui.BEZEL, Ui.BEZEL_DARK, GradientDrawable.Orientation.TOP_BOTTOM, dp(18));
-        bz.setStroke(dp(2), 0xFF7A0516);
+        GradientDrawable bz = Ui.round(0xFFFFFFFF, dp(16));
+        bz.setStroke(dp(2), Ui.SHELL_DARK);
         bezel.setBackground(bz);
-        bezel.setPadding(dp(7), dp(7), dp(7), dp(7));
+        bezel.setPadding(dp(2), dp(2), dp(2), dp(2));
+        bezel.setElevation(dp(3));
         stack = new FrameLayout(this);
-        GradientDrawable scr = Ui.gradient(Ui.SCREEN2, Ui.SCREEN, GradientDrawable.Orientation.TOP_BOTTOM, dp(12));
-        scr.setStroke(dp(2), 0xFF05090F);
+        GradientDrawable scr = Ui.gradient(Ui.SCREEN2, Ui.SCREEN, GradientDrawable.Orientation.TOP_BOTTOM, dp(14));
         stack.setBackground(scr);
         stack.setClipToOutline(true);
         bezel.addView(stack, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        View glass = new View(this);   // a faint reflection across the glass
-        glass.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0x14FFFFFF, 0x00FFFFFF, 0x00FFFFFF}));
-        glass.setClickable(false);
-        bezel.addView(glass, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
         deck = new LinearLayout(this);
         deck.setGravity(Gravity.CENTER);
@@ -194,15 +190,15 @@ public final class MainActivity extends Activity {
         lid.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         deck.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         gameKeys.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        int lensSize = dp(land ? 58 : 54);
+        int lensSize = dp(land ? 50 : 40);
         lens.setLayoutParams(Ui.margins(Ui.lp(lensSize, lensSize), 0, 0, land ? 0 : dp(10), land ? dp(10) : 0));
         ((LinearLayout) leds[0].getParent()).setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         lcd.setLayoutParams(land ? Ui.margins(Ui.lp(dp(74), Ui.WRAP), 0, dp(12), 0, dp(12)) : Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(10), 0, dp(10), 0));
         lcd.setMaxLines(land ? 3 : 1);
         lcd.setSingleLine(!land);
         int keyW = land ? dp(64) : 0;
-        for (Key k : sectionKeys) k.setLayoutParams(land ? Ui.margins(Ui.lp(keyW, dp(52)), 0, dp(5), 0, dp(5)) : Ui.margins(Ui.lp(0, dp(52), 1), dp(4), 0, dp(4), 0));
-        int round = dp(56);
+        for (Key k : sectionKeys) k.setLayoutParams(land ? Ui.margins(Ui.lp(keyW, dp(46)), 0, dp(5), 0, dp(5)) : Ui.margins(Ui.lp(0, dp(44), 1), dp(4), 0, dp(4), 0));
+        int round = dp(46);
         backKey.setLayoutParams(Ui.lp(round, round));
         homeKey.setLayoutParams(Ui.lp(round, round));
         gameKeys.setLayoutParams(land ? Ui.margins(Ui.lp(Ui.WRAP, 0, 1), 0, dp(10), 0, dp(10)) : Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(10), 0, dp(10), 0));
@@ -210,13 +206,13 @@ public final class MainActivity extends Activity {
             lid.setPadding(insetLeft + dp(10), insetTop + dp(12), dp(10), insetBottom + dp(12));
             deck.setPadding(dp(10), insetTop + dp(12), insetRight + dp(10), insetBottom + dp(12));
             body.addView(lid, Ui.lp(Ui.WRAP, Ui.MATCH));
-            body.addView(bezel, Ui.margins(Ui.lp(0, Ui.MATCH, 1), 0, insetTop + dp(8), 0, insetBottom + dp(8)));
+            body.addView(bezel, Ui.margins(Ui.lp(0, Ui.MATCH, 1), 0, insetTop + dp(6), 0, insetBottom + dp(6)));
             body.addView(deck, Ui.lp(Ui.WRAP, Ui.MATCH));
         } else {
-            lid.setPadding(insetLeft + dp(14), insetTop + dp(8), insetRight + dp(12), dp(8));
-            deck.setPadding(insetLeft + dp(12), dp(10), insetRight + dp(12), insetBottom + dp(10));
+            lid.setPadding(insetLeft + dp(10), insetTop + dp(6), insetRight + dp(8), dp(6));
+            deck.setPadding(insetLeft + dp(8), dp(6), insetRight + dp(8), insetBottom + dp(8));
             body.addView(lid, Ui.lp(Ui.MATCH, Ui.WRAP));
-            body.addView(bezel, Ui.margins(Ui.lp(Ui.MATCH, 0, 1), insetLeft + dp(10), 0, insetRight + dp(10), 0));
+            body.addView(bezel, Ui.margins(Ui.lp(Ui.MATCH, 0, 1), insetLeft + dp(6), 0, insetRight + dp(6), 0));
             body.addView(deck, Ui.lp(Ui.MATCH, Ui.WRAP));
         }
     }

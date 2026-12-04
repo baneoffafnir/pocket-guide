@@ -26,7 +26,7 @@ public final class Sheet {
         card.setBackground(g);
         card.setPadding(Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 18), Ui.dp(a, 30));
         View grip = new View(a);
-        grip.setBackground(Ui.round(0x55FFFFFF, Ui.dp(a, 3)));
+        grip.setBackground(Ui.round(0x33000000, Ui.dp(a, 3)));
         LinearLayout.LayoutParams gl = Ui.margins(Ui.lp(Ui.dp(a, 44), Ui.dp(a, 5)), 0, 0, 0, Ui.dp(a, 14));
         gl.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(grip, gl);

@@ -66,7 +66,7 @@ public final class SettingsScreen extends Screen {
         Flow fl = new Flow(a, dp(6));
         for (final String[] song : SONGS) {
             final String name = L.t(song[1], song[2]);
-            Key k = Key.text(a, "♪ " + name, 0xFF2B3E57, new Runnable() {
+            Key k = Key.text(a, "♪ " + name, Ui.KEY, new Runnable() {
                 @Override public void run() {
                     playing = song[0];
                     Sound.get().music(song[0]);
@@ -84,13 +84,13 @@ public final class SettingsScreen extends Screen {
         content = Ui.body(a, "");
         data.addView(content);
         refresh();
-        data.addView(Key.glyph(a, Glyph.BALL, L.t("Alle Pokémon-Bilder offline laden", "Download all Pokémon pictures"), 0xFF2B3E57, false, new Runnable() {
+        data.addView(Key.glyph(a, Glyph.BALL, L.t("Alle Pokémon-Bilder offline laden", "Download all Pokémon pictures"), Ui.KEY, false, new Runnable() {
             @Override public void run() {
                 a.toast(L.t("Bilder werden im Hintergrund geladen …", "Downloading pictures in the background …"));
                 Sprites.prefetchAll(Data.get().count(), new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Alle Bilder sind offline verfügbar", "All pictures are available offline")); } });
             }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
-        data.addView(Key.glyph(a, Glyph.MUSIC, L.t("Musik und Karten neu laden", "Reload music and maps"), 0xFF2B3E57, false, new Runnable() {
+        data.addView(Key.glyph(a, Glyph.MUSIC, L.t("Musik und Karten neu laden", "Reload music and maps"), Ui.KEY, false, new Runnable() {
             @Override public void run() {
                 Pret.deleteTree(Pret.dir(a, "rb"));
                 Pret.deleteTree(Pret.dir(a, "y"));
@@ -131,7 +131,7 @@ public final class SettingsScreen extends Screen {
     }
 
     private View langKey(final String code, String name) {
-        Key k = Key.glyph(a, Glyph.LANG, name, code.equals(L.lang()) ? Ui.BLUE : 0xFF2B3E57, false, new Runnable() {
+        Key k = Key.glyph(a, Glyph.LANG, name, code.equals(L.lang()) ? Ui.BLUE : Ui.KEY, false, new Runnable() {
             @Override public void run() {
                 if (code.equals(L.lang())) return;
                 L.set(a, code);
@@ -152,7 +152,7 @@ public final class SettingsScreen extends Screen {
         LinearLayout c = Ui.col(a);
         c.setBackground(Ui.panel(a));
         c.setPadding(dp(14), dp(12), dp(14), dp(14));
-        c.addView(Ui.label(a, title.toUpperCase(java.util.Locale.ROOT), 8, Ui.GOLD), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(12)));
+        c.addView(Ui.label(a, title.toUpperCase(java.util.Locale.ROOT), 8, Ui.HI), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(12)));
         c.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
         return c;
     }
@@ -166,14 +166,14 @@ public final class SettingsScreen extends Screen {
         c.addView(Ui.text(a, sub, 13, Ui.DIM, Ui.REGULAR), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));
         r.addView(c, Ui.lp(0, Ui.WRAP, 1));
         final boolean[] state = {on};
-        final Key k = Key.text(a, on ? L.t("AN", "ON") : L.t("AUS", "OFF"), on ? Ui.GREEN : 0xFF3A3F47, null);
+        final Key k = Key.text(a, on ? L.t("AN", "ON") : L.t("AUS", "OFF"), on ? Ui.GREEN : Ui.KEY, null);
         ((TextView) k.getChildAt(0)).setTypeface(Ui.pixel(a));
         ((TextView) k.getChildAt(0)).setTextSize(9);
         k.onTap(new Runnable() {
             @Override public void run() {
                 state[0] = !state[0];
                 Sound.get().set(pref, state[0]);
-                k.setColor(state[0] ? Ui.GREEN : 0xFF3A3F47);
+                k.setColor(state[0] ? Ui.GREEN : Ui.KEY);
                 TextView t = (TextView) k.getChildAt(0);
                 t.setText(state[0] ? L.t("AN", "ON") : L.t("AUS", "OFF"));
                 t.setTextColor(Ui.ink(k.color()));

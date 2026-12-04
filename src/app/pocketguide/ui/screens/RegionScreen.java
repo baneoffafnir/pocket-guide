@@ -123,7 +123,7 @@ public final class RegionScreen extends Screen {
             final JSONObject g = gs.optJSONObject(i);
             final int n = g.optInt("n");
             boolean have = badgeChapter(g.optString("badge")) <= done && badgeChapter(g.optString("badge")) >= 0;
-            Key k = new Key(a, have ? GuideScreen.BADGE_COLORS[n - 1] : 0xFF2B3E57);
+            Key k = new Key(a, have ? GuideScreen.BADGE_COLORS[n - 1] : Ui.KEY);
             LinearLayout l = Ui.row(a);
             View b = GuideScreen.badge(a, n, have);
             l.addView(b, Ui.lp(dp(24), dp(24)));
@@ -284,7 +284,7 @@ public final class RegionScreen extends Screen {
         if (focus) pan.focus(px(pl.optInt("x")), py(pl.optInt("y")), 2.2f);
         Data d = Data.get();
         LinearLayout c = Ui.col(a);
-        c.addView(Ui.label(a, ("city".equals(pl.optString("kind")) ? L.t("STADT", "TOWN") : "route".equals(pl.optString("kind")) ? "ROUTE" : L.t("ORT", "PLACE")), 7, Ui.GOLD));
+        c.addView(Ui.label(a, ("city".equals(pl.optString("kind")) ? L.t("STADT", "TOWN") : "route".equals(pl.optString("kind")) ? "ROUTE" : L.t("ORT", "PLACE")), 7, Ui.HI));
         c.addView(Ui.heading(a, pl.optString("name"), 24), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         JSONObject gym = gymIn(pl);
         if (gym != null) {
@@ -314,7 +314,7 @@ public final class RegionScreen extends Screen {
         }
         if (by.isEmpty()) c.addView(Ui.body(a, L.t("Hier gibt es keine wilden Pokémon.", "No wild Pokémon here.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
         for (Map.Entry<String, List<JSONObject>> en : by.entrySet()) {
-            c.addView(Ui.label(a, Data.method(en.getKey()).toUpperCase(Locale.ROOT), 7, Ui.CYAN), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(14), 0, dp(8)));
+            c.addView(Ui.label(a, Data.method(en.getKey()).toUpperCase(Locale.ROOT), 7, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(14), 0, dp(8)));
             List<Integer> nos = new ArrayList<Integer>();
             for (JSONObject e : en.getValue()) nos.add(e.optInt("no"));
             c.addView(Page.strip(a, nos, game, 70));

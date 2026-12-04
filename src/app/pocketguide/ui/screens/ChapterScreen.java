@@ -85,12 +85,12 @@ public final class ChapterScreen extends Screen {
         LinearLayout hero = Ui.col(a);
         hero.setBackground(Ui.panel(a, color));
         hero.setPadding(dp(16), dp(14), dp(16), dp(16));
-        hero.addView(Ui.label(a, L.t("KAPITEL ", "CHAPTER ") + (idx + 1), 8, Ui.GOLD));
+        hero.addView(Ui.label(a, L.t("KAPITEL ", "CHAPTER ") + (idx + 1), 8, Ui.HI));
         hero.addView(Ui.heading(a, ch.optString("title"), 25), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         if (!ch.optString("badge").isEmpty()) {
             LinearLayout b = Ui.row(a);
-            b.addView(new GlyphView(a, Glyph.BADGE, Ui.GOLD), Ui.lp(dp(20), dp(20)));
-            b.addView(Ui.label(a, ch.optString("badge").toUpperCase(java.util.Locale.ROOT), 7, Ui.GOLD), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
+            b.addView(new GlyphView(a, Glyph.BADGE, Ui.HI), Ui.lp(dp(20), dp(20)));
+            b.addView(Ui.label(a, ch.optString("badge").toUpperCase(java.util.Locale.ROOT), 7, Ui.HI), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
             hero.addView(b, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
         }
         col.addView(hero);
@@ -131,7 +131,7 @@ public final class ChapterScreen extends Screen {
                 g.setStroke(dp(2), Ui.alpha(Ui.GOLD, 0.6f));
                 tip.setBackground(g);
                 tip.setPadding(dp(12), dp(12), dp(14), dp(12));
-                tip.addView(new GlyphView(a, Glyph.STAR, Ui.GOLD), Ui.margins(Ui.lp(dp(20), dp(20)), 0, 0, dp(10), 0));
+                tip.addView(new GlyphView(a, Glyph.STAR, Ui.HI), Ui.margins(Ui.lp(dp(20), dp(20)), 0, 0, dp(10), 0));
                 String s = l.substring(2).replaceFirst("^(Tipp|Tip):\\s*", "");
                 TextView t = Ui.text(a, Ui.rich(s), 15, Ui.TEXT, Ui.REGULAR);
                 t.setLineSpacing(0, 1.28f);
@@ -294,7 +294,7 @@ public final class ChapterScreen extends Screen {
     }
 
     private TextView sub(String s) {
-        TextView t = Ui.label(a, s.toUpperCase(java.util.Locale.ROOT), 7, Ui.CYAN);
+        TextView t = Ui.label(a, s.toUpperCase(java.util.Locale.ROOT), 7, Ui.TEAL);
         t.setLayoutParams(Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(14), 0, dp(8)));
         return t;
     }
@@ -304,7 +304,7 @@ public final class ChapterScreen extends Screen {
         c.setPadding(dp(8), dp(6), dp(10), dp(6));
         GradientDrawable g = hidden ? Ui.outline(0, Ui.alpha(Ui.GOLD, 0.6f), dp(1.5f), dp(8)) : Ui.outline(Ui.alpha(Ui.GOLD, 0.16f), Ui.alpha(Ui.GOLD, 0.5f), dp(1.5f), dp(8));
         c.setBackground(g);
-        c.addView(new GlyphView(a, hidden ? Glyph.STAR : Glyph.BALL, Ui.GOLD), Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
+        c.addView(new GlyphView(a, hidden ? Glyph.STAR : Glyph.BALL, Ui.HI), Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
         c.addView(Ui.text(a, name + (hidden ? L.t(" (versteckt)", " (hidden)") : ""), 13, Ui.TEXT, Ui.MEDIUM));
         return c;
     }
@@ -329,9 +329,9 @@ public final class ChapterScreen extends Screen {
         });
         f.addView(mark, Ui.margins(Ui.lp(Ui.MATCH, dp(58)), 0, dp(28), 0, dp(12)));
         LinearLayout nav = Ui.row(a);
-        nav.addView(Key.glyph(a, Glyph.PREV, L.t("Zurück", "Previous"), 0xFF2B3E57, false, new Runnable() { @Override public void run() { go(idx - 1); } }), Ui.lp(0, dp(52), 1));
+        nav.addView(Key.glyph(a, Glyph.PREV, L.t("Zurück", "Previous"), Ui.KEY, false, new Runnable() { @Override public void run() { go(idx - 1); } }), Ui.lp(0, dp(52), 1));
         nav.addView(new View(a), Ui.lp(dp(10), 1));
-        nav.addView(Key.glyph(a, Glyph.NEXT, L.t("Weiter", "Next"), 0xFF2B3E57, false, new Runnable() { @Override public void run() { go(idx + 1); } }), Ui.lp(0, dp(52), 1));
+        nav.addView(Key.glyph(a, Glyph.NEXT, L.t("Weiter", "Next"), Ui.KEY, false, new Runnable() { @Override public void run() { go(idx + 1); } }), Ui.lp(0, dp(52), 1));
         f.addView(nav);
         return f;
     }
