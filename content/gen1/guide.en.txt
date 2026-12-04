@@ -142,7 +142,11 @@ The department store is the biggest shop in Kanto. Important purchases:
 - 4F: evolution stones (Fire, Water, Thunder and Leaf Stone).
 - Roof: drinks from the vending machines. Give the girl there a drink for **TM13 Ice Beam** (Fresh Water), **TM48 Rock Slide** (Soda Pop) and **TM49 Tri Attack** (Lemonade).
 In the Celadon Mansion (up the back stairs), an **Eevee** lies on the table in the rooftop room.
-At the Game Corner you can exchange coins for Pokémon and TMs; prices differ between editions. You get the **Coin Case** in the diner next door.
+At the Game Corner you can exchange coins for Pokémon and TMs. You get the **Coin Case** in the diner next door. Prices at the prize corner next to the Game Corner (level, coins):
+[rb]- **Red:** Abra (Lv. 9, 180), Clefairy (Lv. 8, 500), Nidorina (Lv. 17, 1200), Dratini (Lv. 18, 2800), Scyther (Lv. 25, 5500), Porygon (Lv. 26, 9999)
+[rb]- **Blue:** Abra (Lv. 6, 120), Clefairy (Lv. 12, 750), Nidorino (Lv. 17, 1200), Pinsir (Lv. 20, 2500), Dratini (Lv. 24, 4600), Porygon (Lv. 18, 6500)
+[y]- Abra (Lv. 15, 230), Vulpix (Lv. 18, 1000), Wigglytuff (Lv. 22, 2680), Scyther (Lv. 30, 6500), Pinsir (Lv. 30, 6500), Porygon (Lv. 26, 9999)
+- TMs: **TM23 Dragon Rage** (3300), **TM15 Hyper Beam** (5500), **TM50 Substitute** (7700)
 > Tip: The poster at the very back of the Game Corner hides a switch. Press it and the stairs to the Rocket Hideout open.
 
 ## The Rocket Hideout

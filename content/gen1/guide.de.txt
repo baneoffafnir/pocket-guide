@@ -149,7 +149,11 @@ Das Kaufhaus ist das größte Geschäft in Kanto. Wichtige Käufe:
 - 4. Stock: Steine für Entwicklungen (Feuer-, Wasser-, Donner-, Blattstein).
 - Dach: Getränke aus den Automaten. Gib dem Mädchen dort ein Getränk für **TM13 Eisstrahl** (Tafelwasser), **TM48 Steinhagel** (Sprudel) und **TM49 Triplette** (Limonade).
 Im Hinterhof der Villa (über den Hintereingang die Treppe hoch) liegt auf dem Tisch ein **Evoli**.
-In der Spielhalle kannst du Münzen gegen Pokémon und TMs tauschen; die Preise unterscheiden sich je nach Edition. Den **Münzkorb** gibt es im Restaurant nebenan.
+In der Spielhalle kannst du Münzen gegen Pokémon und TMs tauschen. Den **Münzkorb** gibt es im Restaurant nebenan. Die Preise im Tauschladen neben der Spielhalle (Level, Münzen):
+[rb]- **Rot:** Abra (Lv. 9, 180), Piepi (Lv. 8, 500), Nidorina (Lv. 17, 1200), Dratini (Lv. 18, 2800), Sichlor (Lv. 25, 5500), Porygon (Lv. 26, 9999)
+[rb]- **Blau:** Abra (Lv. 6, 120), Piepi (Lv. 12, 750), Nidorino (Lv. 17, 1200), Pinsir (Lv. 20, 2500), Dratini (Lv. 24, 4600), Porygon (Lv. 18, 6500)
+[y]- Abra (Lv. 15, 230), Vulpix (Lv. 18, 1000), Knuddeluff (Lv. 22, 2680), Sichlor (Lv. 30, 6500), Pinsir (Lv. 30, 6500), Porygon (Lv. 26, 9999)
+- TMs: **TM23 Drachenwut** (3300), **TM15 Hyperstrahl** (5500), **TM50 Delegator** (7700)
 > Tipp: Das Plakat ganz hinten in der Spielhalle verbirgt einen Schalter. Drück ihn, dann öffnet sich die Treppe zum Rocket-Versteck.
 
 ## Das Rocket-Versteck
