@@ -29,7 +29,8 @@ import java.util.concurrent.TimeUnit;
  * sprites repository (pinned commit) and are kept on disk; the original Game Boy sprites come from the pret archive.
  */
 public final class Sprites {
-    public enum Kind { ANIM, STATIC, ART, GB_RB, GB_Y }
+    /** HD: smooth 512 px renders (Pokémon HOME) for the Pokédex entry; ANIM and STATIC: Black/White pixel sprites. */
+    public enum Kind { HD, ANIM, STATIC, ART, GB_RB, GB_Y }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
     /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
@@ -50,6 +51,7 @@ public final class Sprites {
 
     public static String url(Kind k, int no) {
         switch (k) {
+            case HD: return BASE + "other/home/" + no + ".png";
             case ANIM: return BASE + "versions/generation-v/black-white/animated/" + no + ".gif";
             case STATIC: return BASE + "versions/generation-v/black-white/" + no + ".png";
             default: return BASE + "other/official-artwork/" + no + ".png";
@@ -93,7 +95,8 @@ public final class Sprites {
         POOL.execute(new Runnable() {
             @Override public void run() {
                 Drawable d = load(kind, no, v.getContext());
-                if (d == null && kind == Kind.ANIM) d = load(Kind.STATIC, no, v.getContext());
+                if (d == null && kind == Kind.HD) d = load(Kind.ANIM, no, v.getContext());
+                if (d == null && (kind == Kind.ANIM || kind == Kind.HD)) d = load(Kind.STATIC, no, v.getContext());
                 final Drawable fd = d;
                 MAIN.post(new Runnable() {
                     @Override public void run() {
@@ -106,7 +109,7 @@ public final class Sprites {
     }
 
     private static void show(ImageView v, Drawable d, Kind kind, boolean fade) {
-        if (d instanceof BitmapDrawable) ((BitmapDrawable) d).setFilterBitmap(kind == Kind.ART);
+        if (d instanceof BitmapDrawable) ((BitmapDrawable) d).setFilterBitmap(kind == Kind.ART || kind == Kind.HD);
         v.setImageDrawable(d);
         if (d instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) d).start();
         if (fade) {
@@ -238,7 +241,7 @@ public final class Sprites {
     public static void prefetchAll(final int count, final Runnable done) {
         QUIET.execute(new Runnable() {
             @Override public void run() {
-                for (int i = 1; i <= count; i++) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); }
+                for (int i = 1; i <= count; i++) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); fetch(Kind.HD, i); }
                 if (done != null) MAIN.post(done);
             }
         });

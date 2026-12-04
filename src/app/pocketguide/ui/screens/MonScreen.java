@@ -182,7 +182,7 @@ public final class MonScreen extends Screen {
         sprite = new ImageView(a);
         sprite.setScaleType(ImageView.ScaleType.FIT_CENTER);
         stage.addView(sprite, Ui.flp(dp(170), dp(170), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
-        Sprites.into(sprite, no, Sprites.Kind.ANIM);
+        Sprites.into(sprite, no, Sprites.Kind.HD);
         Ui.hover(sprite, 2200);
         center.addView(stage, Ui.lp(dp(240), dp(200)));
         center.addView(Ui.label(a, "NR." + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
