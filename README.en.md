@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20done-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[New in 0.1.2](#whats-new-in-012) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
+[New in 0.1.3](#whats-new-in-013) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-wechseln-555E6B?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-active-DC0A2D?style=for-the-badge)](README.en.md)
@@ -29,6 +29,14 @@
 > you, there is surely a project out there that suits you better, and that's perfectly fine.
 
 ---
+
+## What's new in 0.1.3?
+
+- **Real badges:** every badge has its own emblem (stone, drop, sun, flower, heart, ring, flame, leaf). Earned badges shine in their colour, the others are a pale tint. On the map, in the walkthrough and in the chapters.
+- **Bezel in the Pokédex:** the Pokémon sit centred in a tinted ring like the bezel of a watch. The "Trade" or "Event" tag sits right next to the Pokédex number.
+- **Swipe sheets away:** sheets such as the counters close with a swipe down, from the grip at the top or anywhere while the content is scrolled to the top. A short pull springs back.
+- **Battle helper:** the Pokémon of the chosen type sits closer under the mind map.
+- **Folding jukebox:** each edition folds its tracks in and out with a tap; all start folded.
 
 ## What's new in 0.1.2?
 
@@ -60,6 +68,8 @@
 
 ## Fixes
 
+- **0.1.3:** the badges on the map looked like placeholders: all had the same icon, and the ones not yet earned were barely visible.
+- **0.1.3:** the game and generation pages still showed the old progress after "Finish chapter" until the app was restarted.
 - **0.1.2:** pressing a key briefly interrupted the background music.
 - **0.1.2:** the "Entwicklung" (Evolution) tab in the Pokédex entry was cut off in German.
 - **0.1.2:** the upper half of the lid in the start animation was as tall as the whole screen and covered the lower half.

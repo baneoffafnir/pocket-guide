@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20fertig-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[Neu in 0.1.2](#was-ist-neu-in-012) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+[Neu in 0.1.3](#was-ist-neu-in-013) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.en.md)
@@ -30,6 +30,14 @@
 > Entwicklung nichts anfangen kann, findet bestimmt ein Projekt, das besser zu ihm passt, und das ist völlig in Ordnung.
 
 ---
+
+## Was ist neu in 0.1.3?
+
+- **Echte Orden:** Jeder Orden hat sein eigenes Emblem (Stein, Tropfen, Sonne, Blume, Herz, Ring, Flamme, Blatt). Gewonnene Orden leuchten in ihrer Farbe, die übrigen sind blass getönt. Zu sehen auf der Karte, in der Komplettlösung und in den Kapiteln.
+- **Lünette im Pokédex:** Die Pokémon sitzen mittig in einem getönten Ring wie in der Lünette einer Uhr. Die Markierung „Tausch“ bzw. „Event“ steht direkt neben der Pokédex-Nummer.
+- **Fenster wegwischen:** Fenster wie die Konter lassen sich nach unten wegwischen, am Griff oben oder überall, solange der Inhalt ganz oben steht. Ein kurzer Zug federt zurück.
+- **Kampf-Helfer:** Das Pokémon des gewählten Typs sitzt näher unter der Mindmap.
+- **Musikbox zum Aufklappen:** Jede Edition klappt ihre Stücke per Tipp auf und zu; anfangs sind alle zugeklappt.
 
 ## Was ist neu in 0.1.2?
 
@@ -61,6 +69,8 @@
 
 ## Fixes
 
+- **0.1.3:** Die Orden auf der Karte sahen wie Platzhalter aus: alle hatten dasselbe Symbol, nicht gewonnene waren kaum zu erkennen.
+- **0.1.3:** Spielseite und Generationsseite zeigten nach „Kapitel abschließen“ noch den alten Fortschritt, bis die App neu gestartet wurde.
 - **0.1.2:** Ein Tastendruck hat die Hintergrundmusik kurz unterbrochen.
 - **0.1.2:** Der Reiter „Entwicklung“ im Pokédex-Eintrag war in der deutschen Version abgeschnitten.
 - **0.1.2:** Die obere Hälfte des Deckels in der Startanimation war so hoch wie der ganze Bildschirm und verdeckte die untere.

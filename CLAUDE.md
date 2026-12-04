@@ -47,13 +47,15 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
   HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
-  sheet), `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
+  sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
+  `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
 - `Key` look: flat rounded surface, light top sheen, hairline; the shadow is the native elevation shadow tinted with
   the key color (outline provider). `onAttachedToWindow` turns off `clipChildren` on up to three parents so shadows
   are not cut. Keep elevation within `depth` (the space reserved below the body). `glyphSize(dp)` resizes icons.
 - `ui/screens`: one class per page. Navigation: `HomeScreen` (generations only) → `GenScreen` (games as cover
   cartridges) → `GameScreen` (four section keys, differences) → `DexScreen`, `GuideScreen`/`ChapterScreen`,
-  `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys.
+  `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys
+  and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is only the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes). Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
@@ -62,7 +64,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
 - `DexScreen` is a watch-style dial: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
   `setSelectionFromTop`); `bend()` slides rows sideways onto a true circle (`dialRadius()`, centre left of the display,
-  drawn by `Ring` with bezel ticks; no rotation, text stays level), rows have no cards;
+  drawn by `Ring` as a tinted bezel band centred on the pictures, ticks on its outer edge; no rotation, text stays
+  level), rows have no cards, the trade/event tag follows the number;
   higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
 - Region map: `tools/frlg.py` walks pret/pokefirered's map connections from Pallet Town and writes positions, sizes,
   layout and tileset paths of Kanto's outdoor maps to `assets/data/world.json` (ids mapped to Gen 1 constants, e.g.
