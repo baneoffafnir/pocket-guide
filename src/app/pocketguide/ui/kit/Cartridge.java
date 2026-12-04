@@ -25,6 +25,7 @@ public final class Cartridge extends FrameLayout {
     private final RectF r = new RectF();
     private int color, dark;
     private boolean active = true, chosen;
+    private float aspect;
     private Runnable tap;
 
     public Cartridge(Context c, int color, int dark) {
@@ -57,6 +58,17 @@ public final class Cartridge extends FrameLayout {
     }
 
     public Cartridge onTap(Runnable r) { tap = r; return this; }
+
+    /** Height as a multiple of the width, so a cover on the label keeps its shape. */
+    public Cartridge aspect(float a) { aspect = a; requestLayout(); return this; }
+
+    @Override protected void onMeasure(int ws, int hs) {
+        if (aspect > 0) hs = MeasureSpec.makeMeasureSpec(Math.round(MeasureSpec.getSize(ws) * aspect), MeasureSpec.EXACTLY);
+        super.onMeasure(ws, hs);
+    }
+
+    /** The label area inside the shell, in pixels from the edges: left, top, right, bottom. */
+    public static int[] labelInsets(Context c) { return new int[]{Ui.dp(c, 9), Ui.dp(c, 24), Ui.dp(c, 9), Ui.dp(c, 12)}; }
 
     /** Greyed out: a generation that is not there yet. */
     public Cartridge active(boolean a) { active = a; invalidate(); return this; }
@@ -106,7 +118,8 @@ public final class Cartridge extends FrameLayout {
             float y = Ui.dp(getContext(), 6) + i * Ui.dp(getContext(), 4);
             c.drawLine(rx, y, w - cut - rx * 0.3f, y, line);
         }
-        r.set(Ui.dp(getContext(), 9), Ui.dp(getContext(), 24), w - Ui.dp(getContext(), 9), h - Ui.dp(getContext(), 12));
+        int[] in = labelInsets(getContext());
+        r.set(in[0], in[1], w - in[2], h - in[3]);
         int lc = active ? color : Ui.mix(color, 0xFF3C4048, 0.65f), ld = active ? dark : Ui.mix(dark, 0xFF22252B, 0.65f);
         label.setShader(new LinearGradient(0, r.top, r.right, r.bottom, Ui.lighter(lc, 0.12f), ld, Shader.TileMode.CLAMP));
         c.drawRoundRect(r, Ui.dp(getContext(), 6), Ui.dp(getContext(), 6), label);

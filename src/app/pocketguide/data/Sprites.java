@@ -32,6 +32,8 @@ public final class Sprites {
     public enum Kind { ANIM, STATIC, ART, GB_RB, GB_Y }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
+    /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
+    private static final String COVERS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/";
     private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(64L << 20, Runtime.getRuntime().maxMemory() / 5)) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
@@ -61,11 +63,12 @@ public final class Sprites {
     }
 
     /** Downloads one picture unless it is already on disk. Blocks. Returns null when offline. */
-    public static File fetch(Kind k, int no) {
-        File f = file(k, no);
+    public static File fetch(Kind k, int no) { return download(url(k, no), file(k, no)); }
+
+    private static File download(String url, File f) {
         if (f.exists() && f.length() > 0) return f;
         try {
-            HttpURLConnection h = (HttpURLConnection) new URL(url(k, no)).openConnection();
+            HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
             h.setConnectTimeout(10000);
             h.setReadTimeout(20000);
             if (h.getResponseCode() != 200) return null;
@@ -171,6 +174,39 @@ public final class Sprites {
         }
         Bitmap out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
         return scale > 1 ? Bitmap.createScaledBitmap(out, w * scale, h * scale, false) : out;
+    }
+
+    /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)"). */
+    public static void cover(final ImageView v, final String name) {
+        final String key = "C:" + name;
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null) { v.setImageBitmap(hit); return; }
+        v.setImageDrawable(null);
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                Bitmap b = null;
+                try {
+                    File d = new File(app.getFilesDir(), "covers");
+                    d.mkdirs();
+                    File f = download(COVERS + java.net.URLEncoder.encode(name + ".png", "UTF-8").replace("+", "%20"),
+                        new File(d, name.replaceAll("[^A-Za-z0-9]+", "_") + ".png"));
+                    if (f != null) b = BitmapFactory.decodeFile(f.getPath());
+                } catch (IOException | RuntimeException ignored) {
+                    // offline: the cartridge keeps its plain label
+                }
+                final Bitmap fb = b;
+                if (fb != null) MEM.put(key, fb);
+                MAIN.post(new Runnable() {
+                    @Override public void run() {
+                        if (fb == null || !key.equals(v.getTag())) return;
+                        v.setImageBitmap(fb);
+                        v.setAlpha(0f);
+                        v.animate().alpha(1f).setDuration(Ui.ms(260)).start();
+                    }
+                });
+            }
+        });
     }
 
     /** A trainer's Game Boy picture. */
