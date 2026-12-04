@@ -16,7 +16,7 @@ if [ "${1:-}" = release ] && { ! [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$
 fi
 mkdir -p $B/cache
 if [ "${1:-}" = data ] || [ ! -s assets/data/gen1.de.json ]; then
-  python3 -I tools/gen1.py $B/cache . && python3 -I tools/types.py .
+  python3 -I tools/gen1.py $B/cache . && python3 -I tools/types.py . && python3 -I tools/frlg.py $B/cache .
   [ "${1:-}" = data ] && exit 0
 fi
 
