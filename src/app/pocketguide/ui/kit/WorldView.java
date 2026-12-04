@@ -45,7 +45,7 @@ public final class WorldView extends View {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Set<World.Area> pending = new HashSet<World.Area>();
-    private final LruCache<World.Area, Bitmap> detail = new LruCache<World.Area, Bitmap>(28 << 20) {
+    private final LruCache<World.Area, Bitmap> detail = new LruCache<World.Area, Bitmap>((int) Math.min(72L << 20, Runtime.getRuntime().maxMemory() / 5)) {
         @Override protected int sizeOf(World.Area k, Bitmap b) { return b.getByteCount(); }
     };
     private Bitmap overview, water;
@@ -117,8 +117,9 @@ public final class WorldView extends View {
 
     private float worldH() { return world.h * World.BLOCK; }
 
+    private final Matrix inv = new Matrix();
+
     public float[] toWorld(float x, float y) {
-        Matrix inv = new Matrix();
         m.invert(inv);
         float[] p = {x, y};
         inv.mapPoints(p);
@@ -159,33 +160,61 @@ public final class WorldView extends View {
         m.postTranslate(nx - x, ny - y);
     }
 
-    /** Glides to a world point at a scale (screen pixels per world pixel), zooming out a little on the way. */
+    /**
+     * Flies to a world point at a scale (screen pixels per world pixel) like a web map: the camera zooms out while it
+     * travels and in again as it arrives, on the path that feels shortest (van Wijk and Nuij, "Smooth and efficient
+     * zooming and panning"). Far flights take longer than short hops.
+     */
     public void flyTo(final float wx, final float wy, float toScale, final Runnable done) {
         if (getWidth() == 0) return;
         if (flight != null) flight.cancel();
         fling.forceFinished(true);
-        final float s0 = scale(), s1 = Math.max(min, Math.min(max, toScale));
-        final float[] c0 = toWorld(getWidth() / 2f, getHeight() / 2f);
-        final float dist = (float) Math.hypot(wx - c0[0], wy - c0[1]);
+        final float W = getWidth();
+        final float s1 = Math.max(min, Math.min(max, toScale));
+        final float[] c0 = toWorld(W / 2f, insetTop + (getHeight() - insetTop - insetBottom) / 2f);
+        final double w0 = W / scale(), w1 = W / s1, u1 = Math.hypot(wx - c0[0], wy - c0[1]);
+        final double rho = 1.42, r2 = rho * rho;
+        final double r0, S;
+        final boolean still = u1 < 1;   // only zooming
+        if (still) {
+            r0 = 0;
+            S = Math.abs(Math.log(w1 / w0)) / rho;
+        } else {
+            double b0 = (w1 * w1 - w0 * w0 + r2 * r2 * u1 * u1) / (2 * w0 * r2 * u1);
+            double b1 = (w1 * w1 - w0 * w0 - r2 * r2 * u1 * u1) / (2 * w1 * r2 * u1);
+            r0 = Math.log(-b0 + Math.sqrt(b0 * b0 + 1));
+            double rr1 = Math.log(-b1 + Math.sqrt(b1 * b1 + 1));
+            S = (rr1 - r0) / rho;
+        }
+        final float dx = (float) (still ? 0 : (wx - c0[0]) / u1), dy = (float) (still ? 0 : (wy - c0[1]) / u1);
+        final int sign = w1 < w0 ? -1 : 1;
         flight = ValueAnimator.ofFloat(0, 1);
-        flight.setDuration(Ui.ms(Math.min(900, 380 + (long) (dist * s0 * 0.25f))));
-        flight.setInterpolator(Ui.EMPHASIZED);
+        flight.setDuration(Ui.ms((long) Math.max(380, Math.min(1500, 320 + 260 * S))));
+        flight.setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f));
         flight.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override public void onAnimationUpdate(ValueAnimator v) {
-                float t = (float) v.getAnimatedValue();
-                float s = (float) Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * t);
-                float dip = 1f - 0.35f * (float) Math.sin(t * Math.PI) * Math.min(1f, dist * s0 / Math.max(1, getWidth()));
-                s = Math.max(min, s * dip);
-                float cx = c0[0] + (wx - c0[0]) * t, cy = c0[1] + (wy - c0[1]) * t;
+                double t = (float) v.getAnimatedValue(), st = t * S, u, w;
+                if (still) {
+                    u = 0;
+                    w = w0 * Math.exp(sign * rho * st);
+                } else {
+                    u = w0 / r2 * Math.cosh(r0) * Math.tanh(rho * st + r0) - w0 / r2 * Math.sinh(r0);
+                    w = w0 * Math.cosh(r0) / Math.cosh(rho * st + r0);
+                }
+                if (t >= 1) { u = u1; w = w1; }
+                float sc = Math.max(min, Math.min(max, (float) (W / w)));
+                float cx = c0[0] + dx * (float) u, cy = c0[1] + dy * (float) u;
                 m.reset();
-                m.postScale(s, s);
-                m.postTranslate(getWidth() / 2f - cx * s, getHeight() / 2f - cy * s);
+                m.postScale(sc, sc);
+                m.postTranslate(W / 2f - cx * sc, insetTop + (getHeight() - insetTop - insetBottom) / 2f - cy * sc);
                 clamp();
                 invalidate();
             }
         });
         flight.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator a) { if (done != null) done.run(); }
+            private boolean cancelled;
+            @Override public void onAnimationCancel(android.animation.Animator a) { cancelled = true; }
+            @Override public void onAnimationEnd(android.animation.Animator a) { if (done != null && !cancelled) done.run(); }
         });
         flight.start();
     }
@@ -204,8 +233,18 @@ public final class WorldView extends View {
 
     // ------------------------------------------------------------------------------------------------- drawing
 
-    /** 0 = overview only, 1 = detailed maps only. */
-    private float detailAmount(float s) { return Math.max(0, Math.min(1, (s * World.BLOCK - 6f) / 6f)); }
+    /** 0 = overview only, 1 = detailed maps only: a smooth step from 4 to 12 screen pixels per block. */
+    private float detailAmount(float s) {
+        float t = Math.max(0, Math.min(1, (s * World.BLOCK - 4f) / 8f));
+        return t * t * (3 - 2 * t);
+    }
+
+    /** From about 2.5 px per block the detailed maps on screen are rendered ahead, so they are ready when they fade in. */
+    private static final float PREPARE = 2.5f;
+
+    private final Matrix om = new Matrix(), am = new Matrix(), gm = new Matrix(), gm2 = new Matrix();
+    private final RectF wr = new RectF(), ar = new RectF(), rr = new RectF();
+    private LinearGradient glint;
 
     @Override protected void onDraw(Canvas c) {
         if (fling.computeScrollOffset()) {
@@ -218,15 +257,15 @@ public final class WorldView extends View {
         // the land between the maps, with the maps lifted off it by a soft shadow
         c.drawColor(LAND);
         if (overview == null) { postInvalidateOnAnimation(); return; }
-        Matrix om = new Matrix(m);
+        om.set(m);
         om.preScale(World.BLOCK, World.BLOCK);
         float d = detailAmount(s);
-        RectF wr = new RectF(0, 0, worldW(), worldH());
+        wr.set(0, 0, worldW(), worldH());
         m.mapRect(wr);
-        if (d < 1) {
+        boolean holes = d > 0 && !detailReady();   // a map still being drawn: the overview fills in under it
+        if (d < 1 || holes) {
             fill.setStyle(Paint.Style.FILL);
             fill.setColor(0x1A2B3A20);
-            RectF ar = new RectF();
             float sh = Math.max(1.5f, Math.min(5f, s * 6));
             for (World.Area a : world.areas) {
                 ar.set(a.x * World.BLOCK, a.y * World.BLOCK, (a.x + a.w) * World.BLOCK, (a.y + a.h) * World.BLOCK);
@@ -238,20 +277,19 @@ public final class WorldView extends View {
             soft.setAlpha(255);
             c.drawBitmap(overview, om, soft);
             // light drifting across the water
-            Matrix gm = new Matrix();
             float phase = (now % 6000) / 6000f;
             gm.setTranslate(phase * 120, phase * 60);
-            LinearGradient g = new LinearGradient(0, 0, 60, 30, new int[]{0x00FFFFFF, 0x55FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.MIRROR);
-            g.setLocalMatrix(gm);
+            if (glint == null) glint = new LinearGradient(0, 0, 60, 30, new int[]{0x00FFFFFF, 0x55FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.MIRROR);
             waterShader.setLocalMatrix(om);
-            Matrix gm2 = new Matrix(om);
+            gm2.set(om);
             gm2.preConcat(gm);
-            g.setLocalMatrix(gm2);
-            shimmer.setShader(new ComposeShader(waterShader, g, PorterDuff.Mode.SRC_IN));
+            glint.setLocalMatrix(gm2);
+            shimmer.setShader(new ComposeShader(waterShader, glint, PorterDuff.Mode.SRC_IN));
             shimmer.setAlpha((int) (255 * (1 - d)));
-            c.drawRect(wr, shimmer);
+            if (d < 1) c.drawRect(wr, shimmer);
         }
         if (d > 0) drawDetail(c, s, d, now);
+        else if (s * World.BLOCK >= PREPARE) prepare();
         if (overlay != null) overlay.draw(c, m, s);
         postInvalidateOnAnimation();
     }
@@ -259,15 +297,15 @@ public final class WorldView extends View {
     private void drawDetail(Canvas c, float s, float d, long now) {
         float[] tl = toWorld(0, 0), br = toWorld(getWidth(), getHeight());
         int tick = (int) ((now / 133) % World.STEPS);
-        Paint p = s >= 1f ? crisp : soft;
+        Paint p = s >= 2f ? crisp : soft;   // pixel-sharp once a block is 32 px; filtered below, so nothing jumps
         p.setAlpha((int) (255 * d));
-        RectF r = new RectF();
+        RectF r = rr;
         for (World.Area a : world.areas) {
             float ax = a.x * World.BLOCK, ay = a.y * World.BLOCK, aw = a.w * World.BLOCK, ah = a.h * World.BLOCK;
             if (ax > br[0] || ay > br[1] || ax + aw < tl[0] || ay + ah < tl[1]) continue;
             Bitmap b = detail.get(a);
             if (b == null) { request(a); continue; }
-            Matrix am = new Matrix(m);
+            am.set(m);
             am.preTranslate(ax, ay);
             c.drawBitmap(b, am, p);
             if (s * World.BLOCK < 10) continue;
@@ -284,6 +322,27 @@ public final class WorldView extends View {
                 m.mapRect(r);
                 c.drawBitmap(ab, null, r, p);
             }
+        }
+    }
+
+    /** Are the detailed maps of everything on screen ready? */
+    private boolean detailReady() {
+        float[] tl = toWorld(0, 0), br = toWorld(getWidth(), getHeight());
+        for (World.Area a : world.areas) {
+            float ax = a.x * World.BLOCK, ay = a.y * World.BLOCK;
+            if (ax > br[0] || ay > br[1] || ax + a.w * World.BLOCK < tl[0] || ay + a.h * World.BLOCK < tl[1]) continue;
+            if (detail.get(a) == null) return false;
+        }
+        return true;
+    }
+
+    /** Renders the detailed maps on screen in the background before they are needed. */
+    private void prepare() {
+        float[] tl = toWorld(0, 0), br = toWorld(getWidth(), getHeight());
+        for (World.Area a : world.areas) {
+            float ax = a.x * World.BLOCK, ay = a.y * World.BLOCK;
+            if (ax > br[0] || ay > br[1] || ax + a.w * World.BLOCK < tl[0] || ay + a.h * World.BLOCK < tl[1]) continue;
+            if (detail.get(a) == null) request(a);
         }
     }
 
