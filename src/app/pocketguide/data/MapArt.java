@@ -142,45 +142,4 @@ public final class MapArt {
         }
         return out;
     }
-
-    /** The region's Town Map from the game (gfx/town_map), 160×144 pixels scaled up crisply. Null until downloaded. */
-    public static Bitmap townMap(Context c, String side, int scale) {
-        try {
-            File png = Pret.file(c, side, "gfx/town_map/town_map.png"), rle = Pret.file(c, side, "gfx/town_map/town_map.rle");
-            if (!png.exists() || !rle.exists()) return null;
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inScaled = false;
-            Bitmap ts = BitmapFactory.decodeFile(png.getPath(), o);
-            byte[] map = Files.readAllBytes(rle.toPath());
-            int tw = ts.getWidth() / 8;
-            int[] tpx = new int[ts.getWidth() * ts.getHeight()];
-            ts.getPixels(tpx, 0, ts.getWidth(), 0, 0, ts.getWidth(), ts.getHeight());
-            int[] pal = {0xFFEAF4E4, 0xFF9CCF8C, 0xFF3E7F64, 0xFF16303F};
-            int W = 160, H = 144;
-            int[] px = new int[W * H];
-            java.util.Arrays.fill(px, pal[0]);
-            int pos = 0;
-            for (byte bb : map) {
-                int b = bb & 0xFF;
-                if (b == 0) break;
-                int tile = b >> 4, count = b & 0xF;
-                for (int k = 0; k < count && pos < 20 * 18; k++, pos++) {
-                    int tx = pos % 20, ty = pos / 20;
-                    int sx = (tile % tw) * 8, sy = (tile / tw) * 8;
-                    for (int y = 0; y < 8; y++) {
-                        for (int x = 0; x < 8; x++) {
-                            int i = (sy + y) * ts.getWidth() + sx + x;
-                            int g = i < tpx.length ? tpx[i] & 0xFF : 0xFF;
-                            int shade = g >= 0xC0 ? 0 : g >= 0x80 ? 1 : g >= 0x40 ? 2 : 3;
-                            px[(ty * 8 + y) * W + tx * 8 + x] = pal[shade];
-                        }
-                    }
-                }
-            }
-            Bitmap base = Bitmap.createBitmap(px, W, H, Bitmap.Config.ARGB_8888);
-            return Bitmap.createScaledBitmap(base, W * scale, H * scale, false);
-        } catch (IOException | RuntimeException e) {
-            return null;
-        }
-    }
 }

@@ -1,6 +1,5 @@
 package app.pocketguide.ui.screens;
 
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -14,23 +13,24 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
-import app.pocketguide.data.MapArt;
 import app.pocketguide.data.Prefs;
-import app.pocketguide.data.Pret;
 import app.pocketguide.data.Sound;
+import app.pocketguide.data.World;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
 import app.pocketguide.ui.kit.Glyph;
 import app.pocketguide.ui.kit.GlyphView;
 import app.pocketguide.ui.kit.Key;
-import app.pocketguide.ui.kit.PanView;
 import app.pocketguide.ui.kit.Sheet;
 import app.pocketguide.ui.kit.TypeTag;
 import app.pocketguide.ui.kit.Ui;
+import app.pocketguide.ui.kit.WorldView;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,18 +41,24 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The region on the game's own Town Map: cities, routes and dungeons as markers, the eight gyms with their badges,
- * and where a Pokémon lives (type a name, or open the map from a Pokédex entry). Tap a place for details.
+ * The region map: Kanto from FireRed/LeafGreen as one world. Zoomed out it is a soft, modern overview with town
+ * labels, gyms and dungeons; zooming in turns it into the detailed town map with animated water. Type a Pokémon to
+ * see where it lives, tap a place for details, or a badge below to fly to its gym.
  */
 public final class RegionScreen extends Screen {
-    private static final int SCALE = 6;
+    /** Zoom for a town: a block is about 22 screen pixels. */
+    private static final float CITY = 1.4f;
     private final String game;
     private int mon;
-    private PanView pan;
+    private World world;
+    private WorldView view;
+    private FrameLayout frame;
     private JSONArray places;
+    private final Map<String, float[]> pos = new HashMap<String, float[]>(), tops = new HashMap<String, float[]>();
     private final Set<String> nests = new HashSet<String>();
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private TextView hint;
+    private final List<RectF> taken = new ArrayList<RectF>();
 
     public RegionScreen(String game, Integer mon) {
         this.game = game;
@@ -67,17 +73,12 @@ public final class RegionScreen extends Screen {
 
     @Override protected Section section() { return Section.MAP; }
 
-    private static float px(int tile) { return (tile * 8 + 20) * SCALE; }
-
-    private static float py(int tile) { return (tile * 8 + 12) * SCALE; }
-
     @Override protected View create() {
         places = Data.get().region(game);
-        FrameLayout f = new FrameLayout(a);
-        f.setBackgroundColor(Ui.SCREEN);
-        pan = new PanView(a);
-        f.addView(pan);
-
+        world = World.get(a);
+        final FrameLayout f = new FrameLayout(a);
+        frame = f;
+        f.setBackgroundColor(0xFFEAF0E2);
         LinearLayout top = Ui.col(a);
         top.setPadding(dp(10), dp(10), dp(10), 0);
         LinearLayout search = Ui.row(a);
@@ -110,6 +111,7 @@ public final class RegionScreen extends Screen {
         hint.setVisibility(View.GONE);
         top.addView(hint, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         f.addView(top, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
+        top.setElevation(dp(6));
 
         LinearLayout gyms = Ui.row(a);   // all eight badges in one row: nothing scrolls sideways
         gyms.setPadding(dp(10), dp(6), dp(10), dp(10));
@@ -128,30 +130,113 @@ public final class RegionScreen extends Screen {
             gyms.addView(k, Ui.margins(Ui.lp(0, dp(46), 1), i == 0 ? 0 : dp(2), 0, i == gs.length() - 1 ? 0 : dp(2), 0));
         }
         f.addView(gyms, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM));
+        gyms.setElevation(dp(6));
 
-        pan.overlay(new PanView.Overlay() {
-            @Override public void draw(Canvas c, Matrix m) { markers(c, m); }
-            @Override public boolean animating() { return !nests.isEmpty() && Ui.motion >= 0.5f; }
-        });
-        pan.onTap(new PanView.Tap() { @Override public void at(float x, float y) { tapped(x, y); } });
-        if (!Pret.ready(a, Data.side(game))) {
-            TextView t = Ui.label(a, L.t("DIE KARTE ERSCHEINT, SOBALD DIE SPIELDATEN GELADEN SIND.", "THE MAP APPEARS ONCE THE GAME DATA IS LOADED."), 7, Ui.DIM);
-            t.setGravity(Gravity.CENTER);
-            f.addView(t, Ui.flp(dp(260), Ui.WRAP, Gravity.CENTER));
-        }
-        new Thread(new Runnable() {
-            @Override public void run() {
-                final Bitmap b = MapArt.townMap(a, Data.side(game), SCALE);
-                a.main.post(new Runnable() {
-                    @Override public void run() {
-                        pan.set(b);
-                        if (mon > 0) find(Data.get().name(mon));
-                    }
-                });
-            }
-        }).start();
+        load();
         return f;
     }
+
+    /** Downloads the graphics the first time, draws the overview, then shows the map with a short zoom-in. */
+    private void load() {
+        final LinearLayout wait = Ui.col(a);
+        wait.setGravity(Gravity.CENTER);
+        wait.setPadding(dp(20), dp(18), dp(20), dp(18));
+        wait.setBackground(Ui.panel(a));
+        wait.setElevation(dp(4));
+        final TextView label = Ui.text(a, L.t("Karte wird geladen …", "Loading the map …"), 15, Ui.TEXT, Ui.BOLD);
+        wait.addView(label);
+        final ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.SHELL));
+        wait.addView(bar, Ui.margins(Ui.lp(dp(200), dp(8)), 0, dp(12), 0, 0));
+        frame.addView(wait, 0, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                boolean ok = world.ready() || world.download(new World.Progress() {
+                    @Override public void at(final int done, final int total) {
+                        a.main.post(new Runnable() { @Override public void run() { bar.setProgress(done * 100 / Math.max(1, total)); } });
+                    }
+                });
+                if (!ok) {
+                    a.main.post(new Runnable() { @Override public void run() { label.setText(L.t("Keine Verbindung: Die Karte braucht einmalig Internet.", "No connection: the map needs the internet once.")); bar.setVisibility(View.GONE); } });
+                    return;
+                }
+                a.main.post(new Runnable() { @Override public void run() { label.setText(L.t("Karte wird gezeichnet …", "Drawing the map …")); bar.setIndeterminate(true); } });
+                final android.graphics.Bitmap[] ov;
+                try { ov = world.overview(); } catch (Exception e) { return; }
+                a.main.post(new Runnable() { @Override public void run() { show(ov, wait); } });
+            }
+        }).start();
+    }
+
+    private void show(android.graphics.Bitmap[] ov, View wait) {
+        places();
+        view = new WorldView(a, world);
+        view.overview(ov[0], ov[1]);
+        view.insets(dp(76), dp(70));
+        view.overlay(new WorldView.Overlay() { @Override public void draw(Canvas c, Matrix m, float s) { markers(c, m, s); } });
+        view.onTap(new WorldView.Tap() { @Override public void at(float x, float y) { tapped(x, y); } });
+        frame.addView(view, 0, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
+        frame.removeView(wait);
+        if (Ui.motion >= 0.3f) {
+            view.setAlpha(0f);
+            view.setScaleX(1.12f);
+            view.setScaleY(1.12f);
+            view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Ui.ms(520)).setInterpolator(Ui.DECEL).start();
+        }
+        if (mon > 0) find(Data.get().name(mon));
+    }
+
+    // ------------------------------------------------------------------------------------------------- places
+
+    private World.Area area(String id) {
+        for (World.Area ar : world.areas) if (ar.id.equals(id)) return ar;
+        return null;
+    }
+
+    /** Where each place sits in the world: outdoor places on their maps, the rest fitted from the Town Map. */
+    private void places() {
+        List<float[]> pairs = new ArrayList<float[]>();
+        for (int i = 0; i < places.length(); i++) {
+            JSONObject pl = places.optJSONObject(i);
+            float[] c = center(pl);
+            if (c != null) { pos.put(pl.optString("id"), c); pairs.add(new float[]{pl.optInt("x"), pl.optInt("y"), c[0], c[1]}); }
+        }
+        float[] fx = fit(pairs, 0), fy = fit(pairs, 1);
+        for (int i = 0; i < places.length(); i++) {
+            JSONObject pl = places.optJSONObject(i);
+            if (!pos.containsKey(pl.optString("id"))) pos.put(pl.optString("id"), new float[]{fx[0] * pl.optInt("x") + fx[1], fy[0] * pl.optInt("y") + fy[1]});
+        }
+    }
+
+    private float[] center(JSONObject pl) {
+        JSONArray ms = pl.optJSONArray("maps");
+        for (int j = 0; j < ms.length(); j++) {
+            float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+            boolean any = false;
+            for (World.Area ar : world.areas) {
+                if (!ar.id.equals(ms.optString(j))) continue;
+                any = true;
+                x0 = Math.min(x0, ar.x); y0 = Math.min(y0, ar.y); x1 = Math.max(x1, ar.x + ar.w); y1 = Math.max(y1, ar.y + ar.h);
+            }
+            if (any) {
+                tops.put(pl.optString("id"), new float[]{(x0 + x1) / 2 * World.BLOCK, y0 * World.BLOCK});
+                return new float[]{(x0 + x1) / 2 * World.BLOCK, (y0 + y1) / 2 * World.BLOCK};
+            }
+        }
+        return null;
+    }
+
+    /** Least squares: world = a * townMap + b for one axis. */
+    private static float[] fit(List<float[]> pairs, int axis) {
+        double n = pairs.size(), sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (float[] q : pairs) { double x = q[axis], y = q[2 + axis]; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+        double d = n * sxx - sx * sx;
+        double k = d == 0 ? 1 : (n * sxy - sx * sy) / d, b = n == 0 ? 0 : (sy - k * sx) / n;
+        return new float[]{(float) k, (float) b};
+    }
+
+    private float[] where(JSONObject pl) { float[] w = pos.get(pl.optString("id")); return w == null ? new float[]{0, 0} : w; }
 
     /** The chapter index where a badge is earned. */
     private int badgeChapter(String badge) {
@@ -199,82 +284,172 @@ public final class RegionScreen extends Screen {
             hint.setText(nests.isEmpty() ? (d.name(mon) + L.t(": NICHT IN DIESER EDITION", ": NOT IN THIS EDITION")).toUpperCase(Locale.ROOT)
                 : (d.name(mon) + ": " + nests.size() + L.t(" ORTE", " PLACES")).toUpperCase(Locale.ROOT));
         } else hint.setVisibility(View.GONE);
-        pan.invalidate();
+        if (view != null) view.invalidate();
     }
 
-    private void markers(Canvas c, Matrix m) {
+    private void markers(Canvas c, Matrix m, float s) {
+        float dens = a.getResources().getDisplayMetrics().density;
+        float block = s * World.BLOCK;
+        float t = (SystemClock.uptimeMillis() % 1600) / 1600f;
         float[] pt = new float[2];
-        float s = Math.max(0.6f, Math.min(1.6f, pan.scale() * SCALE / 4f));
-        float t = (SystemClock.uptimeMillis() % 1400) / 1400f;
-        JSONArray gs = Data.get().gyms();
+        RectF r = new RectF();
+        // where the Pokémon lives: its maps glow
+        if (!nests.isEmpty()) {
+            for (World.Area ar : world.areas) {
+                JSONObject pl = placeOfMap(ar.id);
+                if (pl == null || !nests.contains(pl.optString("id"))) continue;
+                r.set(ar.x * World.BLOCK, ar.y * World.BLOCK, (ar.x + ar.w) * World.BLOCK, (ar.y + ar.h) * World.BLOCK);
+                m.mapRect(r);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(Ui.alpha(0xFFFF3B5C, 0.16f + 0.12f * (float) Math.sin(t * Math.PI * 2)));
+                c.drawRoundRect(r, 8 * dens, 8 * dens, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2.5f * dens);
+                p.setColor(0xFFFF3B5C);
+                c.drawRoundRect(r, 8 * dens, 8 * dens, p);
+            }
+        }
+        float labels = Math.max(0, Math.min(1, 1.6f - block / 14f));   // town names fade out once the town map is readable
+        taken.clear();
         for (int i = 0; i < places.length(); i++) {
             JSONObject pl = places.optJSONObject(i);
-            pt[0] = px(pl.optInt("x"));
-            pt[1] = py(pl.optInt("y"));
+            float[] w = where(pl);
+            pt[0] = w[0];
+            pt[1] = w[1];
             m.mapPoints(pt);
+            if (pt[0] < -200 || pt[1] < -200 || pt[0] > c.getWidth() + 200 || pt[1] > c.getHeight() + 200) continue;
             String kind = pl.optString("kind");
             boolean nest = nests.contains(pl.optString("id"));
-            if (nest) {
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Ui.alpha(0xFFFF3B3B, 0.45f * (1 - t)));
-                c.drawCircle(pt[0], pt[1], (12 + 22 * t) * s * a.getResources().getDisplayMetrics().density / 2.5f, p);
-            }
             JSONObject gym = gymIn(pl);
-            float r = (gym != null ? 9 : "city".equals(kind) ? 7 : "route".equals(kind) ? 4 : 6) * s * a.getResources().getDisplayMetrics().density / 2.5f * 2;
-            p.setStyle(Paint.Style.FILL);
-            if (gym != null) {
-                int col = GuideScreen.BADGE_COLORS[gym.optInt("n") - 1];
-                p.setColor(0xFF10161E);
-                c.drawCircle(pt[0], pt[1], r + 3, p);
-                p.setColor(col);
-                c.drawCircle(pt[0], pt[1], r, p);
-                p.setColor(0xFF10161E);
-                p.setTextSize(r * 1.1f);
-                p.setTypeface(Ui.pixel(a));
-                p.setTextAlign(Paint.Align.CENTER);
-                c.drawText(String.valueOf(gym.optInt("n")), pt[0], pt[1] + r * 0.4f, p);
-            } else if ("city".equals(kind)) {
-                p.setColor(0xFF10161E);
-                c.drawRect(pt[0] - r - 2, pt[1] - r - 2, pt[0] + r + 2, pt[1] + r + 2, p);
-                p.setColor(0xFFF4F6F8);
-                c.drawRect(pt[0] - r, pt[1] - r, pt[0] + r, pt[1] + r, p);
-            } else if ("route".equals(kind)) {
-                p.setColor(nest ? 0xFFFF3B3B : Ui.alpha(0xFF10161E, 0.75f));
-                c.drawCircle(pt[0], pt[1], r, p);
-            } else {
-                p.setColor(0xFF10161E);
-                c.save();
-                c.rotate(45, pt[0], pt[1]);
-                c.drawRect(pt[0] - r - 2, pt[1] - r - 2, pt[0] + r + 2, pt[1] + r + 2, p);
-                p.setColor(nest ? 0xFFFF3B3B : Ui.GOLD);
-                c.drawRect(pt[0] - r, pt[1] - r, pt[0] + r, pt[1] + r, p);
-                c.restore();
-            }
-            if (nest && !"route".equals(kind)) {
+            if (nest && !"route".equals(kind)) {   // a ripple
                 p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(3);
-                p.setColor(0xFFFF3B3B);
-                c.drawCircle(pt[0], pt[1], r + 6, p);
+                p.setStrokeWidth(3 * dens);
+                p.setColor(Ui.alpha(0xFFFF3B5C, 1 - t));
+                c.drawCircle(pt[0], pt[1], (14 + 26 * t) * dens, p);
+            }
+            if ("city".equals(kind)) {
+                String name = pl.optString("name");
+                float[] top = tops.get(pl.optString("id"));
+                float near = Math.max(0, Math.min(1, (block - 8f) / 6f));   // close up the name moves to the town's edge
+                if (top != null && near > 0) {
+                    float[] q = {top[0], top[1]};
+                    m.mapPoints(q);
+                    pt[0] = pt[0] + (q[0] - pt[0]) * near;
+                    pt[1] = pt[1] + (q[1] + 22 * dens - pt[1]) * near;
+                }
+                if (block < 6) name = name.replaceAll(" (City|Town)$", "").replaceAll("^(Indigo Plateau)$", "Indigo");
+                pill(c, name, pt[0], pt[1], gym == null ? 0 : GuideScreen.BADGE_COLORS[gym.optInt("n") - 1], gym == null ? 0 : gym.optInt("n"), 1, dens);
+            } else if ("route".equals(kind)) {
+                float al = Math.max(0, Math.min(1, (block - 2.2f) / 2f)) * Math.max(labels, 0.0f);
+                if (nest) al = 1;
+                if (al <= 0.02f) continue;
+                String n = pl.optString("name").replaceAll("[^0-9]", "");
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(Ui.alpha(nest ? 0xFFFF3B5C : 0xFFFFFFFF, al * 0.95f));
+                c.drawCircle(pt[0], pt[1], 11 * dens, p);
+                p.setColor(Ui.alpha(nest ? 0xFFFFFFFF : 0xFF3E4A5B, al));
+                p.setTextAlign(Paint.Align.CENTER);
+                p.setTypeface(Ui.BLACK);
+                p.setTextSize(10.5f * dens);
+                c.drawText(n, pt[0], pt[1] + 3.8f * dens, p);
+            } else {
+                float al = Math.max(nest ? 1 : 0, Math.min(1, (block - 1.6f) / 2f)) * Math.max(labels, nest ? 1 : 0.6f);
+                if (al <= 0.02f) continue;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(Ui.alpha(0x33000000, al));
+                float mr = (block > 3.5f || nest ? 8 : 5.5f) * dens;
+                c.drawCircle(pt[0], pt[1] + 1.5f * dens, mr + 0.5f * dens, p);
+                p.setColor(Ui.alpha(nest ? 0xFFFF3B5C : 0xFF7A5BD6, al));
+                c.drawCircle(pt[0], pt[1], mr, p);
+                p.setColor(Ui.alpha(0xFFFFFFFF, al));
+                c.drawCircle(pt[0], pt[1], mr * 0.38f, p);
+                if (block > 3.5f || nest) {
+                    p.setTypeface(Ui.BOLD);
+                    p.setTextSize(11 * dens);
+                    p.setTextAlign(Paint.Align.CENTER);
+                    p.setColor(Ui.alpha(0xCCFFFFFF, al));
+                    float tw = p.measureText(pl.optString("name"));
+                    r.set(pt[0] - tw / 2 - 6 * dens, pt[1] + 11 * dens, pt[0] + tw / 2 + 6 * dens, pt[1] + 27 * dens);
+                    c.drawRoundRect(r, 8 * dens, 8 * dens, p);
+                    p.setColor(Ui.alpha(0xFF2B3340, al));
+                    c.drawText(pl.optString("name"), pt[0], pt[1] + 23 * dens, p);
+                }
             }
         }
     }
 
+    /** A town label: a white pill with the name, and the gym's badge color and number when it has one. */
+    private void pill(Canvas c, String name, float x, float y, int badge, int n, float al, float dens) {
+        if (al <= 0.02f) return;
+        p.setTypeface(Ui.BLACK);
+        p.setTextSize(11.5f * dens);
+        p.setTextAlign(Paint.Align.LEFT);
+        float tw = p.measureText(name), dot = badge != 0 ? 18 * dens : 0;
+        float w = tw + 16 * dens + dot, h = 24 * dens;
+        float edge = 6 * dens;
+        x = Math.max(w / 2 + edge, Math.min(c.getWidth() - w / 2 - edge, x));
+        RectF r = new RectF(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+        for (int k = 0; k < 4; k++) {   // step aside when another label is already there
+            boolean hit = false;
+            for (RectF o : taken) if (RectF.intersects(o, r)) { hit = true; break; }
+            if (!hit) break;
+            r.offset(0, h + 3 * dens);
+            y += h + 3 * dens;
+        }
+        taken.add(new RectF(r));
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Ui.alpha(0x26000000, al));
+        c.drawRoundRect(new RectF(r.left, r.top + 2 * dens, r.right, r.bottom + 2 * dens), h / 2, h / 2, p);
+        p.setColor(Ui.alpha(0xFFFFFFFF, al));
+        c.drawRoundRect(r, h / 2, h / 2, p);
+        float tx = r.left + 8 * dens;
+        if (badge != 0) {
+            p.setColor(Ui.alpha(badge, al));
+            c.drawCircle(tx + 7 * dens, y, 7.5f * dens, p);
+            p.setColor(Ui.alpha(Ui.ink(badge), al));
+            p.setTextSize(9 * dens);
+            p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(String.valueOf(n), tx + 7 * dens, y + 3.2f * dens, p);
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTextSize(11.5f * dens);
+            tx += dot;
+        }
+        p.setColor(Ui.alpha(0xFF1D2430, al));
+        c.drawText(name, tx, y + 4.1f * dens, p);
+    }
+
     private void tapped(float x, float y) {
+        float s = view.scale();
         JSONObject best = null;
         double bd = Double.MAX_VALUE;
         for (int i = 0; i < places.length(); i++) {
             JSONObject pl = places.optJSONObject(i);
-            double d = Math.hypot(px(pl.optInt("x")) - x, py(pl.optInt("y")) - y);
+            float[] w = where(pl);
+            double d = Math.hypot(w[0] - x, w[1] - y) * s;
             if (d < bd) { bd = d; best = pl; }
         }
-        if (best != null && bd < 9 * SCALE) openPlace(best, false);
+        float dens = a.getResources().getDisplayMetrics().density;
+        if (best != null && bd < 34 * dens) {
+            if (s < CITY * 0.7f && !"route".equals(best.optString("kind"))) {   // far out: fly in first, details on the next tap
+                float[] w = where(best);
+                Sound.get().sfx("SFX_Press_AB_1");
+                view.flyTo(w[0], w[1], CITY, null);
+            } else openPlace(best, false);
+            return;
+        }
+        for (World.Area ar : world.areas) {
+            if (x >= ar.x * World.BLOCK && y >= ar.y * World.BLOCK && x < (ar.x + ar.w) * World.BLOCK && y < (ar.y + ar.h) * World.BLOCK) {
+                openPlace(placeOfMap(ar.id), false);
+                return;
+            }
+        }
     }
 
     /** Details of a place: gym and badge, wild Pokémon, link to the walkthrough. */
     private void openPlace(final JSONObject pl, boolean focus) {
         if (pl == null) return;
         Sound.get().sfx("SFX_Press_AB_1");
-        if (focus) pan.focus(px(pl.optInt("x")), py(pl.optInt("y")), 2.2f);
+        if (focus) { float[] w = where(pl); view.flyTo(w[0], w[1], CITY, null); }
         Data d = Data.get();
         LinearLayout c = Ui.col(a);
         c.addView(Ui.label(a, ("city".equals(pl.optString("kind")) ? L.t("STADT", "TOWN") : "route".equals(pl.optString("kind")) ? "ROUTE" : L.t("ORT", "PLACE")), 7, Ui.HI));
