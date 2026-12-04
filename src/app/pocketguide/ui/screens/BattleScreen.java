@@ -26,6 +26,10 @@ public final class BattleScreen extends Screen {
     private String eraId = "1";
     private LinearLayout eraRow, detail;
     private TypeWheel wheel;
+    private Buddy buddy;
+    private View buddyBox;
+    private TextView buddyName;
+    private String buddyType;
 
     public BattleScreen(String game, int mon) {
         this.game = game;
@@ -56,6 +60,23 @@ public final class BattleScreen extends Screen {
         legend.addView(key(TypeWheel.WEAK, L.t("anfällig für", "weak to"), false));
         legend.addView(key(TypeWheel.NONE, L.t("keine Wirkung", "no effect"), true));
         col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
+        // a Pokémon of the chosen type from this edition hops in; a tap opens its entry
+        LinearLayout bb = Ui.col(a);
+        bb.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        buddy = new Buddy(a, 120);
+        buddy.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (buddy.mon() <= 0) return;
+                buddy.hop();
+                v.postDelayed(new Runnable() { @Override public void run() { MonScreen.open(a, game, buddy.mon(), buddy.picture(), null); } }, Ui.ms(380));
+            }
+        });
+        bb.addView(buddy, Ui.lp(dp(180), dp(150)));
+        buddyName = Ui.label(a, "", 7, Ui.HI);
+        bb.addView(buddyName, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
+        buddyBox = bb;
+        bb.setVisibility(View.GONE);
+        col.addView(bb, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, dp(4)));
         detail = Ui.col(a);
         col.addView(detail);
         if (mon > 0) wheel.select(Data.get().monTypes(mon).optString(0));
@@ -86,6 +107,7 @@ public final class BattleScreen extends Screen {
     private void fill(boolean animate) {
         detail.removeAllViews();
         String t = wheel.selected();
+        partner(t);
         if (t == null) return;
         Data d = Data.get();
         JSONObject era = era();
@@ -103,6 +125,25 @@ public final class BattleScreen extends Screen {
         row(card, L.t("Immun gegen", "Immune to"), t, false, -1, 0.001, TypeWheel.NONE);
         detail.addView(card, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         if (animate) Ui.enter(card, 0);
+    }
+
+    /** A random Pokémon of type t that this edition has; the box hides for types Gen 1 does not know. */
+    private void partner(String t) {
+        if (t == null) { buddyBox.setVisibility(View.GONE); buddyType = null; return; }
+        if (t.equals(buddyType)) return;
+        buddyType = t;
+        Data d = Data.get();
+        java.util.List<Integer> pool = new java.util.ArrayList<Integer>();
+        for (int n = 1; n <= d.count(); n++) {
+            if (!d.has(game, n)) continue;
+            JSONArray ts = d.monTypes(n);
+            for (int i = 0; i < ts.length(); i++) if (ts.optString(i).equals(t)) pool.add(n);
+        }
+        if (pool.isEmpty()) { buddyBox.setVisibility(View.GONE); return; }
+        int n = pool.get(new java.util.Random().nextInt(pool.size()));
+        buddyBox.setVisibility(View.VISIBLE);
+        buddyName.setText((d.name(n) + L.t(" · ANTIPPEN FÜR DEN EINTRAG", " · TAP FOR ITS ENTRY")).toUpperCase(Locale.ROOT));
+        buddy.show(n, true);
     }
 
     private void row(LinearLayout into, String title, String t, boolean attacking, double min, double max, int color) {
