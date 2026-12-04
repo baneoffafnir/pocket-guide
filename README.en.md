@@ -36,6 +36,9 @@
 - **Sharp pictures in the entry:** high-resolution 3D renders instead of upscaled pixel GIFs.
 - **No more sideways scrolling:** everything runs top to bottom, lists wrap into rows.
 - **GitHub links in Settings:** "Latest version" and "Project on GitHub".
+- **New region map:** all of Kanto as a modern, flat overview with town labels, gyms and dungeons. Zooming in turns it into the detailed FireRed/LeafGreen-style town map with animated water and flowers. Tap a town to fly in, a badge below to fly to its gym; searching a Pokémon makes its locations pulse.
+- **Battle helper as a type mind map:** all types on a ring; tap one to see, with animated arrows, what it is strong against, what it is weak to and where it has no effect. Counters for a specific Pokémon now live in its Pokédex entry ("Counter" key).
+- **Modern keys:** flat rounded surfaces with a soft colored shadow instead of the plastic look; new navigation icons in Pokémon style (Poké Ball, Pokédex, book with Poké Ball, map, lightning); white search fields.
 
 ## Fixes
 
@@ -50,8 +53,8 @@
 | 📕 **Pokédex** | All 151 Pokémon on a turning wheel, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original Game Boy sprites and tips. Swipe to page. |
 | 🔀 **Differences** | Per edition the Pokémon missing there and which editions have them, plus what is special about Yellow. |
 | 🗺️ **Walkthrough** | 32 chapters from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
-| 🧭 **Region map** | The in-game Town Map with all towns, routes, caves and the eight gyms. Type a Pokémon's name and its locations light up. |
-| ⚔️ **Battle helper** | Pick an opponent (Pokémon or types) and see what is effective. With the type charts of Gen 1, Gen 2 to 5 and Gen 6 onwards, and fitting counters from your edition. |
+| 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the detailed, animated town map (FireRed/LeafGreen) as you zoom in. Type a Pokémon's name and its locations pulse. |
+| ⚔️ **Battle helper** | A type mind map: which type beats which? With the type charts of Gen 1, Gen 2 to 5 and Gen 6 onwards. Counters for a Pokémon are in its Pokédex entry. |
 | 🔊 **Original music** | Music, sound effects and cries play through a recreated Game Boy sound engine, with a jukebox. Music, effects and cries can be switched off separately. |
 | 🌍 **German and English** | Switchable in Settings, including all Pokémon, move and place names. |
 | 🕹️ **Controllers** | For handhelds like the Retroid Pocket Duo: A confirms, B goes back, Start opens the overview, L/R pages. In landscape the lens and keys sit at the sides. |
@@ -112,7 +115,7 @@ src/app/pocketguide/
 ├── ui             Pokédex shell and navigation
 ├── ui/kit         Keys, icons, lens, cartridges, type badges, zoom view
 └── ui/screens     Overview, generation, game, Pokédex, entry, walkthrough, chapter, maps, battle, settings
-tools/             gen1.py (game data), types.py (type charts of all generations)
+tools/             gen1.py (game data), types.py (type charts of all generations), frlg.py (world map)
 content/gen1/      Hand-written: walkthrough and tips (de/en), editions, gift Pokémon
 assets/data/       Generated data and the generations overview
 ```
@@ -125,6 +128,7 @@ PockétGuide stands on the shoulders of great community projects:
 |---|---|
 | Stats, types, moves, learnsets, locations, trainers, items, maps, music and sound effects | [pret/pokered](https://github.com/pret/pokered) and [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | German and English names, Pokédex texts, move descriptions | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
+| Region map and town maps (FireRed/LeafGreen) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animated sprites, 3D renders and artwork | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Box art of the editions | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Fact-checking of the walkthrough and type charts | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |

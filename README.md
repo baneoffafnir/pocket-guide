@@ -37,6 +37,9 @@
 - **Scharfe Bilder im Eintrag:** hochauflösende 3D-Bilder statt hochskalierter Pixel-GIFs.
 - **Kein Seitwärts-Scrollen mehr:** Alles läuft von oben nach unten, Listen umbrechen in Zeilen.
 - **GitHub-Links in den Einstellungen:** „Neueste Version“ und „Projekt auf GitHub“.
+- **Neue Regionskarte:** ganz Kanto als moderne, flache Übersicht mit Stadt-Beschriftungen, Arenen und Dungeons. Beim Reinzoomen wird daraus die detaillierte Stadtkarte im Stil von Feuerrot/Blattgrün, mit animiertem Wasser und Blumen. Ein Tipp auf eine Stadt fliegt hinein, ein Orden unten fliegt zur Arena, die Pokémon-Suche lässt die Fundorte pulsieren.
+- **Kampf-Helfer als Typen-Mindmap:** alle Typen im Kreis; ein Tipp zeigt mit animierten Pfeilen, wogegen der Typ stark ist, wofür er anfällig ist und wo er nichts bewirkt. Die Konter für ein bestimmtes Pokémon gibt es jetzt direkt im Pokédex-Eintrag (Taste „Konter“).
+- **Moderne Tasten:** flache, abgerundete Flächen mit weichem, farbigem Schatten statt Plastik-Optik; neue Navigationssymbole im Pokémon-Stil (Pokéball, Pokédex, Buch mit Pokéball, Karte, Blitz); weiße Suchfelder.
 
 ## Fixes
 
@@ -51,8 +54,8 @@
 | 📕 **Pokédex** | Alle 151 Pokémon auf einem drehbaren Rad, mit Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
 | 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
 | 🗺️ **Komplettlösung** | 32 Kapitel von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
-| 🧭 **Regionskarte** | Die Stadtkarte aus dem Spiel mit allen Städten, Routen, Höhlen und den acht Arenen. Pokémon-Name eintippen, schon leuchten seine Fundorte. |
-| ⚔️ **Kampf-Helfer** | Gegner (Pokémon oder Typen) wählen und sehen, was effektiv ist. Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6 sowie passenden Kontern aus deiner Edition. |
+| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die detaillierte, animierte Stadtkarte (Feuerrot/Blattgrün). Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
+| ⚔️ **Kampf-Helfer** | Eine Typen-Mindmap: Welcher Typ schlägt welchen? Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6. Konter für ein Pokémon stehen im Pokédex-Eintrag. |
 | 🔊 **Original-Musik** | Musik, Soundeffekte und Rufe laufen über eine nachgebaute Game-Boy-Soundengine, mit Musikbox. Musik, Effekte und Rufe sind einzeln abschaltbar. |
 | 🌍 **Deutsch und Englisch** | Umschaltbar in den Einstellungen, inklusive aller Pokémon-, Attacken- und Ortsnamen. |
 | 🕹️ **Controller** | Für Handhelds wie den Retroid Pocket Duo: A bestätigt, B geht zurück, Start führt zur Übersicht, L/R blättert. Im Querformat sitzen Linse und Tasten seitlich. |
@@ -115,7 +118,7 @@ src/app/pocketguide/
 ├── ui             Pokédex-Gehäuse und Navigation
 ├── ui/kit         Tasten, Icons, Linse, Module, Typ-Abzeichen, Zoom-Ansicht
 └── ui/screens     Übersicht, Generation, Spiel, Pokédex, Eintrag, Lösung, Kapitel, Karten, Kampf, Einstellungen
-tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen)
+tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen), frlg.py (Weltkarte)
 content/gen1/      Handgeschrieben: Komplettlösung und Tipps (de/en), Editionen, Geschenk-Pokémon
 assets/data/       Erzeugte Daten und die Generationen-Übersicht
 ```
@@ -128,6 +131,7 @@ PockétGuide steht auf den Schultern großartiger Community-Projekte:
 |---|---|
 | Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten, Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | Deutsche und englische Namen, Pokédex-Texte, Attacken-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
+| Regionskarte und Stadtkarten (Feuerrot/Blattgrün) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animierte Sprites, 3D-Bilder und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Cover der Editionen | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Faktenprüfung der Komplettlösung und der Typentabellen | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
