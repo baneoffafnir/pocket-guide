@@ -208,21 +208,27 @@ public final class MonScreen extends Screen {
         hero.addView(center, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
         page.addView(hero);
 
-        // the tabs share one row: the labels shrink to fit, nothing scrolls sideways
+        // the tabs share one row: each key is as wide as its word needs ("Entwicklung" gets more room than "Info"),
+        // and only if the row is still too narrow do the labels shrink; nothing is cut off, nothing scrolls sideways
         LinearLayout tr = Ui.row(a);
         tr.setPadding(dp(10), dp(8), dp(10), dp(4));
         tabKeys.clear();
         String[] names = tabs();
+        android.graphics.Paint measure = new android.graphics.Paint();
+        measure.setTypeface(Ui.BOLD);
+        measure.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, a.getResources().getDisplayMetrics()));
         for (int i = 0; i < names.length; i++) {
             final int k = i;
             Key t = Key.text(a, names[i], Ui.KEY, new Runnable() { @Override public void run() { selectTab(k); } });
             t.setPadding(dp(4), dp(8), dp(4), dp(13));
             TextView l = (TextView) t.getChildAt(0);
-            l.setSingleLine(true);
+            l.setMaxLines(1);   // not setSingleLine: that turns auto-size off and the word gets cut
+            l.setGravity(Gravity.CENTER);
             l.setLayoutParams(Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
             l.setAutoSizeTextTypeUniformWithConfiguration(8, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             tabKeys.add(t);
-            tr.addView(t, Ui.margins(Ui.lp(0, dp(46), 1), i == 0 ? 0 : dp(3), 0, i == names.length - 1 ? 0 : dp(3), 0));
+            float w = measure.measureText(names[i]) + dp(16);
+            tr.addView(t, Ui.margins(Ui.lp(0, dp(46), w), i == 0 ? 0 : dp(3), 0, i == names.length - 1 ? 0 : dp(3), 0));
         }
         page.addView(tr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         tabBox = Ui.col(a);
