@@ -69,6 +69,7 @@
 
 ## Fixes
 
+- **0.1.3.1f:** search in the Pokédex and on the map could not be used: opening the keyboard took the focus from the search field, so typing went nowhere.
 - **0.1.3:** the region map showed Kanto from FireRed/LeafGreen instead of the edition being played.
 - **0.1.3:** the badges on the map looked like placeholders: all had the same icon, and the ones not yet earned were barely visible.
 - **0.1.3:** the game and generation pages still showed the old progress after "Finish chapter" until the app was restarted.
@@ -111,6 +112,9 @@ The app does not update itself. The easiest way is [Obtainium](https://github.co
 
 Obtainium reports and installs every new release. Because every version is signed with the same key, Play Protect asks
 at most on the first install. In the app, the **GitHub** keys in Settings lead to the latest release and the project.
+
+**Dev builds:** between releases, fixes and new features are published as pre-releases (e.g. `0.1.4-dev.1`). To test
+them, turn on **Include prereleases** for the app in Obtainium. Without it you only get the proper releases.
 
 ## Building it yourself
 

@@ -70,6 +70,7 @@
 
 ## Fixes
 
+- **0.1.3.1f:** Die Suche im Pokédex und auf der Karte ließ sich nicht benutzen: Beim Öffnen der Tastatur verlor das Suchfeld den Fokus, die Eingabe kam nicht an.
 - **0.1.3:** Die Regionskarte zeigte Kanto aus Feuerrot/Blattgrün statt aus der gespielten Edition.
 - **0.1.3:** Die Orden auf der Karte sahen wie Platzhalter aus: alle hatten dasselbe Symbol, nicht gewonnene waren kaum zu erkennen.
 - **0.1.3:** Spielseite und Generationsseite zeigten nach „Kapitel abschließen“ noch den alten Fortschritt, bis die App neu gestartet wurde.
@@ -113,6 +114,10 @@ Die App aktualisiert sich nicht selbst. Am bequemsten geht es mit [Obtainium](ht
 Obtainium meldet und installiert jedes neue Release. Weil jede Version mit demselben Schlüssel signiert ist, fragt
 Play Protect höchstens bei der ersten Installation nach. In der App führen die **GitHub**-Tasten in den Einstellungen
 zum neuesten Release und zum Projekt.
+
+**Dev-Builds:** Zwischen den Releases erscheinen Fixes und neue Funktionen als Vorabversion (z. B. `0.1.4-dev.1`).
+Wer sie testen will, schaltet in Obtainium bei der App **Vorabversionen einbeziehen** ein. Ohne den Schalter kommen
+nur die richtigen Releases.
 
 ## Selbst bauen
 

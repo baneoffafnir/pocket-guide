@@ -14,6 +14,10 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
   The app has no self-updater: the owner updates with Obtainium from GitHub releases.
+- Dev builds (the default between releases, so not every small fix needs a release): `VERSION` holds the next
+  version, push the dev branch, `./build.sh prerelease` publishes `v$VERSION-dev.N` (N counts up, also the APK's
+  version name) as a GitHub pre-release of the current commit, not marked latest. Obtainium offers it with
+  "Include prereleases" on.
 - Signing key and GitHub token live in `.signing/` (git-ignored). Never regenerate or delete the key and never
   commit anything from there.
 
@@ -22,7 +26,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.1`), not on `main`.
 - Split changes into several small commits, each after it was tested. Each commit should build.
 - Commit messages: plain messages, no Co-Authored-By or other AI trailers.
-- Push, merge and `./build.sh release` only when the owner says so.
+- Push, merge, `./build.sh release` and `./build.sh prerelease` only when the owner says so.
 
 ## Layout
 
@@ -49,6 +53,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
   sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
+- Window insets: only a changed display cutout may rebuild the shell (`layoutFrame()`); the keyboard changes the
+  insets too, and rebuilding takes the focused text field out of the window (typing goes nowhere).
 - `Key` look: flat rounded surface, light top sheen, hairline; the shadow is the native elevation shadow tinted with
   the key color (outline provider). `onAttachedToWindow` turns off `clipChildren` on up to three parents so shadows
   are not cut. Keep elevation within `depth` (the space reserved below the body). `glyphSize(dp)` resizes icons.
