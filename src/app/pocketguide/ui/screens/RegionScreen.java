@@ -368,6 +368,10 @@ public final class RegionScreen extends Screen {
                     p.setColor(Ui.alpha(0xCCFFFFFF, al));
                     float tw = p.measureText(pl.optString("name"));
                     r.set(pt[0] - tw / 2 - 6 * dens, pt[1] + 11 * dens, pt[0] + tw / 2 + 6 * dens, pt[1] + 27 * dens);
+                    boolean hit = false;   // two places on one spot (Silph Co. and the Rocket hideout): only the first gets its name
+                    for (RectF o : taken) if (RectF.intersects(o, r)) { hit = true; break; }
+                    if (hit && !nest) continue;
+                    taken.add(new RectF(r));
                     c.drawRoundRect(r, 8 * dens, 8 * dens, p);
                     p.setColor(Ui.alpha(0xFF2B3340, al));
                     c.drawText(pl.optString("name"), pt[0], pt[1] + 23 * dens, p);
