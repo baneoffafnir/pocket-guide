@@ -29,7 +29,8 @@ public final class Sound {
     /** Set by the activity: sound only plays while the app is in front. */
     public static volatile boolean visible;
     private SharedPreferences prefs;
-    private GbEngine engine, effects;   // music / sound effects and cries
+    private GbEngine engine, yellow, effects;   // music of Red/Blue, music of Yellow ("Y:" labels), sound effects and cries
+    private GbEngine current;   // the music engine that plays right now
     private AudioTrack track;
     private Thread thread;
     private volatile boolean running;
@@ -59,32 +60,27 @@ public final class Sound {
     public void setVolume(String key, float v) { prefs.edit().putFloat(key, v).apply(); applyGains(); }
 
     private void applyGains() {
-        GbEngine e = engine, f = effects;
+        GbEngine e = engine, f = effects, y = yellow;
         if (e == null || f == null) return;
         e.apu.musicGain = musicOn() ? musicVolume() * gain : 0f;
+        if (y != null) y.apu.musicGain = e.apu.musicGain;
         f.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
     }
 
     /** (Re)builds the engine from the downloaded audio sources. Off the main thread. */
     public void load() {
-        File dir = new File(Pret.dir(app, "rb"), "audio");
-        if (!dir.isDirectory()) return;
         try {
-            GbAsm asm = new GbAsm("RED");
-            List<File> files = new ArrayList<File>();
-            collect(dir, files);
-            java.util.Collections.sort(files);
-            for (File f : files) {
-                String rel = f.getPath().substring(dir.getPath().length() + 1);
-                if (rel.startsWith("music/") || rel.startsWith("sfx/") || rel.startsWith("headers/") || rel.equals("wave_samples.asm"))
-                    asm.add("audio/" + rel, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-            }
-            asm.link();
+            GbAsm asm = assemble("rb", "RED");
+            if (asm == null) return;
+            GbAsm ya = null;
+            try { ya = assemble("y", "YELLOW"); } catch (Exception ex) { android.util.Log.w("dex", "Gelb-Musik nicht geladen", ex); }
             int rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
-            GbEngine e = new GbEngine(asm, rate), f = new GbEngine(asm, rate);
+            GbEngine e = new GbEngine(asm, rate), f = new GbEngine(asm, rate), y = ya == null ? null : new GbEngine(ya, rate);
             synchronized (lock) {
                 engine = e;
+                yellow = y;
                 effects = f;
+                current = e;
                 playing = null;
             }
             applyGains();
@@ -93,6 +89,26 @@ public final class Sound {
             android.util.Log.w("dex", "Audio nicht geladen", ex);
         }
     }
+
+    /** Assembles the audio of one pret archive ("rb" or "y"); null if it is not downloaded. */
+    private GbAsm assemble(String side, String game) throws java.io.IOException {
+        File dir = new File(Pret.dir(app, side), "audio");
+        if (!dir.isDirectory()) return null;
+        GbAsm asm = new GbAsm(game);
+        List<File> files = new ArrayList<File>();
+        collect(dir, files);
+        java.util.Collections.sort(files);
+        for (File f : files) {
+            String rel = f.getPath().substring(dir.getPath().length() + 1);
+            if (rel.startsWith("music/") || rel.startsWith("sfx/") || rel.startsWith("headers/") || rel.equals("wave_samples.asm"))
+                asm.add("audio/" + rel, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        }
+        asm.link();
+        return asm;
+    }
+
+    /** Can the music of Yellow ("Y:" labels) play? */
+    public boolean yellowReady() { return yellow != null; }
 
     private static void collect(File d, List<File> out) {
         File[] fs = d.listFiles();
@@ -167,14 +183,17 @@ public final class Sound {
                     gain -= 0.06f;   // ~170 ms fade out
                     if (gain <= 0 || playing == null) {
                         gain = 0;
-                        e.playMusic(w);
+                        boolean y = w != null && w.startsWith("Y:") && yellow != null;
+                        current.playMusic(null);
+                        current = y ? yellow : e;
+                        current.playMusic(y ? w.substring(2) : w);
                         playing = w;
                     }
                 } else if (gain < 1) {
                     gain = Math.min(1, gain + 0.04f);
                 }
                 applyGains();
-                e.render(buf, frames);
+                current.render(buf, frames);
                 f.render(fx, frames);
             }
             for (int i = 0; i < buf.length; i++) buf[i] = (short) Math.max(-32767, Math.min(32767, buf[i] + fx[i]));
