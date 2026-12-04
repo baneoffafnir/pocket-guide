@@ -11,7 +11,10 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20fertig-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+[Neu in 0.1.1](#was-ist-neu-in-011) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+
+[![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.md)
+[![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.en.md)
 
 </div>
 
@@ -23,13 +26,30 @@
 
 ---
 
+## Was ist neu in 0.1.1?
+
+- **Vollbild:** Status- und Navigationsleiste sind ausgeblendet; ein Wisch vom Rand holt sie kurz zurück.
+- **Weißes Display:** Das Pokédex-Gehäuse bleibt rot, der Bildschirm ist jetzt hell und der Rahmen schmaler. Mehr Platz für den Inhalt.
+- **Startseite nur mit Generationen:** große Kacheln von oben nach unten, die beim Scrollen hereingleiten.
+- **Neue Spielauswahl:** Ein Tipp auf eine Generation öffnet ihre Spiele als Game-Boy-Module mit dem Original-Cover (deutsch oder englisch, wird zur Laufzeit geladen).
+- **Unterschiede auf der Spielseite:** die Pokémon, die es in der Edition nicht gibt, mit kleinen Hinweisen in der Ecke, in welchen Editionen sie vorkommen. Die Preise der Spielhalle stehen jetzt in der Komplettlösung (Prismania City).
+- **Pokédex als Rad:** Die Liste dreht sich wie eine Walze, der Eintrag in der Mitte ist hervorgehoben und rastet ein. Der Typ-Filter sitzt in einem eigenen Fenster.
+- **Scharfe Bilder im Eintrag:** hochauflösende 3D-Bilder statt hochskalierter Pixel-GIFs.
+- **Kein Seitwärts-Scrollen mehr:** Alles läuft von oben nach unten, Listen umbrechen in Zeilen.
+- **GitHub-Links in den Einstellungen:** „Neueste Version“ und „Projekt auf GitHub“.
+
+## Fixes
+
+- **0.1.1:** Der Sprachwechsel in den Einstellungen hat die App geschlossen, statt sie in der neuen Sprache neu aufzubauen.
+
 ## Funktionen
 
 | | |
 |---|---|
-| 📟 **Pokédex-Gehäuse** | Die App sieht aus wie ein Pokédex: rote Schale, leuchtende Linse, LEDs, LCD-Titel und echte, eindrückbare Tasten mit Klick und Haptik. Startet mit einer Aufklapp-Animation. |
-| 🎮 **Generationen und Spiele** | Generationen und Editionen als Game-Boy-Module. Gen 1 (Rot, Blau, Gelb) ist komplett, weitere folgen. |
-| 📕 **Pokédex** | Alle 151 Pokémon, animiert und mit Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
+| 📟 **Pokédex-Gehäuse** | Die App sieht aus wie ein Pokédex: rote Schale, weißes Display, leuchtende Linse, LEDs, LCD-Titel und echte, eindrückbare Tasten mit Klick und Haptik. Läuft im Vollbild und startet mit einer Aufklapp-Animation. |
+| 🎮 **Generationen und Spiele** | Erst die Generation wählen, dann die Edition: Spiele als Game-Boy-Module mit Original-Cover. Gen 1 (Rot, Blau, Gelb) ist komplett, weitere folgen. |
+| 📕 **Pokédex** | Alle 151 Pokémon auf einem drehbaren Rad, mit Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
+| 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
 | 🗺️ **Komplettlösung** | 32 Kapitel von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
 | 🧭 **Regionskarte** | Die Stadtkarte aus dem Spiel mit allen Städten, Routen, Höhlen und den acht Arenen. Pokémon-Name eintippen, schon leuchten seine Fundorte. |
 | ⚔️ **Kampf-Helfer** | Gegner (Pokémon oder Typen) wählen und sehen, was effektiv ist. Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6 sowie passenden Kontern aus deiner Edition. |
@@ -53,8 +73,8 @@ Die App aktualisiert sich nicht selbst. Am bequemsten geht es mit [Obtainium](ht
 2. `https://github.com/baneoffafnir/pocket-guide` einfügen und bestätigen.
 
 Obtainium meldet und installiert jedes neue Release. Weil jede Version mit demselben Schlüssel signiert ist, fragt
-Play Protect höchstens bei der ersten Installation nach. In der App führt die **GitHub**-Taste auf der Startseite
-jederzeit zum neuesten Release.
+Play Protect höchstens bei der ersten Installation nach. In der App führen die **GitHub**-Tasten in den Einstellungen
+zum neuesten Release und zum Projekt.
 
 ## Selbst bauen
 
@@ -94,7 +114,7 @@ src/app/pocketguide/
 ├── data           Daten, Sprache, Einstellungen, Downloads, Karten-Renderer, Sound-Ausgabe
 ├── ui             Pokédex-Gehäuse und Navigation
 ├── ui/kit         Tasten, Icons, Linse, Module, Typ-Abzeichen, Zoom-Ansicht
-└── ui/screens     Übersicht, Spiel, Pokédex, Eintrag, Lösung, Kapitel, Karten, Kampf, Einstellungen
+└── ui/screens     Übersicht, Generation, Spiel, Pokédex, Eintrag, Lösung, Kapitel, Karten, Kampf, Einstellungen
 tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen)
 content/gen1/      Handgeschrieben: Komplettlösung und Tipps (de/en), Editionen, Geschenk-Pokémon
 assets/data/       Erzeugte Daten und die Generationen-Übersicht
@@ -108,11 +128,12 @@ PockétGuide steht auf den Schultern großartiger Community-Projekte:
 |---|---|
 | Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten, Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | Deutsche und englische Namen, Pokédex-Texte, Attacken-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Animierte Sprites und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
+| Animierte Sprites, 3D-Bilder und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
+| Cover der Editionen | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Faktenprüfung der Komplettlösung und der Typentabellen | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
 | Pixelschrift | [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License, siehe `licenses/`) |
 
-Grafiken, Musik und Klänge der Spiele liegen **weder in diesem Repo noch in der APK**. Die App lädt sie beim ersten
+Grafiken, Cover, Musik und Klänge der Spiele liegen **weder in diesem Repo noch in der APK**. Die App lädt sie beim ersten
 Start direkt von den genannten Quellen. Alle Quellen sind auf feste Versionen gepinnt.
 
 ## Rechtliches
