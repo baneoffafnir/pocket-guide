@@ -103,6 +103,17 @@ public class Key extends FrameLayout {
         return k;
     }
 
+    /** Resizes the glyph of a key made by {@link #glyph}. */
+    public Key glyphSize(float dp) {
+        View l = getChildAt(0);
+        if (l instanceof LinearLayout && ((LinearLayout) l).getChildAt(0) instanceof GlyphView) {
+            int px = Ui.dp(getContext(), dp);
+            ((LinearLayout) l).getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(px, px));
+            if (circle) setPadding(Ui.dp(getContext(), 2), Ui.dp(getContext(), 2), Ui.dp(getContext(), 2), Ui.dp(getContext(), 2) + (int) depth);
+        }
+        return this;
+    }
+
     /** A key with a glyph above or before a label. */
     public static Key glyph(Context c, Glyph g, String s, int color, boolean vertical, Runnable tap) {
         Key k = new Key(c, color);

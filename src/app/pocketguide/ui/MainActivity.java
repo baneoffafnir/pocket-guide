@@ -161,8 +161,9 @@ public final class MainActivity extends Activity {
 
         deck = new LinearLayout(this);
         deck.setGravity(Gravity.CENTER);
-        backKey = (Key) Key.glyph(this, Glyph.BACK, null, 0xFF23262E, false, new Runnable() { @Override public void run() { back(); } }).circle();
+        backKey = (Key) Key.glyph(this, Glyph.BACK, null, 0xFFF6F7F9, false, new Runnable() { @Override public void run() { back(); } }).circle();
         backKey.sound(null);
+        backKey.glyphSize(24);
         gameKeys = new LinearLayout(this);
         gameKeys.setGravity(Gravity.CENTER);
         Glyph[] gs = {Glyph.DEX, Glyph.GUIDE, Glyph.MAP, Glyph.BATTLE};
@@ -171,10 +172,10 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < 4; i++) {
             final Screen.Section s = ss[i];
             sectionKeys[i] = Key.glyph(this, gs[i], null, colors[i], false, new Runnable() { @Override public void run() { goSection(s); } });
-            sectionKeys[i].radius(10);
+            sectionKeys[i].radius(14).glyphSize(27);
             gameKeys.addView(sectionKeys[i]);
         }
-        homeKey = (Key) Key.glyph(this, Glyph.HOME, null, 0xFF23262E, false, new Runnable() { @Override public void run() { home(); } }).circle();
+        homeKey = ((Key) Key.glyph(this, Glyph.HOME, null, 0xFFF6F7F9, false, new Runnable() { @Override public void run() { home(); } }).circle()).glyphSize(32);
         deck.addView(backKey);
         deck.addView(gameKeys);
         deck.addView(homeKey);
