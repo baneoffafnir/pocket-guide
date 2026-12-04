@@ -12,7 +12,7 @@ import app.pocketguide.data.L;
 import app.pocketguide.ui.MainActivity;
 import org.json.JSONObject;
 
-/** A card that slides up over the display. Tap outside, or press back (B), to close it. */
+/** A card that slides up over the display. Swipe it down, tap outside, or press back (B), to close it. */
 public final class Sheet {
     private Sheet() {}
 
@@ -20,7 +20,7 @@ public final class Sheet {
         final FrameLayout dim = new FrameLayout(a);
         dim.setBackgroundColor(0xAA000000);
         dim.setClickable(true);
-        final LinearLayout card = Ui.col(a);
+        final Card card = new Card(a);
         GradientDrawable g = Ui.gradient(Ui.PANEL2, Ui.SCREEN2, GradientDrawable.Orientation.TOP_BOTTOM, Ui.dp(a, 18));
         g.setStroke(Ui.dp(a, 1.5f), Ui.LINE);
         card.setBackground(g);
@@ -31,8 +31,11 @@ public final class Sheet {
         gl.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(grip, gl);
         ScrollView sv = new ScrollView(a);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         sv.addView(content);
         card.addView(sv);
+        card.scroll = sv;
+        card.dim = dim;
         FrameLayout.LayoutParams lp = Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM);
         lp.bottomMargin = -Ui.dp(a, 18);
         lp.topMargin = Ui.dp(a, 60);
@@ -50,8 +53,106 @@ public final class Sheet {
             }
         };
         a.sheetClose = close;
+        card.close = close;
         dim.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { close.run(); } });
         card.setClickable(true);
+    }
+
+    /**
+     * The sheet's card follows a finger that pulls it down: from the grip, or from anywhere once its content is
+     * scrolled to the top. Let go past a third of its height, or with a quick flick, and it closes; otherwise it
+     * springs back.
+     */
+    private static final class Card extends LinearLayout {
+        ScrollView scroll;
+        View dim;
+        Runnable close;
+        private float downX, downY, lastY, downLocal;
+        private boolean dragging;
+        private android.view.VelocityTracker vt;
+        private final int slop;
+
+        Card(MainActivity a) {
+            super(a);
+            setOrientation(VERTICAL);
+            slop = android.view.ViewConfiguration.get(a).getScaledTouchSlop();
+        }
+
+        @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = e.getRawX(); downY = lastY = e.getRawY(); downLocal = e.getY(); dragging = false;
+                    track(e);
+                    break;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    track(e);
+                    float dy = e.getRawY() - downY, dx = e.getRawX() - downX;
+                    boolean onGrip = downLocal < Ui.dp(getContext(), 34);
+                    boolean atTop = scroll == null || !scroll.canScrollVertically(-1);
+                    if (dy > slop && dy > Math.abs(dx) && (onGrip || atTop)) {
+                        dragging = true;
+                        lastY = downY + slop;   // the way past the slop already counts: a quick flick may have no further moves
+                        follow(e.getRawY());
+                        return true;
+                    }
+                    break;
+                }
+                default:
+            }
+            return false;
+        }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = e.getRawX(); downY = lastY = e.getRawY();
+                    track(e);
+                    return true;   // the card itself (padding, grip) can start a drag
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    track(e);
+                    // raw coordinates: the card moves under the finger, its own coordinates would cancel the motion out
+                    float y = e.getRawY();
+                    if (!dragging && y - downY > slop) { dragging = true; lastY = y; }
+                    if (dragging) follow(y);
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL: {
+                    track(e);
+                    float v = 0;
+                    if (vt != null) { vt.computeCurrentVelocity(1000); v = vt.getYVelocity(); vt.recycle(); vt = null; }
+                    if (dragging) {
+                        if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) follow(e.getRawY());
+                        dragging = false;
+                        float t = getTranslationY();
+                        if (t > getHeight() / 3f || v > Ui.dp(getContext(), 900)) { if (close != null) close.run(); }
+                        else {
+                            animate().translationY(0).setDuration(Ui.ms(220)).setInterpolator(Ui.DECEL).start();
+                            if (dim != null) dim.animate().alpha(1f).setDuration(Ui.ms(220)).start();
+                        }
+                    }
+                    return true;
+                }
+                default:
+            }
+            return true;
+        }
+
+        /** Moves the card with the finger (screen coordinates), never above where it rests; the dim fades with it. */
+        private void follow(float y) {
+            float t = Math.max(0f, getTranslationY() + (y - lastY));
+            setTranslationY(t);
+            if (dim != null) dim.setAlpha(1f - 0.6f * Math.min(1f, t / Math.max(1, getHeight())));
+            lastY = y;
+        }
+
+        private void track(android.view.MotionEvent e) {
+            if (vt == null) vt = android.view.VelocityTracker.obtain();
+            android.view.MotionEvent r = android.view.MotionEvent.obtain(e);
+            r.setLocation(e.getRawX(), e.getRawY());
+            vt.addMovement(r);
+            r.recycle();
+        }
     }
 
     /** Details of a move. */
