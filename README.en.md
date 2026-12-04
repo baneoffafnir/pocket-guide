@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20done-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[New in 0.1.3](#whats-new-in-013) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
+[New in 0.1.4](#whats-new-in-014) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-wechseln-555E6B?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-active-DC0A2D?style=for-the-badge)](README.en.md)
@@ -29,6 +29,11 @@
 > you, there is surely a project out there that suits you better, and that's perfectly fine.
 
 ---
+
+## What's new in 0.1.4?
+
+- **Search fixed:** search in the Pokédex and on the map works again.
+- **Dev builds:** new features and fixes now come out as pre-releases first (see [Updates with Obtainium](#updates-with-obtainium)).
 
 ## What's new in 0.1.3?
 
@@ -69,7 +74,7 @@
 
 ## Fixes
 
-- **0.1.3.1f:** search in the Pokédex and on the map could not be used: opening the keyboard took the focus from the search field, so typing went nowhere.
+- **0.1.4:** search in the Pokédex and on the map could not be used: opening the keyboard took the focus from the search field, so typing went nowhere.
 - **0.1.3:** the region map showed Kanto from FireRed/LeafGreen instead of the edition being played.
 - **0.1.3:** the badges on the map looked like placeholders: all had the same icon, and the ones not yet earned were barely visible.
 - **0.1.3:** the game and generation pages still showed the old progress after "Finish chapter" until the app was restarted.
@@ -113,7 +118,7 @@ The app does not update itself. The easiest way is [Obtainium](https://github.co
 Obtainium reports and installs every new release. Because every version is signed with the same key, Play Protect asks
 at most on the first install. In the app, the **GitHub** keys in Settings lead to the latest release and the project.
 
-**Dev builds:** between releases, fixes and new features are published as pre-releases (e.g. `0.1.4-dev.1`). To test
+**Dev builds:** between releases, fixes and new features are published as pre-releases (e.g. `0.1.5-dev.1`). To test
 them, turn on **Include prereleases** for the app in Obtainium. Without it you only get the proper releases.
 
 ## Building it yourself

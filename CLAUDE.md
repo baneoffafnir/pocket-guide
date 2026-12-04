@@ -14,6 +14,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
   The app has no self-updater: the owner updates with Obtainium from GitHub releases.
+- From 0.1.4 on, new work is released and tested only as dev builds first; a proper release (`./build.sh release`)
+  comes only when the owner asks for one. The next version is 0.1.5 (branch `dev/0.1.5`, `VERSION` 0.1.5).
 - Dev builds (the default between releases, so not every small fix needs a release): `VERSION` holds the next
   version, push the dev branch, `./build.sh prerelease` publishes `v$VERSION-dev.N` (N counts up, also the APK's
   version name) as a GitHub pre-release of the current commit, not marked latest. Obtainium offers it with
@@ -23,7 +25,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 ## Git workflow
 
-- Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.1`), not on `main`.
+- Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.5`), not on `main`.
 - Split changes into several small commits, each after it was tested. Each commit should build.
 - Commit messages: plain messages, no Co-Authored-By or other AI trailers.
 - Push, merge, `./build.sh release` and `./build.sh prerelease` only when the owner says so.
