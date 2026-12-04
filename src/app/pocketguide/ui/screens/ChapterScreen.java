@@ -7,7 +7,6 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -183,15 +182,12 @@ public final class ChapterScreen extends Screen {
         tc.addView(Ui.label(a, team.length() + " POKÉMON  LV" + max, 7, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         head.addView(tc, Ui.lp(0, Ui.WRAP, 1));
         card.addView(head);
-        HorizontalScrollView hs = new HorizontalScrollView(a);
-        hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout r = Ui.row(a);
+        List<View> r = new ArrayList<View>();
         for (int i = 0; i < team.length(); i++) {
             JSONArray e = team.optJSONArray(i);
-            r.addView(Page.mon(a, e.optInt(0), game, big ? 72 : 62, "LV" + e.optInt(1)));
+            r.add(Page.mon(a, e.optInt(0), game, big ? 72 : 62, "LV" + e.optInt(1)));
         }
-        hs.addView(r);
-        card.addView(hs, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        card.addView(Page.rows(a, r, big ? 72 : 62), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         card.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
         return card;
     }
@@ -251,9 +247,7 @@ public final class ChapterScreen extends Screen {
         }
         for (Map.Entry<String, List<JSONObject>> en : by.entrySet()) {
             box.addView(sub(Data.method(en.getKey())));
-            HorizontalScrollView hs = new HorizontalScrollView(a);
-            hs.setHorizontalScrollBarEnabled(false);
-            LinearLayout r = Ui.row(a);
+            List<View> r = new ArrayList<View>();
             java.util.Collections.sort(en.getValue(), new java.util.Comparator<JSONObject>() {
                 @Override public int compare(JSONObject x, JSONObject y) { return Double.compare(y.optDouble("p", 0), x.optDouble("p", 0)); }
             });
@@ -261,10 +255,9 @@ public final class ChapterScreen extends Screen {
                 JSONArray lv = e.optJSONArray("lv");
                 String s = lv == null ? "" : "LV" + lv.optInt(0) + (lv.optInt(1) != lv.optInt(0) ? "-" + lv.optInt(1) : "");
                 if (e.has("p")) s += " " + Math.max(1, Math.round(e.optDouble("p") * 100)) + "%";
-                r.addView(Page.mon(a, e.optInt("no"), game, 66, s.trim()));
+                r.add(Page.mon(a, e.optInt("no"), game, 66, s.trim()));
             }
-            hs.addView(r);
-            box.addView(hs);
+            box.addView(Page.rows(a, r, 66));
         }
         JSONArray objs = m.optJSONArray("objs");
         List<String> items = new ArrayList<String>();

@@ -13,7 +13,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import app.pocketguide.data.Data;
@@ -75,7 +74,7 @@ public final class RegionScreen extends Screen {
     @Override protected View create() {
         places = Data.get().region(game);
         FrameLayout f = new FrameLayout(a);
-        f.setBackgroundColor(0xFF16303F);
+        f.setBackgroundColor(Ui.SCREEN);
         pan = new PanView(a);
         f.addView(pan);
 
@@ -107,15 +106,12 @@ public final class RegionScreen extends Screen {
         top.addView(search);
         hint = Ui.label(a, "", 7, Ui.TEXT);
         hint.setPadding(dp(10), dp(7), dp(10), dp(7));
-        hint.setBackground(Ui.round(0xCC0C1724, dp(6)));
+        hint.setBackground(Ui.outline(0xF2FFFFFF, Ui.LINE, dp(1.5f), dp(6)));
         hint.setVisibility(View.GONE);
         top.addView(hint, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         f.addView(top, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
 
-        HorizontalScrollView hs = new HorizontalScrollView(a);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.setClipToPadding(false);
-        LinearLayout gyms = Ui.row(a);
+        LinearLayout gyms = Ui.row(a);   // all eight badges in one row: nothing scrolls sideways
         gyms.setPadding(dp(10), dp(6), dp(10), dp(10));
         JSONArray gs = Data.get().gyms();
         int done = Prefs.chapter(a, game);
@@ -124,17 +120,14 @@ public final class RegionScreen extends Screen {
             final int n = g.optInt("n");
             boolean have = badgeChapter(g.optString("badge")) <= done && badgeChapter(g.optString("badge")) >= 0;
             Key k = new Key(a, have ? GuideScreen.BADGE_COLORS[n - 1] : Ui.KEY);
-            LinearLayout l = Ui.row(a);
             View b = GuideScreen.badge(a, n, have);
-            l.addView(b, Ui.lp(dp(24), dp(24)));
-            l.addView(Ui.label(a, String.valueOf(n), 8, Ui.ink(k.color())), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(6), 0, 0, 0));
-            k.addView(l, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
-            k.setPadding(dp(10), dp(6), dp(12), dp(11));
+            k.addView(b, Ui.flp(dp(24), dp(24), Gravity.CENTER));
+            k.setPadding(dp(2), dp(6), dp(2), dp(11));
+            k.setContentDescription(String.valueOf(n));
             k.onTap(new Runnable() { @Override public void run() { openPlace(placeOfMap(g.optString("city")), true); } });
-            gyms.addView(k, Ui.margins(Ui.lp(Ui.WRAP, dp(46)), 0, 0, dp(6), 0));
+            gyms.addView(k, Ui.margins(Ui.lp(0, dp(46), 1), i == 0 ? 0 : dp(2), 0, i == gs.length() - 1 ? 0 : dp(2), 0));
         }
-        hs.addView(gyms);
-        f.addView(hs, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM));
+        f.addView(gyms, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM));
 
         pan.overlay(new PanView.Overlay() {
             @Override public void draw(Canvas c, Matrix m) { markers(c, m); }

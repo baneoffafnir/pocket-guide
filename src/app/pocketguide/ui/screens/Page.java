@@ -131,13 +131,14 @@ final class Page {
 
     /** Pokémon tiles in rows that fit the display: nothing scrolls sideways. */
     static View strip(MainActivity a, java.util.List<Integer> mons, String game, int sizeDp) {
-        LinearLayout box = Ui.col(a);
         java.util.List<View> tiles = new java.util.ArrayList<View>();
-        for (int n : mons) {
-            View t = mon(a, n, game, sizeDp, null);
-            t.setLayoutParams(Ui.lp(Ui.MATCH, Ui.WRAP));
-            tiles.add(t);
-        }
+        for (int n : mons) tiles.add(mon(a, n, game, sizeDp, null));
+        return rows(a, tiles, sizeDp);
+    }
+
+    /** Tiles of about sizeDp in as many columns as fit, row after row. */
+    static View rows(MainActivity a, java.util.List<View> tiles, int sizeDp) {
+        LinearLayout box = Ui.col(a);
         grid(a, box, tiles, columns(a, sizeDp + 22), 8);
         return box;
     }
