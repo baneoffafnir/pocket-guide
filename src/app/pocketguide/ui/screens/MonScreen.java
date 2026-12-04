@@ -197,7 +197,7 @@ public final class MonScreen extends Screen {
         Key cry = Key.glyph(a, Glyph.SOUND, L.t("Ruf", "Cry"), Ui.BLUE, false, new Runnable() { @Override public void run() { cry(); } });
         cry.sound(null);
         Key fight = Key.glyph(a, Glyph.BATTLE, L.t("Konter", "Counter"), 0xFFFF7A1A, false, new Runnable() {
-            @Override public void run() { a.push(new BattleScreen(game, no), MainActivity.Anim.SLIDE); }
+            @Override public void run() { Counters.show(a, game, no); }
         });
         Key next = Key.glyph(a, Glyph.NEXT, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(1); } });
         acts.addView(prev, Ui.lp(dp(52), dp(50)));
