@@ -19,6 +19,8 @@ import org.json.JSONObject;
 /**
  * Music, sound effects and cries, played by the original Red/Blue sound engine (see core/GbEngine) from the audio
  * sources in the pret archive. Music fades between tracks; music and effects can be switched off separately.
+ * Unlike on the Game Boy, music and effects run on two engines with their own sound chips, mixed at the end: a key
+ * click never takes a channel away from the music.
  */
 public final class Sound {
     private static final Sound INSTANCE = new Sound();
@@ -27,7 +29,7 @@ public final class Sound {
     /** Set by the activity: sound only plays while the app is in front. */
     public static volatile boolean visible;
     private SharedPreferences prefs;
-    private GbEngine engine;
+    private GbEngine engine, effects;   // music / sound effects and cries
     private AudioTrack track;
     private Thread thread;
     private volatile boolean running;
@@ -57,10 +59,10 @@ public final class Sound {
     public void setVolume(String key, float v) { prefs.edit().putFloat(key, v).apply(); applyGains(); }
 
     private void applyGains() {
-        GbEngine e = engine;
-        if (e == null) return;
+        GbEngine e = engine, f = effects;
+        if (e == null || f == null) return;
         e.apu.musicGain = musicOn() ? musicVolume() * gain : 0f;
-        e.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
+        f.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
     }
 
     /** (Re)builds the engine from the downloaded audio sources. Off the main thread. */
@@ -79,9 +81,10 @@ public final class Sound {
             }
             asm.link();
             int rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
-            GbEngine e = new GbEngine(asm, rate);
+            GbEngine e = new GbEngine(asm, rate), f = new GbEngine(asm, rate);
             synchronized (lock) {
                 engine = e;
+                effects = f;
                 playing = null;
             }
             applyGains();
@@ -97,7 +100,7 @@ public final class Sound {
         for (File f : fs) if (f.isDirectory()) collect(f, out); else if (f.getName().endsWith(".asm")) out.add(f);
     }
 
-    public boolean ready() { return engine != null; }
+    public boolean ready() { return engine != null && effects != null; }
 
     /** Switches the music with a short fade. Null fades out. */
     public void music(String label) {
@@ -108,16 +111,16 @@ public final class Sound {
     public String currentMusic() { return wanted; }
 
     public void sfx(final String label) {
-        if (!sfxOn() || engine == null) return;
-        post(new Runnable() { @Override public void run() { engine.playSfx(label); } });
+        if (!sfxOn() || effects == null) return;
+        post(new Runnable() { @Override public void run() { effects.playSfx(label); } });
     }
 
     public void cry(int no) {
-        if (!sfxOn() || !criesOn() || engine == null) return;
+        if (!sfxOn() || !criesOn() || effects == null) return;
         JSONObject m = Data.get().mon(no);
         final JSONArray c = m == null ? null : m.optJSONArray("cry");
         if (c == null) return;
-        post(new Runnable() { @Override public void run() { engine.playCry(c.optInt(0), c.optInt(1), c.optInt(2)); } });
+        post(new Runnable() { @Override public void run() { effects.playCry(c.optInt(0), c.optInt(1), c.optInt(2)); } });
     }
 
     private void post(Runnable r) { synchronized (queue) { queue.add(r); } }
@@ -149,13 +152,14 @@ public final class Sound {
             .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build();
         track = t;
-        short[] buf = new short[frames * 2];
+        short[] buf = new short[frames * 2], fx = new short[frames * 2];
         t.play();
         while (running) {
             Runnable[] cmds;
             synchronized (queue) { cmds = queue.toArray(new Runnable[0]); queue.clear(); }
             synchronized (lock) {
                 e = engine;
+                GbEngine f = effects;
                 for (Runnable r : cmds) r.run();
                 String w = musicOn() ? wanted : null;
                 boolean same = w == null ? playing == null : w.equals(playing);
@@ -171,7 +175,9 @@ public final class Sound {
                 }
                 applyGains();
                 e.render(buf, frames);
+                f.render(fx, frames);
             }
+            for (int i = 0; i < buf.length; i++) buf[i] = (short) Math.max(-32767, Math.min(32767, buf[i] + fx[i]));
             t.write(buf, 0, buf.length);
         }
         t.stop();

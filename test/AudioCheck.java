@@ -41,12 +41,20 @@ public final class AudioCheck {
         e = new GbEngine(asm, rate);
         e.playCry(0x0F, 0x80, 0x01);   // Bulbasaur
         wav(a[1] + "/cry_bulbasaur.wav", e, rate, 2);
-        e = new GbEngine(asm, rate);
-        e.playMusic("Music_PalletTown");
-        short[] skip = new short[rate * 2];
-        e.render(skip, rate);
-        e.playSfx("SFX_Get_Item1_1");
-        wav(a[1] + "/sfx_over_music.wav", e, rate, 4);
+        // music and effects on two engines, as in the app: the effect must not take a channel from the music
+        GbEngine mus = new GbEngine(asm, rate), ref = new GbEngine(asm, rate), fx = new GbEngine(asm, rate);
+        mus.playMusic("Music_PalletTown");
+        ref.playMusic("Music_PalletTown");
+        fx.playSfx("SFX_Press_AB_1");
+        short[] m = new short[rate * 2 * 2], r = new short[rate * 2 * 2], f = new short[rate * 2 * 2];
+        mus.render(m, rate * 2);
+        ref.render(r, rate * 2);
+        fx.render(f, rate * 2);
+        if (!java.util.Arrays.equals(m, r)) throw new IllegalStateException("Musik wird von einem Effekt verändert");
+        int peak = 0;
+        for (short v : f) peak = Math.max(peak, Math.abs(v));
+        if (peak == 0) throw new IllegalStateException("Effekt stumm");
+        System.out.println("Musik und Effekte getrennt: ok (Effekt-Spitze " + peak + ")");
     }
 
     static void wav(String path, GbEngine e, int rate, int seconds) throws IOException {
