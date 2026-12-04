@@ -11,7 +11,6 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -209,23 +208,23 @@ public final class MonScreen extends Screen {
         hero.addView(center, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
         page.addView(hero);
 
-        HorizontalScrollView hs = new HorizontalScrollView(a);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.setClipToPadding(false);
+        // the tabs share one row: the labels shrink to fit, nothing scrolls sideways
         LinearLayout tr = Ui.row(a);
-        tr.setPadding(dp(12), dp(8), dp(12), dp(4));
+        tr.setPadding(dp(10), dp(8), dp(10), dp(4));
         tabKeys.clear();
         String[] names = tabs();
         for (int i = 0; i < names.length; i++) {
             final int k = i;
             Key t = Key.text(a, names[i], Ui.KEY, new Runnable() { @Override public void run() { selectTab(k); } });
-            t.setPadding(dp(14), dp(8), dp(14), dp(13));
-            ((TextView) t.getChildAt(0)).setTextSize(14);
+            t.setPadding(dp(4), dp(8), dp(4), dp(13));
+            TextView l = (TextView) t.getChildAt(0);
+            l.setSingleLine(true);
+            l.setLayoutParams(Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
+            l.setAutoSizeTextTypeUniformWithConfiguration(8, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             tabKeys.add(t);
-            tr.addView(t, Ui.margins(Ui.lp(Ui.WRAP, dp(44)), 0, 0, dp(6), 0));
+            tr.addView(t, Ui.margins(Ui.lp(0, dp(46), 1), i == 0 ? 0 : dp(3), 0, i == names.length - 1 ? 0 : dp(3), 0));
         }
-        hs.addView(tr);
-        page.addView(hs, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        page.addView(tr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         tabBox = Ui.col(a);
         tabBox.setPadding(dp(12), dp(8), dp(12), dp(24));
         page.addView(tabBox);
