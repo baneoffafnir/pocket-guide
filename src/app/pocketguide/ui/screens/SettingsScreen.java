@@ -3,6 +3,7 @@ package app.pocketguide.ui.screens;
 import android.content.res.ColorStateList;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -134,16 +135,31 @@ public final class SettingsScreen extends Screen {
 
     private final java.util.List<Key> tracks = new java.util.ArrayList<Key>();
 
-    /** One edition of the jukebox: a heading and its tracks as a numbered list, one key per row. */
+    /**
+     * One edition of the jukebox: a key with its name that folds its tracks in and out, and the tracks as a numbered
+     * list, one key per row. Editions start folded so the page stays short.
+     */
     private void edition(LinearLayout into, String name, int color, String[][] songs) {
+        final Key head = new Key(a, Ui.KEY);
+        head.radius(12).depth(3);
         LinearLayout h = Ui.row(a);
         View bar = new View(a);
         bar.setBackground(Ui.round(color, dp(2)));
-        h.addView(bar, Ui.margins(Ui.lp(dp(4), dp(16)), 0, 0, dp(8), 0));
-        h.addView(Ui.label(a, name.toUpperCase(java.util.Locale.ROOT), 7, Ui.HI));
-        h.addView(new View(a), Ui.lp(0, 1, 1));
-        h.addView(Ui.label(a, songs.length + L.t(" STÜCKE", " TRACKS"), 6, Ui.FAINT));
-        into.addView(h, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(8)));
+        h.addView(bar, Ui.margins(Ui.lp(dp(5), dp(22)), 0, 0, dp(10), 0));
+        TextView nm = Ui.text(a, name, 16, Ui.TEXT, Ui.BLACK);
+        h.addView(nm, Ui.lp(0, Ui.WRAP, 1));
+        h.addView(Ui.label(a, songs.length + L.t(" STÜCKE", " TRACKS"), 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(10), 0));
+        final app.pocketguide.ui.kit.GlyphView chev = new app.pocketguide.ui.kit.GlyphView(a, Glyph.NEXT, Ui.DIM);
+        h.addView(chev, Ui.lp(dp(20), dp(20)));
+        head.addView(h, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+        head.setPadding(dp(14), dp(8), dp(12), dp(8) + dp(3));
+        into.addView(head, Ui.margins(Ui.lp(Ui.MATCH, dp(56)), 0, dp(10), 0, 0));
+        final LinearLayout list = Ui.col(a);
+        list.setPadding(0, dp(8), 0, 0);
+        into.addView(list, Ui.lp(Ui.MATCH, Ui.WRAP));
+        list.setVisibility(View.GONE);
+        head.onTap(new Runnable() { @Override public void run() { fold(list, chev); } });
+        into = list;
         for (int i = 0; i < songs.length; i++) {
             final String[] song = songs[i];
             final String title = L.t(song[1], song[2]);
@@ -174,6 +190,38 @@ public final class SettingsScreen extends Screen {
             into.addView(k, Ui.margins(Ui.lp(Ui.MATCH, dp(50)), 0, 0, 0, dp(5)));
         }
         paintTracks();
+    }
+
+    /** Folds an edition's track list in or out: the height eases, the chevron turns. */
+    private void fold(final LinearLayout list, View chev) {
+        final boolean opening = list.getVisibility() != View.VISIBLE;
+        chev.animate().rotation(opening ? 90 : 0).setDuration(Ui.ms(220)).setInterpolator(Ui.DECEL).start();
+        int w = View.MeasureSpec.makeMeasureSpec(((View) list.getParent()).getWidth(), View.MeasureSpec.EXACTLY);
+        list.measure(w, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        final int full = list.getMeasuredHeight();
+        if (Ui.motion < 0.3f) { list.setVisibility(opening ? View.VISIBLE : View.GONE); return; }
+        list.getLayoutParams().height = opening ? 0 : full;
+        list.setVisibility(View.VISIBLE);
+        list.requestLayout();
+        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(Ui.ms(Math.min(420, 180 + full / 12)));
+        v.setInterpolator(Ui.DECEL);
+        v.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(android.animation.ValueAnimator an) {
+                float t = (Float) an.getAnimatedValue();
+                list.getLayoutParams().height = Math.round(full * (opening ? t : 1f - t));
+                list.setAlpha(opening ? t : 1f - t);
+                list.requestLayout();
+            }
+        });
+        v.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                list.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                list.setAlpha(1f);
+                list.setVisibility(opening ? View.VISIBLE : View.GONE);
+                list.requestLayout();
+            }
+        });
+        v.start();
     }
 
     /** The track that plays stands out in its edition's colour. */
