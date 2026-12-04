@@ -25,6 +25,20 @@ public final class GameScreen extends Screen {
     private final String game;
     private JSONObject g;
     private int color;
+    private View fill;
+    private TextView count;
+    private int shownDone = -1;
+
+    /** The progress bar follows the walkthrough when the page shows again, e.g. after a chapter was finished. */
+    @Override protected void shown() { if (fill != null) progress(0); }
+
+    private void progress(long delay) {
+        int done = Prefs.chapter(a, game) + 1, total = Data.get().guide().length();
+        if (done == shownDone) return;
+        shownDone = done;
+        fill.animate().scaleX(Math.max(0.02f, done / (float) total)).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
+        count.setText(done + "/" + total);
+    }
 
     public GameScreen(String game) { this.game = game; }
 
@@ -47,18 +61,18 @@ public final class GameScreen extends Screen {
         ht.addView(Ui.label(a, "POKÉMON", 8, Ui.HI));
         ht.addView(Ui.heading(a, g.optString("short").toUpperCase(java.util.Locale.ROOT), 40), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, dp(4)));
         ht.addView(Ui.body(a, g.optString("tagline")));
-        int done = Prefs.chapter(a, game) + 1, total = Data.get().guide().length();
         LinearLayout prog = Ui.row(a);
         FrameLayout track = new FrameLayout(a);
         track.setBackground(Ui.round(0x33000000, dp(4)));
-        View fill = new View(a);
+        fill = new View(a);
         fill.setBackground(Ui.round(Ui.GOLD, dp(4)));
         fill.setPivotX(0);
         fill.setScaleX(0);
         track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
-        fill.animate().scaleX(Math.max(0.02f, done / (float) total)).setStartDelay(Ui.ms(300)).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
         prog.addView(track, Ui.lp(0, dp(8), 1));
-        prog.addView(Ui.label(a, done + "/" + total, 7, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(10), 0, 0, 0));
+        count = Ui.label(a, "", 7, Ui.DIM);
+        prog.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(10), 0, 0, 0));
+        progress(Ui.ms(300));
         ht.addView(prog, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
         hero.addView(ht);
         ImageView mascot = new ImageView(a);

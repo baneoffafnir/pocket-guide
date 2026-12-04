@@ -27,6 +27,10 @@ import org.json.JSONObject;
 /** One generation: what it is about, and its games as cartridges with their box art. A cartridge opens the game. */
 public final class GenScreen extends Screen {
     private final int gen;
+    /** Brings the progress on this page up to date when it shows again, e.g. after a chapter was finished. */
+    private final java.util.List<Runnable> progress = new java.util.ArrayList<Runnable>();
+
+    @Override protected void shown() { for (Runnable r : progress) r.run(); }
     private JSONObject g;
 
     public GenScreen(int gen) { this.gen = gen; }
@@ -128,17 +132,19 @@ public final class GenScreen extends Screen {
         box.addView(cart, Ui.lp(Ui.MATCH, Ui.WRAP));
         TextView n = Ui.text(a, gm.optString("short"), 15, Ui.TEXT, Ui.BLACK);
         box.addView(n, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, 0));
-        int done = Prefs.chapter(a, gm.optString("id")) + 1;
-        box.addView(Ui.label(a, done + "/" + Data.get().guide().length(), 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
+        final TextView count = Ui.label(a, "", 6, Ui.FAINT);
+        box.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
+        Runnable paint = new Runnable() {
+            @Override public void run() { count.setText((Prefs.chapter(a, gm.optString("id")) + 1) + "/" + Data.get().guide().length()); }
+        };
+        paint.run();
+        progress.add(paint);
         return box;
     }
 
     /** One edition: its mascot (hops and cries when tapped), how far the walkthrough is and the badges. A tap opens it. */
     private View adventure(final JSONObject gm) {
         final int c = Data.color(gm.optString("color"));
-        Data d = Data.get();
-        int total = d.guide().length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
-        for (int i = 0; i < done && i < total; i++) if (!d.guide().optJSONObject(i).optString("badge").isEmpty()) badges++;
         LinearLayout card = Ui.row(a);
         card.setBackground(Ui.panel(a, c));
         card.setPadding(dp(8), dp(8), dp(16), dp(8));
@@ -148,23 +154,38 @@ public final class GenScreen extends Screen {
         card.addView(b, Ui.lp(dp(112), dp(104)));
         LinearLayout t = Ui.col(a);
         t.addView(Ui.label(a, L.t("POKÉMON ", "POKÉMON ") + gm.optString("short").toUpperCase(java.util.Locale.ROOT), 7, Ui.HI));
-        String state = done == 0 ? L.t("Noch nicht begonnen", "Not started yet") : done >= total ? L.t("Durchgespielt!", "Finished!")
-            : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + d.guide().optJSONObject(Math.min(total - 1, done)).optString("title");
-        TextView st = Ui.text(a, state, 15, Ui.TEXT, Ui.BLACK);
+        final TextView st = Ui.text(a, "", 15, Ui.TEXT, Ui.BLACK);
         st.setMaxLines(2);
         st.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(st, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, dp(8)));
         FrameLayout track = new FrameLayout(a);
         track.setBackground(Ui.round(Ui.alpha(c, 0.18f), dp(4)));
-        View fill = new View(a);
+        final View fill = new View(a);
         fill.setBackground(Ui.round(c, dp(4)));
         fill.setPivotX(0);
         fill.setScaleX(0);
         track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
-        fill.animate().scaleX(Math.max(0.02f, done / (float) Math.max(1, total))).setStartDelay(Ui.ms(300)).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
         t.addView(track, Ui.lp(Ui.MATCH, dp(8)));
-        t.addView(Ui.label(a, done + "/" + total + L.t(" KAPITEL  ·  ", " CHAPTERS  ·  ") + badges + L.t("/8 ORDEN", "/8 BADGES"), 6, Ui.FAINT),
-            Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        final TextView sum = Ui.label(a, "", 6, Ui.FAINT);
+        t.addView(sum, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        Runnable r = new Runnable() {
+            private int shown = -1;
+
+            @Override public void run() {
+                Data d = Data.get();
+                int total = d.guide().length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
+                if (done == shown) return;
+                long delay = shown < 0 ? Ui.ms(300) : 0;
+                shown = done;
+                for (int i = 0; i < done && i < total; i++) if (!d.guide().optJSONObject(i).optString("badge").isEmpty()) badges++;
+                st.setText(done == 0 ? L.t("Noch nicht begonnen", "Not started yet") : done >= total ? L.t("Durchgespielt!", "Finished!")
+                    : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + d.guide().optJSONObject(Math.min(total - 1, done)).optString("title"));
+                fill.animate().scaleX(Math.max(0.02f, done / (float) Math.max(1, total))).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
+                sum.setText(done + "/" + total + L.t(" KAPITEL  ·  ", " CHAPTERS  ·  ") + badges + L.t("/8 ORDEN", "/8 BADGES"));
+            }
+        };
+        r.run();
+        progress.add(r);
         card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(6), 0, 0, 0));
         card.setClickable(true);
         card.setFocusable(true);
