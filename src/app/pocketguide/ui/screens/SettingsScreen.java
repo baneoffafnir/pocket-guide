@@ -109,6 +109,9 @@ public final class SettingsScreen extends Screen {
         up.addView(Key.glyph(a, Glyph.DOWNLOAD, L.t("Neueste Version auf GitHub", "Latest version on GitHub"), 0xFF24292F, false, new Runnable() {
             @Override public void run() { app.pocketguide.data.Links.open(a, app.pocketguide.data.Links.LATEST_RELEASE); }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(54)), 0, dp(12), 0, 0));
+        up.addView(Key.glyph(a, Glyph.GUIDE, L.t("Projekt auf GitHub", "Project on GitHub"), Ui.KEY, false, new Runnable() {
+            @Override public void run() { app.pocketguide.data.Links.open(a, app.pocketguide.data.Links.REPO); }
+        }), Ui.margins(Ui.lp(Ui.MATCH, dp(54)), 0, dp(8), 0, 0));
         col.addView(up);
 
         LinearLayout src = card(L.t("Quellen", "Sources"));
