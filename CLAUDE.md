@@ -56,10 +56,13 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys.
 - `BattleScreen` is only the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes). Counters for one Pokémon are a sheet from the entry's "Konter" key.
+- `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
+  type's Pokémon in `BattleScreen` and the edition mascots on the adventure cards in `GenScreen`.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
   scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
 - `DexScreen` is a watch-style dial: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
-  `setSelectionFromTop`); `bend()` moves rows onto a half circle (translation, rotation, scale), rows have no cards;
+  `setSelectionFromTop`); `bend()` slides rows sideways onto a true circle (`dialRadius()`, centre left of the display,
+  drawn by `Ring` with bezel ticks; no rotation, text stays level), rows have no cards;
   higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
 - Region map: `tools/frlg.py` walks pret/pokefirered's map connections from Pallet Town and writes positions, sizes,
   layout and tileset paths of Kanto's outdoor maps to `assets/data/world.json` (ids mapped to Gen 1 constants, e.g.

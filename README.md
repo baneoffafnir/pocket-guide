@@ -33,12 +33,13 @@
 
 ## Was ist neu in 0.1.2?
 
-- **Pokédex wie auf einer Smartwatch:** Die Einträge laufen ohne Karten auf einem Halbkreis, der mittlere ist groß, die anderen drehen sich weg und werden kleiner. Das Rad rastet schneller ein und klickt bei jedem Eintrag leise.
+- **Pokédex wie auf einer Smartwatch:** Die Einträge laufen ohne Karten an einem runden Ring mit Strichen wie an einer Uhr-Lünette entlang, der mittlere ist groß, die anderen werden kleiner und blassen aus. Das Rad rastet schneller ein und klickt bei jedem Eintrag leise.
 - **Einheitliche Bilder:** Liste, Kacheln und Eintrag zeigen dasselbe hochauflösende Bild; der Übergang von der Liste in den Eintrag ist nahtlos. Die Original-Sprites gibt es weiterhin im Eintrag.
 - **Musik und Soundeffekte getrennt:** Ein Tastendruck unterbricht die Musik nicht mehr. Musik und Effekte laufen über eigene Klangchips und werden erst am Ende gemischt.
 - **Musikbox als Liste:** alle Stücke nummeriert und nach Edition sortiert, mit den Gelb-exklusiven Stücken wie dem surfenden Pikachu.
 - **Hohe Bildrate:** neuer Schalter in den Einstellungen; auf 90- und 120-Hz-Bildschirmen laufen Scrollen und Animationen mit voller Bildrate. Dazu wird der Display-Hintergrund beim Scrollen deutlich günstiger gezeichnet.
-- **Größere Typen-Mindmap:** Der Kampf-Helfer nutzt den Platz für eine viel größere Mindmap; „Gut zu wissen“ ist entfallen.
+- **Größere Typen-Mindmap:** Der Kampf-Helfer nutzt den Platz für eine viel größere Mindmap; „Gut zu wissen“ ist entfallen. Wählst du einen Typ, hüpft ein passendes Pokémon aus deiner Edition herein und ruft; ein Tipp öffnet seinen Eintrag.
+- **Deine Abenteuer:** Auf der Seite einer Generation steht unter den Modulen pro Edition eine Karte mit Maskottchen (hüpft und ruft beim Antippen), aktuellem Kapitel, Fortschritt und Orden.
 - **Dungeon-Karten:** Mondberg, Felstunnel, Pokémon-Turm, Silph Co., Seeschauminseln, Siegesstraße und alle anderen Dungeons Etage für Etage im Stil von Feuerrot/Blattgrün, direkt aus dem Ort auf der Regionskarte.
 - **Flüssigere Karte:** Ein Tipp auf einen Ort fliegt wie bei Google Maps hinein (kurz herauszoomen, gleiten, hineinzoomen). Beim Zoomen blendet die Detailkarte weich über und wird schon vorher im Hintergrund gezeichnet.
 - **Aufgeräumt:** Die Erklärung unter den Kontern und der Pokémon-Name in Klammern in der Kartensuche sind weg.
@@ -63,6 +64,7 @@
 - **0.1.2:** Ein Tastendruck hat die Hintergrundmusik kurz unterbrochen.
 - **0.1.2:** Der Reiter „Entwicklung“ im Pokédex-Eintrag war in der deutschen Version abgeschnitten.
 - **0.1.2:** Die obere Hälfte des Deckels in der Startanimation war so hoch wie der ganze Bildschirm und verdeckte die untere.
+- **0.1.2:** Die Zahlen oben auf der Generationsseite brachen beim Hochzählen um (151 wurde zu 15 und 1).
 - **0.1.2:** Auf der Karte lagen Namen von Orten an derselben Stelle übereinander.
 - **0.1.1:** Der Sprachwechsel in den Einstellungen hat die App geschlossen, statt sie in der neuen Sprache neu aufzubauen.
 

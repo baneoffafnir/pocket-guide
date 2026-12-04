@@ -32,12 +32,13 @@
 
 ## What's new in 0.1.2?
 
-- **Pokédex like on a smartwatch:** the entries run on a half circle without cards; the one in the middle is big, the others turn away and shrink. The wheel snaps faster and clicks softly for every entry.
+- **Pokédex like on a smartwatch:** the entries run without cards along a round ring with ticks like a watch bezel; the one in the middle is big, the others shrink and fade. The wheel snaps faster and clicks softly for every entry.
 - **One look for all pictures:** list, tiles and entry show the same high-resolution picture; going from the list into an entry is seamless. The original sprites are still in the entry.
 - **Music and sound effects apart:** pressing a key no longer interrupts the music. Music and effects run on their own sound chips and are only mixed at the end.
 - **Jukebox as a list:** every track numbered and sorted by edition, including Yellow's own tracks such as Surfing Pikachu.
 - **High frame rate:** a new switch in Settings; on 90 and 120 Hz screens scrolling and animations run at the full rate. The display background is also much cheaper to draw while scrolling.
-- **Bigger type mind map:** the battle helper uses the room for a much larger mind map; "Good to know" is gone.
+- **Bigger type mind map:** the battle helper uses the room for a much larger mind map; "Good to know" is gone. Pick a type and a Pokémon of that type from your edition hops in and cries; tap it to open its entry.
+- **Your adventures:** below the cartridges on a generation's page, a card per edition with its mascot (hops and cries when tapped), the current chapter, progress and badges.
 - **Dungeon maps:** Mt. Moon, Rock Tunnel, Pokémon Tower, Silph Co., Seafoam Islands, Victory Road and all other dungeons floor by floor in FireRed/LeafGreen style, right from the place on the region map.
 - **Smoother map:** tapping a place flies in like Google Maps (zoom out a little, glide, zoom in). While zooming, the detailed map fades in smoothly and is drawn ahead in the background.
 - **Tidied up:** the explanation below the counters and the "(Pokémon name)" in the map search are gone.
@@ -62,6 +63,7 @@
 - **0.1.2:** pressing a key briefly interrupted the background music.
 - **0.1.2:** the "Entwicklung" (Evolution) tab in the Pokédex entry was cut off in German.
 - **0.1.2:** the upper half of the lid in the start animation was as tall as the whole screen and covered the lower half.
+- **0.1.2:** the numbers at the top of the generation page wrapped while counting up (151 became 15 and 1).
 - **0.1.2:** names of places on the same spot overlapped on the map.
 - **0.1.1:** switching the language in Settings closed the app instead of rebuilding it in the new language.
 
