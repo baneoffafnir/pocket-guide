@@ -9,13 +9,20 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 - No Gradle. `./build.sh` compiles with javac/d8/aapt2 from `~/Android` (JDK 21, SDK 36). See README for all modes.
 - `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py) and `types.json` (tools/types.py).
-  The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON.
+  The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
+  is reproducible: unchanged sources give an identical diff.
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
   The app has no self-updater: the owner updates with Obtainium from GitHub releases.
 - Signing key and GitHub token live in `.signing/` (git-ignored). Never regenerate or delete the key and never
   commit anything from there.
+
+## Git workflow
+
+- Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.1`), not on `main`.
+- Split changes into several small commits, each after it was tested. Each commit should build.
 - Commit messages: plain messages, no Co-Authored-By or other AI trailers.
+- Push, merge and `./build.sh release` only when the owner says so.
 
 ## Layout
 
@@ -23,20 +30,61 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   `audio/engine_1.asm` (8 channels, music, sfx, cries, its quirks); `GbApu` emulates the sound hardware.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
-  archives), `Sprites`, `MapArt` (maps from `.blk`/`.bst`/tilesets, the Town Map from `town_map.rle`), `Sound`.
+  archives), `Sprites`, `MapArt` (maps from `.blk`/`.bst`/tilesets, the Town Map from `town_map.rle`), `Sound`,
+  `Links` (release and repo URLs).
+- `Sprites` kinds: `STATIC`/`ANIM` (Black/White pixel sprites, tiles and lists), `HD` (512 px HOME renders, the
+  Pokédex entry; falls back to `ANIM`), `ART` (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret).
+  `Sprites.cover(view, name)` loads edition box art from libretro-thumbnails (pinned commit) by its libretro name
+  (`"cover"` in `games.json`, per language).
 - `ui`: `MainActivity` draws the Pokédex (shell, lens, LEDs, LCD title, display, keys; landscape layout for the
-  Retroid Pocket Duo) and stacks `Screen`s with transitions. `ui/kit`: `Key` (physical buttons), `Glyph` (vector
-  icons), `Cartridge`, `Lens`, `Grid`, `PanView`, `Sheet`, `TypeTag`, `Flow`, `Ui` (colors, type, animations).
-- `ui/screens`: one class per page. `Page` holds shared building blocks.
+  Retroid Pocket Duo), runs immersive fullscreen (`immersive()`, re-applied on focus) and stacks `Screen`s with
+  transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`.
+- `ui/kit`: `Key` (physical buttons), `Glyph` (vector icons), `Cartridge` (`aspect()` for covers, `labelInsets`),
+  `Lens`, `Grid` (display background), `PanView`, `Sheet` (bottom sheet), `TypeTag`, `Flow` (wrapping row), `Ui`.
+- `ui/screens`: one class per page. Navigation: `HomeScreen` (generations only) → `GenScreen` (games as cover
+  cartridges) → `GameScreen` (four section keys, differences) → `DexScreen`, `GuideScreen`/`ChapterScreen`,
+  `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys.
+- `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
+  scroll), `grid()`/`rows()`/`strip()` (tiles in rows, never sideways), `columns()`, `section()`, `mon()` tile.
+- `DexScreen` is a wheel: a `ListView` with self-measuring header/footer `Spacer`s (padding is ignored by
+  `setSelectionFromTop`), `bend()` scales/tilts rows by distance from the middle, `settle()` snaps after a fling.
 - `content/gen1`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format at the top of
-  `guide.de.txt`), `games.json` with `{"de","en"}` texts, `gifts.json`. The generator validates map and trainer ids.
+  `guide.de.txt`; `[rb]`/`[y]` prefixes per game), `games.json` with `{"de","en"}` texts, `gifts.json`.
+  `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
+  trainer ids and computes `have`/`missing`/`only` per edition.
 
-## Rules
+## Design rules
 
-- Copyrighted game media (music, sprites, maps) must not be committed or bundled in the APK; the app fetches them at
-  runtime from pret and PokeAPI. Facts (stats, learnsets, encounter tables) and our own texts are fine.
+- Red shell, white display. Colors come from `Ui`: `SCREEN`/`PANEL`/`LINE` (light), `TEXT`/`DIM`/`FAINT` (dark ink),
+  `HI` (gold-brown) and `TEAL` for small pixel labels on white (never `GOLD`/`CYAN` as text), `KEY` for neutral keys.
+  `Ui.panel(c, tint)` gives a tinted card. Dark colors only on the shell (lid, deck, settings key).
+- No sideways scrolling anywhere: no `HorizontalScrollView`. Wrap with `Flow`, `Page.grid`/`rows`, a fitted row of
+  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`) is the only exception.
+- One-pager feel: pages scroll vertically; new tiles enter with `Ui.stagger` and `Page.reveal()`.
 - Every button is a `Key` (or `Cartridge`): click sound, haptics, press animation, gold focus ring for controllers.
   A = confirm, B = back, Start = overview, L1/R1 = previous/next where it makes sense.
 - Keep it snappy: transitions around 200 to 400 ms, honour `Ui.motion` (system animation scale) via `Ui.ms`.
+
+## Content rules
+
+- Copyrighted game media (music, sprites, maps, box art) must not be committed or bundled in the APK; the app
+  fetches them at runtime from pret, PokeAPI and libretro-thumbnails. Facts (stats, learnsets, encounter tables,
+  prize lists) and our own texts are fine.
 - Check facts in the walkthrough against at least one source (Serebii, PokéWiki; Bulbapedia blocks automated reads).
+  pret's data files (e.g. `data/events/prizes.asm`) are the game itself and count as a source.
+
+## Docs
+
+- `README.md` (German, default) and `README.en.md` (English) are the same document; keep them in step. Badge
+  buttons at the top switch between them.
+- Each release adds to "Was ist neu in x.y.z?" / "What's new in x.y.z?" and "Fixes" (bugs fixed, per version).
+- Keep this file current while working and under 200 lines.
+
+## Testing
+
 - Test UI changes in an emulator, not by injecting input on the owner's devices.
+- AVD `pg` (Android 36, 1080x2400): `~/Android/Sdk/emulator/emulator -avd pg -no-window -no-audio -gpu
+  swiftshader_indirect &`, then `adb install -r out/pocket-guide.apk`. The owner's phone uses 3-button navigation:
+  `adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton`.
+- The headless emulator is slow: wait a few seconds after taps before `adb exec-out screencap -p`. Crashes:
+  `adb logcat -d -b crash`. The release APK is not debuggable (no `run-as`).
