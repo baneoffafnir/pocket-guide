@@ -13,13 +13,11 @@ import app.pocketguide.data.L;
 import app.pocketguide.data.Sound;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.kit.Lens;
-import app.pocketguide.ui.kit.Trainer;
 import app.pocketguide.ui.kit.Ui;
 
 /**
  * The start animation: a closed Pokédex. The lens charges up, the lights blink in turn, the name types itself onto
- * the lid, our trainer pops up on the lower half and winks, then the two halves of the lid open and reveal the
- * device. Tap to skip.
+ * the lid, then the two halves of the lid open and reveal the device. Tap to skip.
  */
 public final class Splash extends FrameLayout {
     private final MainActivity a;
@@ -27,7 +25,6 @@ public final class Splash extends FrameLayout {
     private final Lens lens;
     private final Lens.Led[] leds;
     private final TextView name, tag;
-    private final Trainer trainer;
     private boolean opened;
     private Runnable after, prepare;
 
@@ -59,27 +56,6 @@ public final class Splash extends FrameLayout {
         c.addView(tag, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 14), 0, 0));
         top.addView(c, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM));
         ((FrameLayout.LayoutParams) c.getLayoutParams()).bottomMargin = Ui.dp(a, 30);
-        // the trainer on the lower half, in a white disc like a photo badge
-        FrameLayout badge = new FrameLayout(a);
-        GradientDrawable disc = new GradientDrawable();
-        disc.setShape(GradientDrawable.OVAL);
-        disc.setColors(new int[]{0xFFFFFFFF, 0xFFE8F4F2});
-        disc.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        disc.setGradientRadius(Ui.dp(a, 110));
-        disc.setStroke(Ui.dp(a, 5), Ui.SHELL_DARK);
-        badge.setBackground(disc);
-        badge.setClipToOutline(true);
-        badge.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
-        badge.setElevation(Ui.dp(a, 6));
-        trainer = new Trainer(a);
-        FrameLayout.LayoutParams tl = Ui.flp(Ui.dp(a, 176), Ui.dp(a, 176), Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-        tl.bottomMargin = -Ui.dp(a, 8);
-        badge.addView(trainer, tl);
-        FrameLayout.LayoutParams bl = Ui.flp(Ui.dp(a, 168), Ui.dp(a, 168), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-        bl.topMargin = Ui.dp(a, 44);
-        bottom.addView(badge, bl);
-        badge.setScaleX(0f);
-        badge.setScaleY(0f);
         play();
     }
 
@@ -129,13 +105,7 @@ public final class Splash extends FrameLayout {
         type.start();
         tag.animate().alpha(1f).setStartDelay((long) (1150 * m)).setDuration((long) (300 * m)).start();
         postDelayed(new Runnable() { @Override public void run() { lens.flash(); Sound.get().sfx("SFX_Turn_On_PC_1"); } }, (long) (1250 * m));
-        final View badge = (View) trainer.getParent();
-        badge.animate().scaleX(1f).scaleY(1f).setStartDelay((long) (900 * m)).setDuration((long) (420 * m))
-            .setInterpolator(new OvershootInterpolator(2.2f)).start();
-        trainer.setTranslationY(Ui.dp(a, 60));
-        trainer.animate().translationY(0).setStartDelay((long) (1000 * m)).setDuration((long) (420 * m)).setInterpolator(Ui.DECEL).start();
-        postDelayed(new Runnable() { @Override public void run() { trainer.wink(); Sound.get().sfx("SFX_Tink_1"); } }, (long) (1550 * m));
-        postDelayed(new Runnable() { @Override public void run() { ready = true; if (after != null) split(); } }, (long) (2350 * m));
+        postDelayed(new Runnable() { @Override public void run() { ready = true; if (after != null) split(); } }, (long) (1700 * m));
     }
 
     private boolean ready;

@@ -37,7 +37,6 @@
 - **Music and sound effects apart:** pressing a key no longer interrupts the music. Music and effects run on their own sound chips and are only mixed at the end.
 - **Jukebox as a list:** every track numbered and sorted by edition, including Yellow's own tracks such as Surfing Pikachu.
 - **High frame rate:** a new switch in Settings; on 90 and 120 Hz screens scrolling and animations run at the full rate. The display background is also much cheaper to draw while scrolling.
-- **New start animation:** our own trainer pops up on the lid and winks before the Pokédex opens.
 - **Bigger type mind map:** the battle helper uses the room for a much larger mind map; "Good to know" is gone.
 - **Dungeon maps:** Mt. Moon, Rock Tunnel, Pokémon Tower, Silph Co., Seafoam Islands, Victory Road and all other dungeons floor by floor in FireRed/LeafGreen style, right from the place on the region map.
 - **Smoother map:** tapping a place flies in like Google Maps (zoom out a little, glide, zoom in). While zooming, the detailed map fades in smoothly and is drawn ahead in the background.

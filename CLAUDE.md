@@ -43,8 +43,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   Retroid Pocket Duo), runs immersive fullscreen (`immersive()`, re-applied on focus) and stacks `Screen`s with
   transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`. `frameRate()`
   requests the display's fastest mode when `Prefs.highFps` is on (Settings, "Hohe Bildrate").
-- `Splash`: lid halves sized in `onMeasure`; our own mascot `kit/Trainer` (vector, original design, never a game
-  character) pops up and winks; `open(prepare, after)` builds the home page right before the lid opens.
+- `Splash`: lid halves sized in `onMeasure`; `open(prepare, after)` builds the home page right before the lid opens.
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
   HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom

@@ -38,7 +38,6 @@
 - **Musik und Soundeffekte getrennt:** Ein Tastendruck unterbricht die Musik nicht mehr. Musik und Effekte laufen über eigene Klangchips und werden erst am Ende gemischt.
 - **Musikbox als Liste:** alle Stücke nummeriert und nach Edition sortiert, mit den Gelb-exklusiven Stücken wie dem surfenden Pikachu.
 - **Hohe Bildrate:** neuer Schalter in den Einstellungen; auf 90- und 120-Hz-Bildschirmen laufen Scrollen und Animationen mit voller Bildrate. Dazu wird der Display-Hintergrund beim Scrollen deutlich günstiger gezeichnet.
-- **Neue Startanimation:** Unser eigener Trainer taucht auf dem Deckel auf und zwinkert, bevor sich der Pokédex öffnet.
 - **Größere Typen-Mindmap:** Der Kampf-Helfer nutzt den Platz für eine viel größere Mindmap; „Gut zu wissen“ ist entfallen.
 - **Dungeon-Karten:** Mondberg, Felstunnel, Pokémon-Turm, Silph Co., Seeschauminseln, Siegesstraße und alle anderen Dungeons Etage für Etage im Stil von Feuerrot/Blattgrün, direkt aus dem Ort auf der Regionskarte.
 - **Flüssigere Karte:** Ein Tipp auf einen Ort fliegt wie bei Google Maps hinein (kurz herauszoomen, gleiten, hineinzoomen). Beim Zoomen blendet die Detailkarte weich über und wird schon vorher im Hintergrund gezeichnet.
