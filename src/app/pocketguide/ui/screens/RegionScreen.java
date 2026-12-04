@@ -41,12 +41,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The region map: Kanto from FireRed/LeafGreen as one world. Zoomed out it is a soft, modern overview with town
- * labels, gyms and dungeons; zooming in turns it into the detailed town map with animated water. Type a Pokémon to
+ * The region map: Kanto of this edition (Red/Blue or Yellow) as one world. Zoomed out it is a soft, modern overview
+ * with town labels, gyms and dungeons; zooming in turns it into the game's own map in its Super Game Boy colours,
+ * with animated water and flowers. Type a Pokémon to
  * see where it lives, tap a place for details, or a badge below to fly to its gym.
  */
 public final class RegionScreen extends Screen {
-    /** Zoom for a town: a block is about 22 screen pixels. */
+    /** Zoom for a town: a step is about 22 screen pixels. */
     private static final float CITY = 1.4f;
     private final String game;
     private int mon;
@@ -75,7 +76,7 @@ public final class RegionScreen extends Screen {
 
     @Override protected View create() {
         places = Data.get().region(game);
-        world = World.get(a);
+        world = World.get(a, game);
         final FrameLayout f = new FrameLayout(a);
         frame = f;
         f.setBackgroundColor(0xFFEAF0E2);
@@ -150,13 +151,8 @@ public final class RegionScreen extends Screen {
         frame.addView(wait, 0, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
         new Thread(new Runnable() {
             @Override public void run() {
-                boolean ok = world.ready() || world.download(new World.Progress() {
-                    @Override public void at(final int done, final int total) {
-                        a.main.post(new Runnable() { @Override public void run() { bar.setProgress(done * 100 / Math.max(1, total)); } });
-                    }
-                });
-                if (!ok) {
-                    a.main.post(new Runnable() { @Override public void run() { label.setText(L.t("Keine Verbindung: Die Karte braucht einmalig Internet.", "No connection: the map needs the internet once.")); bar.setVisibility(View.GONE); } });
+                if (!world.ready()) {   // the pret archive comes with the first start; "Reload music and maps" fetches it again
+                    a.main.post(new Runnable() { @Override public void run() { label.setText(L.t("Die Karten sind noch nicht geladen: Einstellungen › Musik und Karten neu laden.", "The maps are not loaded yet: Settings › Reload music and maps.")); bar.setVisibility(View.GONE); } });
                     return;
                 }
                 a.main.post(new Runnable() { @Override public void run() { label.setText(L.t("Karte wird gezeichnet …", "Drawing the map …")); bar.setIndeterminate(true); } });

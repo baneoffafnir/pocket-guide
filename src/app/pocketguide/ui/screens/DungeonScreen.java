@@ -19,8 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The floors of a dungeon from FireRed/LeafGreen, one at a time: keys for the floors on top, the floor below to pinch
- * and drag. The graphics are fetched from pret/pokefirered the first time a floor is opened.
+ * The floors of a dungeon as they are in this edition, one at a time: keys for the floors on top, the floor below to
+ * pinch and drag, in the game's Super Game Boy colours.
  */
 public final class DungeonScreen extends Screen {
     private final String game, name;
@@ -92,7 +92,7 @@ public final class DungeonScreen extends Screen {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("_(B?\\d+F)$").matcher(ar.id);
         if (m.find()) return m.group(1);
         String n = Data.get().mapName(ar.id);
-        return n.equals(ar.id) ? ar.frlg.replace('_', ' ') : n;
+        return n.equals(ar.id) ? ar.id.replace('_', ' ') : n;
     }
 
     private void show(final int k) {
@@ -105,19 +105,19 @@ public final class DungeonScreen extends Screen {
         }
         status.setText(L.t("Etage wird geladen …", "Loading the floor …"));
         status.setVisibility(View.VISIBLE);
-        final World w = World.get(a);
+        final World w = World.get(a, game);
         final World.Area ar = floors.get(k);
         new Thread(new Runnable() {
             @Override public void run() {
                 Bitmap b = null;
-                if (w.fetch(ar)) {
+                if (w.ready()) {
                     try { b = w.render(ar); } catch (Exception ignored) { }
                 }
                 final Bitmap fb = b;
                 a.main.post(new Runnable() {
                     @Override public void run() {
                         if (current != k || pan == null) return;
-                        if (fb == null) { status.setText(L.t("Keine Verbindung: Die Karte braucht einmalig Internet.", "No connection: the map needs the internet once.")); return; }
+                        if (fb == null) { status.setText(L.t("Die Karten sind noch nicht geladen: Einstellungen › Musik und Karten neu laden.", "The maps are not loaded yet: Settings › Reload music and maps.")); return; }
                         status.setVisibility(View.GONE);
                         pan.set(fb);
                         if (Ui.motion >= 0.3f) {

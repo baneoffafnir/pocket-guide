@@ -296,7 +296,7 @@ public final class WorldView extends View {
 
     private void drawDetail(Canvas c, float s, float d, long now) {
         float[] tl = toWorld(0, 0), br = toWorld(getWidth(), getHeight());
-        int tick = (int) ((now / 133) % World.STEPS);
+        int tick = (int) ((now / World.TICK_MS) % World.STEPS);
         Paint p = s >= 2f ? crisp : soft;   // pixel-sharp once a block is 32 px; filtered below, so nothing jumps
         p.setAlpha((int) (255 * d));
         RectF r = rr;

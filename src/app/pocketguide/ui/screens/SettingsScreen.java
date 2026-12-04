@@ -120,12 +120,12 @@ public final class SettingsScreen extends Screen {
 
         LinearLayout src = card(L.t("Quellen", "Sources"));
         src.addView(Ui.body(a, L.t(
-            "Spieldaten, Musik, Karten und Original-Sprites: die Disassemblies pret/pokered und pret/pokeyellow. Deutsche und englische Texte, "
-            + "animierte Sprites, 3D-Bilder und Artworks: PokeAPI. Cover der Editionen: libretro-thumbnails. Regionskarte: pret/pokefirered. Bilder und Klänge der Spiele werden nicht mit der App verteilt, sondern beim ersten Start von GitHub geladen. "
+            "Spieldaten, Musik, Karten (auch die Regionskarte, in den Super-Game-Boy-Farben der Spiele) und Original-Sprites: die Disassemblies pret/pokered und pret/pokeyellow. Deutsche und englische Texte, "
+            + "animierte Sprites, 3D-Bilder und Artworks: PokeAPI. Cover der Editionen: libretro-thumbnails. Bilder und Klänge der Spiele werden nicht mit der App verteilt, sondern beim ersten Start von GitHub geladen. "
             + "Pixelschrift: Press Start 2P (SIL Open Font License).\n\nPokémon und alle zugehörigen Namen sind Marken von Nintendo, Creatures und GAME FREAK. "
             + "PockétGuide ist ein privates Fanprojekt ohne Verbindung zu ihnen.",
-            "Game data, music, maps and original sprites: the pret/pokered and pret/pokeyellow disassemblies. German and English texts, animated sprites, "
-            + "3D renders and artwork: PokeAPI. Box art: libretro-thumbnails. Region map: pret/pokefirered. The games' pictures and sounds are not shipped with the app but downloaded from GitHub on first start. "
+            "Game data, music, maps (the region map too, in the games' Super Game Boy colours) and original sprites: the pret/pokered and pret/pokeyellow disassemblies. German and English texts, animated sprites, "
+            + "3D renders and artwork: PokeAPI. Box art: libretro-thumbnails. The games' pictures and sounds are not shipped with the app but downloaded from GitHub on first start. "
             + "Pixel font: Press Start 2P (SIL Open Font License).\n\nPokémon and all related names are trademarks of Nintendo, Creatures and GAME FREAK. "
             + "PockétGuide is a private fan project not affiliated with them.")));
         col.addView(src);
