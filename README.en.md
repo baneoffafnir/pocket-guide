@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20done-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[New in 0.1.1](#whats-new-in-011) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
+[New in 0.1.2](#whats-new-in-012) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-wechseln-555E6B?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-active-DC0A2D?style=for-the-badge)](README.en.md)
@@ -23,7 +23,25 @@
 > Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon, its world, characters, names, music and
 > graphics are **not my intellectual property** but that of their rights holders. See [Legal](#legal).
 
+> [!NOTE]
+> **Built together with AI:** PockétGuide is developed together with [Claude Code](https://claude.com/claude-code).
+> I guide, review and test every change myself, currently on a Nothing Phone 3. If AI-assisted development isn't for
+> you, there is surely a project out there that suits you better, and that's perfectly fine.
+
 ---
+
+## What's new in 0.1.2?
+
+- **Pokédex like on a smartwatch:** the entries run on a half circle without cards; the one in the middle is big, the others turn away and shrink. The wheel snaps faster and clicks softly for every entry.
+- **One look for all pictures:** list, tiles and entry show the same high-resolution picture; going from the list into an entry is seamless. The original sprites are still in the entry.
+- **Music and sound effects apart:** pressing a key no longer interrupts the music. Music and effects run on their own sound chips and are only mixed at the end.
+- **Jukebox as a list:** every track numbered and sorted by edition, including Yellow's own tracks such as Surfing Pikachu.
+- **High frame rate:** a new switch in Settings; on 90 and 120 Hz screens scrolling and animations run at the full rate. The display background is also much cheaper to draw while scrolling.
+- **New start animation:** our own trainer pops up on the lid and winks before the Pokédex opens.
+- **Bigger type mind map:** the battle helper uses the room for a much larger mind map; "Good to know" is gone.
+- **Dungeon maps:** Mt. Moon, Rock Tunnel, Pokémon Tower, Silph Co., Seafoam Islands, Victory Road and all other dungeons floor by floor in FireRed/LeafGreen style, right from the place on the region map.
+- **Smoother map:** tapping a place flies in like Google Maps (zoom out a little, glide, zoom in). While zooming, the detailed map fades in smoothly and is drawn ahead in the background.
+- **Tidied up:** the explanation below the counters and the "(Pokémon name)" in the map search are gone.
 
 ## What's new in 0.1.1?
 
@@ -42,6 +60,10 @@
 
 ## Fixes
 
+- **0.1.2:** pressing a key briefly interrupted the background music.
+- **0.1.2:** the "Entwicklung" (Evolution) tab in the Pokédex entry was cut off in German.
+- **0.1.2:** the upper half of the lid in the start animation was as tall as the whole screen and covered the lower half.
+- **0.1.2:** names of places on the same spot overlapped on the map.
 - **0.1.1:** switching the language in Settings closed the app instead of rebuilding it in the new language.
 
 ## Features
@@ -50,12 +72,12 @@
 |---|---|
 | 📟 **Pokédex shell** | The app looks like a Pokédex: red shell, white display, glowing lens, LEDs, LCD title and real, pressable keys with click and haptics. Runs fullscreen and starts with an opening animation. |
 | 🎮 **Generations and games** | Pick the generation first, then the edition: games as Game Boy cartridges with their original box art. Gen 1 (Red, Blue, Yellow) is complete, more will follow. |
-| 📕 **Pokédex** | All 151 Pokémon on a turning wheel, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original Game Boy sprites and tips. Swipe to page. |
+| 📕 **Pokédex** | All 151 Pokémon on a wheel like on a smartwatch, clicking as it turns, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original Game Boy sprites and tips. Swipe to page. |
 | 🔀 **Differences** | Per edition the Pokémon missing there and which editions have them, plus what is special about Yellow. |
 | 🗺️ **Walkthrough** | 32 chapters from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
-| 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the detailed, animated town map (FireRed/LeafGreen) as you zoom in. Type a Pokémon's name and its locations pulse. |
+| 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the detailed, animated town map (FireRed/LeafGreen) as you zoom in, plus every dungeon floor by floor. Type a Pokémon's name and its locations pulse. |
 | ⚔️ **Battle helper** | A type mind map: which type beats which? With the type charts of Gen 1, Gen 2 to 5 and Gen 6 onwards. Counters for a Pokémon are in its Pokédex entry. |
-| 🔊 **Original music** | Music, sound effects and cries play through a recreated Game Boy sound engine, with a jukebox. Music, effects and cries can be switched off separately. |
+| 🔊 **Original music** | Music, sound effects and cries play through a recreated Game Boy sound engine, with a jukebox by edition (Yellow included). Music and effects don't get in each other's way, and each can be switched off. |
 | 🌍 **German and English** | Switchable in Settings, including all Pokémon, move and place names. |
 | 🕹️ **Controllers** | For handhelds like the Retroid Pocket Duo: A confirms, B goes back, Start opens the overview, L/R pages. In landscape the lens and keys sit at the sides. |
 
@@ -128,7 +150,7 @@ PockétGuide stands on the shoulders of great community projects:
 |---|---|
 | Stats, types, moves, learnsets, locations, trainers, items, maps, music and sound effects | [pret/pokered](https://github.com/pret/pokered) and [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | German and English names, Pokédex texts, move descriptions | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Region map and town maps (FireRed/LeafGreen) | [pret/pokefirered](https://github.com/pret/pokefirered) |
+| Region map, town and dungeon maps (FireRed/LeafGreen) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animated sprites, 3D renders and artwork | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Box art of the editions | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Fact-checking of the walkthrough and type charts | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |

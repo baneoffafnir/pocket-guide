@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20fertig-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[Neu in 0.1.1](#was-ist-neu-in-011) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+[Neu in 0.1.2](#was-ist-neu-in-012) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.en.md)
@@ -24,7 +24,25 @@
 > Pokémon, die Welt, die Figuren, Namen, Musik und Grafiken sind **nicht mein geistiges Eigentum**, sondern das ihrer
 > Rechteinhaber. Mehr dazu unter [Rechtliches](#rechtliches).
 
+> [!NOTE]
+> **Gemeinsam mit KI entwickelt:** PockétGuide entsteht zusammen mit [Claude Code](https://claude.com/claude-code).
+> Jede Änderung begleite, prüfe und teste ich selbst, im Moment auf einem Nothing Phone 3. Wer mit KI-gestützter
+> Entwicklung nichts anfangen kann, findet bestimmt ein Projekt, das besser zu ihm passt, und das ist völlig in Ordnung.
+
 ---
+
+## Was ist neu in 0.1.2?
+
+- **Pokédex wie auf einer Smartwatch:** Die Einträge laufen ohne Karten auf einem Halbkreis, der mittlere ist groß, die anderen drehen sich weg und werden kleiner. Das Rad rastet schneller ein und klickt bei jedem Eintrag leise.
+- **Einheitliche Bilder:** Liste, Kacheln und Eintrag zeigen dasselbe hochauflösende Bild; der Übergang von der Liste in den Eintrag ist nahtlos. Die Original-Sprites gibt es weiterhin im Eintrag.
+- **Musik und Soundeffekte getrennt:** Ein Tastendruck unterbricht die Musik nicht mehr. Musik und Effekte laufen über eigene Klangchips und werden erst am Ende gemischt.
+- **Musikbox als Liste:** alle Stücke nummeriert und nach Edition sortiert, mit den Gelb-exklusiven Stücken wie dem surfenden Pikachu.
+- **Hohe Bildrate:** neuer Schalter in den Einstellungen; auf 90- und 120-Hz-Bildschirmen laufen Scrollen und Animationen mit voller Bildrate. Dazu wird der Display-Hintergrund beim Scrollen deutlich günstiger gezeichnet.
+- **Neue Startanimation:** Unser eigener Trainer taucht auf dem Deckel auf und zwinkert, bevor sich der Pokédex öffnet.
+- **Größere Typen-Mindmap:** Der Kampf-Helfer nutzt den Platz für eine viel größere Mindmap; „Gut zu wissen“ ist entfallen.
+- **Dungeon-Karten:** Mondberg, Felstunnel, Pokémon-Turm, Silph Co., Seeschauminseln, Siegesstraße und alle anderen Dungeons Etage für Etage im Stil von Feuerrot/Blattgrün, direkt aus dem Ort auf der Regionskarte.
+- **Flüssigere Karte:** Ein Tipp auf einen Ort fliegt wie bei Google Maps hinein (kurz herauszoomen, gleiten, hineinzoomen). Beim Zoomen blendet die Detailkarte weich über und wird schon vorher im Hintergrund gezeichnet.
+- **Aufgeräumt:** Die Erklärung unter den Kontern und der Pokémon-Name in Klammern in der Kartensuche sind weg.
 
 ## Was ist neu in 0.1.1?
 
@@ -43,6 +61,10 @@
 
 ## Fixes
 
+- **0.1.2:** Ein Tastendruck hat die Hintergrundmusik kurz unterbrochen.
+- **0.1.2:** Der Reiter „Entwicklung“ im Pokédex-Eintrag war in der deutschen Version abgeschnitten.
+- **0.1.2:** Die obere Hälfte des Deckels in der Startanimation war so hoch wie der ganze Bildschirm und verdeckte die untere.
+- **0.1.2:** Auf der Karte lagen Namen von Orten an derselben Stelle übereinander.
 - **0.1.1:** Der Sprachwechsel in den Einstellungen hat die App geschlossen, statt sie in der neuen Sprache neu aufzubauen.
 
 ## Funktionen
@@ -51,12 +73,12 @@
 |---|---|
 | 📟 **Pokédex-Gehäuse** | Die App sieht aus wie ein Pokédex: rote Schale, weißes Display, leuchtende Linse, LEDs, LCD-Titel und echte, eindrückbare Tasten mit Klick und Haptik. Läuft im Vollbild und startet mit einer Aufklapp-Animation. |
 | 🎮 **Generationen und Spiele** | Erst die Generation wählen, dann die Edition: Spiele als Game-Boy-Module mit Original-Cover. Gen 1 (Rot, Blau, Gelb) ist komplett, weitere folgen. |
-| 📕 **Pokédex** | Alle 151 Pokémon auf einem drehbaren Rad, mit Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
+| 📕 **Pokédex** | Alle 151 Pokémon auf einem Rad wie auf einer Smartwatch, mit Klick beim Drehen, Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
 | 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
 | 🗺️ **Komplettlösung** | 32 Kapitel von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
-| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die detaillierte, animierte Stadtkarte (Feuerrot/Blattgrün). Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
+| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die detaillierte, animierte Stadtkarte (Feuerrot/Blattgrün), dazu alle Dungeons Etage für Etage. Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
 | ⚔️ **Kampf-Helfer** | Eine Typen-Mindmap: Welcher Typ schlägt welchen? Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6. Konter für ein Pokémon stehen im Pokédex-Eintrag. |
-| 🔊 **Original-Musik** | Musik, Soundeffekte und Rufe laufen über eine nachgebaute Game-Boy-Soundengine, mit Musikbox. Musik, Effekte und Rufe sind einzeln abschaltbar. |
+| 🔊 **Original-Musik** | Musik, Soundeffekte und Rufe laufen über eine nachgebaute Game-Boy-Soundengine, mit Musikbox nach Edition (inklusive Gelb). Musik und Effekte stören sich nicht, alles ist einzeln abschaltbar. |
 | 🌍 **Deutsch und Englisch** | Umschaltbar in den Einstellungen, inklusive aller Pokémon-, Attacken- und Ortsnamen. |
 | 🕹️ **Controller** | Für Handhelds wie den Retroid Pocket Duo: A bestätigt, B geht zurück, Start führt zur Übersicht, L/R blättert. Im Querformat sitzen Linse und Tasten seitlich. |
 
@@ -131,7 +153,7 @@ PockétGuide steht auf den Schultern großartiger Community-Projekte:
 |---|---|
 | Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten, Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
 | Deutsche und englische Namen, Pokédex-Texte, Attacken-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Regionskarte und Stadtkarten (Feuerrot/Blattgrün) | [pret/pokefirered](https://github.com/pret/pokefirered) |
+| Regionskarte, Stadt- und Dungeon-Karten (Feuerrot/Blattgrün) | [pret/pokefirered](https://github.com/pret/pokefirered) |
 | Animierte Sprites, 3D-Bilder und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Cover der Editionen | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Faktenprüfung der Komplettlösung und der Typentabellen | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
