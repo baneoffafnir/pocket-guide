@@ -18,8 +18,8 @@ import android.widget.TextView;
 import app.pocketguide.data.Sound;
 
 /**
- * A physical key, like the buttons on a Pokédex: a colored cap on a darker base, a highlight on top and a dark rim.
- * Pressing pushes the cap down onto its base. Every key clicks, vibrates lightly and shows a gold ring when a
+ * A key: a softly shaded, rounded surface floating on its shadow. Pressing sinks it and flattens the shadow.
+ * Every key clicks, vibrates lightly and shows a gold ring when a
  * controller focuses it.
  */
 public class Key extends FrameLayout {
@@ -86,7 +86,7 @@ public class Key extends FrameLayout {
     /** A selected key stays half pressed and glows: for tabs and choices. */
     public Key selected(boolean s) {
         selected = s;
-        to(s ? 0.55f : 0f, 160);
+        to(s ? 0.45f : 0f, 160);
         return this;
     }
 
@@ -133,7 +133,7 @@ public class Key extends FrameLayout {
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                to(selected ? 0.55f : 0f, 280);
+                to(selected ? 0.45f : 0f, 280);
                 break;
             default:
         }
@@ -152,36 +152,71 @@ public class Key extends FrameLayout {
     }
 
     @Override protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight(), d = depth, push = d * Math.max(0, Math.min(1, press)) * 0.8f;
-        float rad = circle ? Math.min(w, h - d) / 2 : radius;
+        float w = getWidth(), h = getHeight(), d = depth, p = Math.max(0, Math.min(1, press));
+        float bottom = h - d;   // the space below the key is for its shadow
+        float rad = circle ? Math.min(w, bottom) / 2 : radius;
         boolean on = isEnabled();
-        int col = on ? color : Ui.mix(color, 0xFF3A3F47, 0.7f);
-        // base (the dark side of the key)
-        base.setColor(Ui.darker(col, 0.45f));
-        r.set(0, d * 0.6f, w, h);
-        c.drawRoundRect(r, rad, rad, base);
-        // cap
-        r.set(0, push, w, h - d + push);
-        cap.setShader(new LinearGradient(0, r.top, 0, r.bottom, Ui.lighter(col, selected ? 0.22f : 0.12f), Ui.darker(col, 0.08f), Shader.TileMode.CLAMP));
+        int col = on ? color : Ui.mix(color, 0xFFC9CED6, 0.6f);
+        boolean light = Ui.ink(col) == Ui.INK;
+        float sink = d * 0.35f * p, inset = Ui.dp(getContext(), 1.2f) * p;
+        r.set(inset, sink + inset, w - inset, bottom + sink - inset);
+        shadow(col, rad, p);
+        // body: a gentle top-to-bottom sheen
+        cap.setShader(new LinearGradient(0, r.top, 0, r.bottom, Ui.lighter(col, selected ? 0.04f : 0.1f), Ui.darker(col, selected ? 0.08f : 0.03f), Shader.TileMode.CLAMP));
         c.drawRoundRect(r, rad, rad, cap);
-        // highlight on the upper half
-        RectF top = new RectF(r.left + rad * 0.35f, r.top + Ui.dp(getContext(), 2), r.right - rad * 0.35f, r.top + (r.height()) * 0.42f);
-        shine.setShader(new LinearGradient(0, top.top, 0, top.bottom, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        c.drawRoundRect(top, rad * 0.7f, rad * 0.7f, shine);
-        // rim
-        rim.setColor(Ui.alpha(Ui.darker(col, 0.7f), 0.9f));
-        r.set(rim.getStrokeWidth() / 2, rim.getStrokeWidth() / 2 + push, w - rim.getStrokeWidth() / 2, h - d + push);
-        c.drawRoundRect(r, rad, rad, rim);
+        // hairline: a light edge on top, a faint outline for light keys on light ground
+        rim.setStrokeWidth(Ui.dp(getContext(), 1));
+        rim.setColor(light ? 0x14000000 : Ui.alpha(Ui.darker(col, 0.3f), 0.35f));
+        RectF e = new RectF(r);
+        e.inset(rim.getStrokeWidth() / 2, rim.getStrokeWidth() / 2);
+        c.drawRoundRect(e, rad, rad, rim);
+        shine.setShader(new LinearGradient(0, r.top, 0, r.top + Math.min(r.height(), rad * 2 + 1), 0x40FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        shine.setStyle(Paint.Style.STROKE);
+        shine.setStrokeWidth(Ui.dp(getContext(), 1));
+        c.drawRoundRect(e, rad, rad, shine);
         if (isFocused()) {
-            r.inset(-ring.getStrokeWidth(), -ring.getStrokeWidth());
-            c.drawRoundRect(r, rad + ring.getStrokeWidth(), rad + ring.getStrokeWidth(), ring);
+            RectF f = new RectF(r);
+            f.inset(-ring.getStrokeWidth(), -ring.getStrokeWidth());
+            c.drawRoundRect(f, rad + ring.getStrokeWidth(), rad + ring.getStrokeWidth(), ring);
+        }
+    }
+
+    /** The native shadow under the body, tinted with the key's color; it shrinks as the key goes down. */
+    private void shadow(int col, final float rad, float p) {
+        final float bottom = getHeight() - depth;
+        if (outlineRad != rad || outlineBottom != bottom) {
+            outlineRad = rad;
+            outlineBottom = bottom;
+            setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View v, android.graphics.Outline o) {
+                    o.setRoundRect(0, 0, v.getWidth(), Math.round(outlineBottom), outlineRad);
+                }
+            });
+        }
+        float lift = (1f - p) * (selected ? 0.5f : 1f);
+        setElevation(isEnabled() ? depth * (0.15f + 0.45f * lift) : 0);
+        int sc = Ui.darker(col, 0.35f);
+        if (getOutlineSpotShadowColor() != sc) { setOutlineSpotShadowColor(sc); setOutlineAmbientShadowColor(sc); }
+    }
+
+    private float outlineRad = -1, outlineBottom = -1;
+
+    /** Shadows are drawn by the parents: let the nearest layouts draw them past their edges. */
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        android.view.ViewParent v = getParent();
+        for (int i = 0; i < 3 && v instanceof android.view.ViewGroup; i++, v = v.getParent()) {
+            if (v instanceof android.widget.ScrollView || v instanceof android.widget.AbsListView) break;
+            ((android.view.ViewGroup) v).setClipChildren(false);
         }
     }
 
     @Override protected void dispatchDraw(Canvas c) {
-        float push = depth * Math.max(0, Math.min(1, press)) * 0.8f;
+        float p = Math.max(0, Math.min(1, press));
         c.save();
-        c.translate(0, push);
+        c.translate(0, depth * 0.35f * p);
+        float sc = 1f - 0.025f * p;
+        c.scale(sc, sc, getWidth() / 2f, (getHeight() - depth) / 2f);
         super.dispatchDraw(c);
         c.restore();
     }

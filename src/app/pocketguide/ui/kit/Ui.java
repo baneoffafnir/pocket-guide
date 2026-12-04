@@ -28,7 +28,7 @@ public final class Ui {
     public static final int TEXT = 0xFF161B24, DIM = 0xFF4D5868, FAINT = 0xFF8792A2;
     public static final int GOLD = 0xFFFFCB05, CYAN = 0xFF5CE1E6, GREEN = 0xFF3DDC84, BLUE = 0xFF2A75FF, INK = 0xFF0A0F16;
     /** Readable on white: gold and teal for small labels, the light gray of neutral keys. */
-    public static final int HI = 0xFFB4560A, TEAL = 0xFF0B7F8A, KEY = 0xFFE3E7ED;
+    public static final int HI = 0xFFB4560A, TEAL = 0xFF0B7F8A, KEY = 0xFFF1F3F7;
 
     public static final Interpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
     public static final Interpolator DECEL = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
