@@ -76,18 +76,27 @@ public final class GameScreen extends Screen {
         col.addView(r1, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(10)));
         col.addView(r2);
 
-        JSONArray only = g.optJSONArray("only");
-        col.addView(Page.section(a, L.t("Nur in dieser Edition", "Only in this edition"), color));
-        if (only.length() == 0) col.addView(Ui.body(a, L.t("Keine Pokémon, die es nirgends sonst gibt.", "No Pokémon you can't find elsewhere.")));
-        else col.addView(Page.strip(a, list(only), game, 80));
-        col.addView(Page.section(a, L.t("Nur per Tausch", "Trade only"), Ui.FAINT));
-        col.addView(Page.strip(a, list(g.optJSONArray("missing")), game, 80));
-        JSONArray notes = g.optJSONArray("notes");
-        for (int i = 0; notes != null && i < notes.length(); i++) {
-            TextView n = Ui.body(a, "•  " + notes.optString(i));
-            col.addView(n, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, i == 0 ? dp(18) : dp(6), 0, 0));
+        // what this edition lacks, and where those Pokémon are instead
+        col.addView(Page.section(a, L.t("Unterschiede", "Differences"), color));
+        col.addView(Ui.text(a, L.t("Nicht in ", "Not in ") + g.optString("short"), 15, Ui.TEXT, Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(4)));
+        col.addView(Ui.body(a, L.t("Diese Pokémon fängst du hier nicht. Die Ecke zeigt, in welchen Editionen es sie gibt; sonst hilft nur Tauschen.",
+            "You can't catch these here. The corner shows which editions have them; otherwise only trading helps.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
+        List<View> tiles = new ArrayList<View>();
+        for (int n : list(g.optJSONArray("missing"))) tiles.add(missing(n));
+        Page.grid(a, col, tiles, Page.columns(a, 102), 8);
+        JSONArray diffs = Data.get().gen1.optJSONObject("games").optJSONArray("differences");
+        for (int i = 0; diffs != null && i < diffs.length(); i++) {
+            JSONObject x = diffs.optJSONObject(i);
+            if (!x.optJSONArray("games").toString().contains("\"" + game + "\"")) continue;
+            LinearLayout card = Ui.col(a);
+            card.setBackground(Ui.panel(a));
+            card.setPadding(dp(14), dp(12), dp(14), dp(12));
+            card.addView(Ui.text(a, x.optString("title"), 15, Ui.TEXT, Ui.BLACK));
+            card.addView(Ui.body(a, x.optString("text")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, 0));
+            col.addView(card, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         }
         Ui.stagger(col, 80, 50);
+        p.reveal();
         return p.scroll;
     }
 
@@ -95,6 +104,33 @@ public final class GameScreen extends Screen {
         List<Integer> l = new ArrayList<Integer>();
         for (int i = 0; a != null && i < a.length(); i++) l.add(a.optInt(i));
         return l;
+    }
+
+    /** A Pokémon tile with small chips in the corner: the editions that have it, or "trade". */
+    private View missing(int n) {
+        FrameLayout f = new FrameLayout(a);
+        View tile = Page.mon(a, n, game, 80, null);
+        f.addView(tile, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
+        LinearLayout chips = Ui.col(a);
+        chips.setGravity(Gravity.END);
+        JSONArray gs = Data.get().games();
+        for (int i = 0; i < gs.length(); i++) {
+            JSONObject o = gs.optJSONObject(i);
+            if (o.optString("id").equals(game) || !Data.get().has(o.optString("id"), n)) continue;
+            chips.addView(chip(o.optString("short"), Data.color(o.optString("color"))), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(3)));
+        }
+        if (chips.getChildCount() == 0) chips.addView(chip(n == 151 ? "EVENT" : L.t("Tausch", "Trade"), Ui.FAINT));
+        FrameLayout.LayoutParams lp = Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.TOP | Gravity.END);
+        lp.setMargins(0, dp(5), dp(5), 0);
+        f.addView(chips, lp);
+        return f;
+    }
+
+    private View chip(String s, int c) {
+        TextView t = Ui.label(a, s.toUpperCase(java.util.Locale.ROOT), 5, Ui.ink(c));
+        t.setPadding(dp(4), dp(3), dp(4), dp(3));
+        t.setBackground(Ui.round(c, dp(4)));
+        return t;
     }
 
     private View big(Glyph gl, String label, int c, final Section s) {
