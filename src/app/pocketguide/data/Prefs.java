@@ -13,4 +13,9 @@ public final class Prefs {
     public static int chapter(Context c, String game) { return of(c).getInt("chapter_" + game, -1); }
 
     public static void chapter(Context c, String game, int idx) { of(c).edit().putInt("chapter_" + game, idx).apply(); }
+
+    /** High frame rate: ask the display for its fastest mode (90/120 Hz) instead of leaving it to the system. */
+    public static boolean highFps(Context c) { return of(c).getBoolean("highFps", true); }
+
+    public static void highFps(Context c, boolean on) { of(c).edit().putBoolean("highFps", on).apply(); }
 }

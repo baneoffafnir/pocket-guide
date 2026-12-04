@@ -79,6 +79,7 @@ public final class MainActivity extends Activity {
         buildFrame();
         setContentView(root);
         immersive();
+        frameRate();
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
                 android.graphics.Insets i = in.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
@@ -444,6 +445,28 @@ public final class MainActivity extends Activity {
         toast.animate().alpha(1f).translationY(0).setDuration(Ui.ms(200)).setInterpolator(Ui.DECEL).withEndAction(new Runnable() {
             @Override public void run() { toast.animate().alpha(0f).setStartDelay(2400).setDuration(Ui.ms(300)).start(); }
         }).start();
+    }
+
+    /**
+     * With "high frame rate" on, the window asks for the display mode with the highest refresh rate at the current
+     * resolution (120 Hz on the Nothing Phone 3); off, the system decides and may drop to 60 Hz to save power.
+     */
+    public void frameRate() {
+        android.view.Display d = getDisplay();
+        if (d == null) return;
+        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+        int id = 0;
+        float rate = 0;
+        if (app.pocketguide.data.Prefs.highFps(this)) {
+            android.view.Display.Mode cur = d.getMode();
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                if (m.getRefreshRate() > rate) { rate = m.getRefreshRate(); id = m.getModeId(); }
+            }
+        }
+        lp.preferredDisplayModeId = id;
+        lp.preferredRefreshRate = rate;
+        getWindow().setAttributes(lp);
     }
 
     /** Fullscreen: status and navigation bars stay hidden; a swipe from the edge shows them briefly. */
