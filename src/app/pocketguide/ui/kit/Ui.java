@@ -122,6 +122,13 @@ public final class Ui {
         return g;
     }
 
+    /** A search field's background: a white rounded surface with a hairline, lifted by a soft shadow. */
+    public static GradientDrawable field(Context c) {
+        GradientDrawable g = round(0xFFFFFFFF, dp(c, 16));
+        g.setStroke(dp(c, 1), LINE);
+        return g;
+    }
+
     public static LinearLayout col(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);

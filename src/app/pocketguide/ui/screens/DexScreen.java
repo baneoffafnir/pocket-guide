@@ -67,15 +67,14 @@ public final class DexScreen extends Screen {
         col.addView(head);
 
         LinearLayout search = Ui.row(a);
-        GradientDrawable sb = Ui.gradient(0xFF9BD7A6, 0xFF7CC08B, GradientDrawable.Orientation.TOP_BOTTOM, dp(8));
-        sb.setStroke(dp(2), 0xFF2B3A2F);
-        search.setBackground(sb);
+        search.setBackground(Ui.field(a));
+        search.setElevation(dp(3));
         search.setPadding(dp(12), 0, dp(12), 0);
-        search.addView(new GlyphView(a, Glyph.SEARCH, 0xFF1D3A26), Ui.lp(dp(20), dp(20)));
+        search.addView(new GlyphView(a, Glyph.SEARCH, Ui.FAINT), Ui.lp(dp(20), dp(20)));
         final EditText field = new EditText(a);
         field.setHint(L.t("Name oder Nummer", "Name or number"));
-        field.setHintTextColor(0x991D3A26);
-        field.setTextColor(0xFF0E2A1A);
+        field.setHintTextColor(Ui.FAINT);
+        field.setTextColor(Ui.TEXT);
         field.setTypeface(Ui.BOLD);
         field.setTextSize(16);
         field.setSingleLine(true);
@@ -87,7 +86,7 @@ public final class DexScreen extends Screen {
             @Override public void afterTextChanged(Editable e) { query = e.toString().trim().toLowerCase(Locale.ROOT); filter(); }
         });
         search.addView(field, Ui.lp(0, Ui.WRAP, 1));
-        count = Ui.label(a, "", 8, 0xFF1D3A26);
+        count = Ui.label(a, "", 8, Ui.FAINT);
         search.addView(count);
         head.addView(search, Ui.lp(0, Ui.WRAP, 1));
         typeKey = Key.glyph(a, Glyph.TYPES, L.t("Typ", "Type"), Ui.SHELL, false, new Runnable() { @Override public void run() { pickType(); } });
