@@ -129,7 +129,7 @@ public final class BattleScreen extends Screen {
         all(t);
     }
 
-    /** Every Pokémon of the type in this edition, in a row to swipe through sideways; a tile opens its entry. */
+    /** Every Pokémon of the type in this edition as a grid of tiles; a tile opens its entry. */
     private void all(String t) {
         Data d = Data.get();
         java.util.List<Integer> mons = new java.util.ArrayList<Integer>();
@@ -139,14 +139,7 @@ public final class BattleScreen extends Screen {
         }
         if (mons.isEmpty()) return;
         detail.addView(Page.section(a, L.t("Alle Pokémon vom Typ ", "All Pokémon of type ") + d.typeName(t) + " (" + mons.size() + ")", d.typeColor(t)));
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(a);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.setClipToPadding(false);
-        LinearLayout row = Ui.row(a);
-        row.setPadding(0, dp(2), dp(8), dp(6));
-        for (int n : mons) row.addView(Page.mon(a, n, game, 86, null));
-        hs.addView(row);
-        detail.addView(hs, Ui.lp(Ui.MATCH, Ui.WRAP));
+        detail.addView(Page.strip(a, mons, game, 86));
     }
 
     /** A random Pokémon of type t that this edition has; the box hides for types Gen 1 does not know. */
