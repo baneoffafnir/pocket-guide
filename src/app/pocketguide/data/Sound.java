@@ -76,6 +76,7 @@ public final class Sound {
             try { ya = assemble("y", "YELLOW"); } catch (Exception ex) { android.util.Log.w("dex", "Gelb-Musik nicht geladen", ex); }
             int rate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
             GbEngine e = new GbEngine(asm, rate), f = new GbEngine(asm, rate), y = ya == null ? null : new GbEngine(ya, rate);
+            f.effectsOnly = true;
             synchronized (lock) {
                 engine = e;
                 yellow = y;

@@ -29,6 +29,11 @@ public final class GbEngine {
     private int musicTempo = 0x100, musicWave, sfxWave, panning = 0xFF, freqMod, tempoMod, savedVolume;
     private double frameAcc;
     private String music;
+    /**
+     * For an engine that only plays effects: in the game the music takes a channel back when an effect ends on it.
+     * Without music the last note would hang on (a jingle ending on a held wave note beeps forever), so it is cut.
+     */
+    public boolean effectsOnly;
 
     public GbEngine(GbAsm asm, int rate) {
         this.asm = asm;
@@ -199,6 +204,7 @@ public final class GbEngine {
                 if (c >= 3) {
                     flags1[c] &= ~NOISE_OR_SFX;
                     flags2[c] &= ~EXECUTE_MUSIC;
+                    if (c == 6) { apu.write(2, 0, 0); apu.write(2, 0, 0x80); }   // restart the wave channel: it falls silent
                 } else {
                     apu.term &= ~(0x11 << (c & 3));
                 }
@@ -210,6 +216,7 @@ public final class GbEngine {
                     if (savedVolume != 0) { apu.master = savedVolume; savedVolume = 0; }
                 }
                 id[c] = 0;
+                if (effectsOnly && c >= 4) apu.term &= ~(0x11 << (c & 3));
                 return;
             }
             if (d == 0xFD) {   // sound_call
@@ -361,7 +368,9 @@ public final class GbEngine {
         if (c == 2 || c == 6) {
             int w = c == 2 ? musicWave : sfxWave;
             int[] shape = asm.waves.get(Math.min(w, asm.waves.size() - 1));
+            apu.write(2, 0, 0);   // stop the wave channel while its pattern is loaded, then switch it on again
             System.arraycopy(shape, 0, apu.wave, 0, 32);
+            apu.write(2, 0, 0x80);
         }
         d = (d | 0x80) & 0xC7;
         apu.write(c & 3, 3, e);

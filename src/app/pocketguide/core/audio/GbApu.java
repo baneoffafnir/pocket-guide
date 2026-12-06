@@ -26,20 +26,25 @@ public final class GbApu {
     final boolean[] sfx = new boolean[4];
     public volatile float musicGain = 1f, sfxGain = 1f;
 
-    public GbApu(int rate) { this.rate = rate; }
+    public GbApu(int rate) {
+        this.rate = rate;
+        reg[2][0] = 0x80;   // NR30: the wave channel's DAC starts on
+    }
 
     void write(int ch, int r, int v) {
         v &= 0xFF;
         reg[ch][r] = v;
         if (r == 4 && (v & 0x80) != 0) trigger(ch);
         if (r == 2 && ch != 2 && (v & 0xF8) == 0) on[ch] = false;   // DAC off
+        // NR30: turning the wave DAC off stops the channel; turning it on again does not restart it, only a trigger does
+        if (r == 0 && ch == 2 && (v & 0x80) == 0) on[2] = false;
     }
 
     private int freq(int ch) { return ((reg[ch][4] & 7) << 8) | reg[ch][3]; }
 
     private void trigger(int ch) {
         if (ch == 2) {
-            on[2] = true;
+            on[2] = (reg[2][0] & 0x80) != 0;
             phase[2] = 0;
             return;
         }

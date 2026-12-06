@@ -55,6 +55,31 @@ public final class AudioCheck {
         for (short v : f) peak = Math.max(peak, Math.abs(v));
         if (peak == 0) throw new IllegalStateException("Effekt stumm");
         System.out.println("Musik und Effekte getrennt: ok (Effekt-Spitze " + peak + ")");
+        // every effect (and every cry) must fall silent when it ends: nothing may hang on, e.g. a held wave note
+        java.util.List<String> sfx = new java.util.ArrayList<String>();
+        for (String p : files.keySet()) {
+            if (!p.startsWith("audio/headers/sfx")) continue;
+            java.util.regex.Matcher mm = java.util.regex.Pattern.compile("(?m)^(SFX_\\w+)::").matcher(files.get(p));
+            while (mm.find()) if (!mm.group(1).startsWith("SFX_Headers")) sfx.add(mm.group(1));   // not the table itself
+        }
+        java.util.Collections.sort(sfx);
+        int checked = 0;
+        short[] chunk = new short[rate / 100 * 2];
+        for (int i = -1; i < sfx.size(); i++) {
+            GbEngine x = new GbEngine(asm, rate);
+            x.effectsOnly = true;
+            String name = i < 0 ? "Schrei Pikachu" : sfx.get(i);
+            if (i < 0) x.playCry(0x0F, 0xEE, 0x01); else x.playSfx(name);
+            int t = 0;
+            while ((x.sfxPlaying() || x.musicPlaying()) && t < 3000) { x.render(chunk, rate / 100); t++; }
+            if (t >= 3000) continue;   // endless by design (none in the game)
+            for (int k = 0; k < 20; k++) x.render(chunk, rate / 100);   // 200 ms for the output filters to settle
+            int tail = 0;
+            for (int k = 0; k < 20; k++) { x.render(chunk, rate / 100); for (short v : chunk) tail = Math.max(tail, Math.abs(v)); }
+            if (tail > 40) throw new IllegalStateException(name + " klingt nach dem Ende weiter (Spitze " + tail + ")");
+            checked++;
+        }
+        System.out.println("Effekte enden still: ok (" + checked + " geprüft)");
     }
 
     static void wav(String path, GbEngine e, int rate, int seconds) throws IOException {
