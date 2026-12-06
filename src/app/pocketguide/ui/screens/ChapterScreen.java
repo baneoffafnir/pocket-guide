@@ -113,14 +113,15 @@ public final class ChapterScreen extends Screen {
         return p.scroll;
     }
 
-    /** The hand-written text: paragraphs, "- " lists, "> " tip boxes, and [rb]/[y] lines for one game only. */
+    /** The hand-written text: paragraphs, "- " lists, "> " tip boxes, and [rb]/[y]/[fr]/[lg] lines for one game only. */
     private void text(LinearLayout body, String raw) {
         String side = Data.side(game);
         for (String line : raw.split("\n")) {
             String l = line.trim();
             if (l.isEmpty()) continue;
-            if (l.startsWith("[rb]") || l.startsWith("[y]")) {
-                if (!l.startsWith("[" + side + "]")) continue;
+            if (l.matches("^\\[(rb|y|fr|lg)\\].*")) {
+                String own = "firered".equals(game) ? "fr" : "leafgreen".equals(game) ? "lg" : side;
+                if (!l.startsWith("[" + own + "]") && !l.startsWith("[" + side + "]")) continue;
                 l = l.substring(l.indexOf(']') + 1).trim();
             }
             if (l.startsWith("> ")) {
@@ -170,7 +171,8 @@ public final class ChapterScreen extends Screen {
             bg.setStroke(dp(2), 0xFF3A4A35);
             pic.setBackground(bg);
             pic.setPadding(dp(4), dp(4), dp(4), dp(4));
-            Sprites.trainer(pic, Data.side(game), cls, accent);
+            if (t.has("pic")) Sprites.trainerGba(pic, t.optJSONArray("pic"));
+            else Sprites.trainer(pic, Data.side(game), cls, accent);
             head.addView(pic, Ui.margins(Ui.lp(dp(66), dp(66)), 0, 0, dp(12), 0));
         }
         LinearLayout tc = Ui.col(a);
@@ -267,8 +269,10 @@ public final class ChapterScreen extends Screen {
             if (o.has("item")) items.add(o.optString("item"));
             if (o.has("t")) {
                 JSONArray t = o.optJSONArray("t");
-                JSONObject tr = Data.get().trainers(game).optJSONObject(t.optString(0) + ":" + t.optInt(1));
-                if (tr != null && !tr.optBoolean("boss")) trainers.add(tr);
+                if (t.length() == 0) continue;
+                // Red/Blue: [class, number]; FireRed/LeafGreen: [trainer id]
+                JSONObject tr = Data.get().trainers(game).optJSONObject(t.length() == 1 ? t.optString(0) : t.optString(0) + ":" + t.optInt(1));
+                if (tr != null && !tr.optBoolean("boss") && tr.optJSONArray("team") != null && tr.optJSONArray("team").length() > 0) trainers.add(tr);
             }
         }
         JSONArray hid = m.optJSONArray("hidden");

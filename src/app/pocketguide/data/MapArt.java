@@ -43,7 +43,7 @@ public final class MapArt {
         String side = Data.side(game);
         JSONObject m = Data.get().maps(game).optJSONObject(map);
         if (m == null || !Pret.ready(c, side)) return null;
-        File cache = new File(c.getCacheDir(), "maps/" + side + "_" + map + "_v2.png");
+        File cache = new File(c.getCacheDir(), "maps/" + side + "_" + map + (side.equals("frlg") ? "_v3.png" : "_v2.png"));
         if (cache.exists()) {
             Bitmap b = BitmapFactory.decodeFile(cache.getPath());
             if (b != null) return b;
@@ -85,7 +85,7 @@ public final class MapArt {
             JSONObject ob = objs.optJSONObject(i);
             float x = ob.optInt("x") * 16 * SCALE, y = ob.optInt("y") * 16 * SCALE;
             float cx = x + 8 * SCALE, cy = y + 8 * SCALE;
-            boolean trainer = ob.has("trainer"), item = ob.has("item");
+            boolean trainer = ob.has("t"), item = ob.has("item");
             if (trainer || item) {
                 fill.setColor(trainer ? 0x55E3350D : 0x55F5C518);
                 cv.drawCircle(cx, cy, 13 * SCALE, fill);

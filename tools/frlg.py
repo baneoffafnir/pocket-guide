@@ -482,13 +482,25 @@ def build():
         return out
     scripts = {v: map_scripts(v) for v in VERSIONS}
 
+    # scripts of a map that live in the shared files (event_scripts.s, data/scripts/): "VermilionCity_PokemonCenter_1F_EventScript_VSSeekerWoman"
+    folder_map = {mj["folder"]: c for c, mj in maps_raw.items()}
+    shared = {}
+    for path, text in tree.items():
+        if path == "data/event_scripts.s" or (path.startswith("data/scripts/") and path.endswith(".inc") and "item_ball" not in path):
+            for label, body in re.findall(r"(?m)^(\w+)::\s*\n(.*?)(?=^\w+::|\Z)", text, re.S | re.M):
+                f = label.split("_EventScript_")[0] if "_EventScript_" in label else None
+                if f in folder_map:
+                    shared.setdefault(folder_map[f], []).append(label + "::\n" + body)
+    for v in VERSIONS:
+        for c, bodies in shared.items():
+            scripts[v][c] = scripts[v].get(c, "") + "\n" + "\n".join(cpp_filter(b, VERSIONS[v]) for b in bodies)
     # trainers
     trainer_info = blocks(tree["src/data/trainers.h"], r"\[TRAINER_(\w+)\]\s*=\s*\{((?:(?!\n    \[).)*?)\n    \}")
     parties = {}
     for v in VERSIONS:
         ptext = other[v]["src/data/trainer_parties.h"]
         parties[v] = {}
-        for m in re.finditer(r"static const struct \w+ (sParty_\w+)\[\] = \{(.*?)\n\};", ptext, re.S):
+        for m in re.finditer(r"static const struct \w+ (sParty_\w+)\[\] = \{((?:(?!\nstatic ).)*?)\};", ptext, re.S):
             mons = []
             for b in re.findall(r"\{(.*?)\}", re.sub(r"\.moves\s*=\s*\{[^}]*\}", lambda x: x.group(0).replace("{", "(").replace("}", ")"), m.group(2)), re.S):
                 sp = re.search(r"\.species\s*=\s*SPECIES_(\w+)", b)
@@ -535,6 +547,9 @@ def build():
                 name = cn if LANG == "de" else f"{cn} {pname}".strip()
             out[t] = {"cls": cls, "name": name, "team": team, "where": "", "boss": boss, "maps": trainer_maps[t],
                       "double": field(body, "doubleBattle", "FALSE") == "TRUE"}
+            pic = field(body, "trainerPic", "").replace("TRAINER_PIC_", "").lower().replace("cooltrainer", "cool_trainer")
+            if pic:
+                out[t]["pic"] = [f"graphics/trainers/front_pics/{pic}_front_pic.png", f"graphics/trainers/palettes/{pic}.pal"]
             if up and LANG == "de" and not boss:
                 out[t]["en"] = pname
         return out
@@ -760,18 +775,6 @@ def build():
                     if re.search(r"(?:giveitem|additem)\s+" + var, text):
                         put(it, "gift", c)
         return src
-    # scripts of a map that live in the shared files (event_scripts.s, data/scripts/): "VermilionCity_PokemonCenter_1F_EventScript_VSSeekerWoman"
-    folder_map = {mj["folder"]: c for c, mj in maps_raw.items()}
-    shared = {}
-    for path, text in tree.items():
-        if path == "data/event_scripts.s" or (path.startswith("data/scripts/") and path.endswith(".inc") and "item_ball" not in path):
-            for label, body in re.findall(r"(?m)^(\w+)::\s*\n(.*?)(?=^\w+::|\Z)", text, re.S | re.M):
-                f = label.split("_EventScript_")[0] if "_EventScript_" in label else None
-                if f in folder_map:
-                    shared.setdefault(folder_map[f], []).append(body)
-    for v in VERSIONS:
-        for c, bodies in shared.items():
-            scripts[v][c] = scripts[v].get(c, "") + "\n" + "\n".join(cpp_filter(b, VERSIONS[v]) for b in bodies)
     item_src = {v: item_sources(v) for v in VERSIONS}
     hd = {t["path"][:-4] for t in json.load(open(g1.fetch(f"https://api.github.com/repos/PokeAPI/sprites/git/trees/{g1.SPRITES}:sprites/items/dream-world",
                                                            f"{CACHE}/sprites-{g1.SPRITES[:8]}-dream-world.json"), encoding="utf-8"))["tree"]}
@@ -879,11 +882,12 @@ def build():
                 continue
             e = {"x": o["x"], "y": o["y"], "g": o["graphics_id"].replace("OBJ_EVENT_GFX_", "").lower()}
             if o.get("script") in item_ball:
-                e["item"] = 1
+                e["item"] = item_name(item_ball[o["script"]])
             if o.get("trainer_type", "TRAINER_TYPE_NONE") != "TRAINER_TYPE_NONE":
-                e["trainer"] = 1
+                m = re.search(re.escape(o.get("script", "")) + r"::\s*\n\s*trainerbattle\w*\s+TRAINER_(\w+)", scripts["firered"].get(c, ""))
+                e["t"] = [m.group(1)] if m and m.group(1) in tr["firered"] else []
             objs.append(e)
-        hidden = [[b["x"], b["y"]] for b in mj.get("bg_events", []) if b.get("type") == "hidden_item"]
+        hidden = [[b["x"], b["y"], item_name(b["item"][5:])] for b in mj.get("bg_events", []) if b.get("type") == "hidden_item"]
         return {"label": mj["folder"], "name": map_name(c), "w": lay["width"], "h": lay["height"], "layout": lay["blockdata_filepath"],
                 "primary": lay["primary_tileset"], "secondary": lay["secondary_tileset"], "music": mj["music"].lower(),
                 "section": mj["region_map_section"], "type": mj["map_type"], "objs": objs, "hidden": hidden,

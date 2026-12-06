@@ -297,6 +297,31 @@ public final class Sprites {
         });
     }
 
+    /** A FireRed/LeafGreen trainer's picture: [png, pal] in the pret archive, scaled up crisply. */
+    public static void trainerGba(final ImageView v, final JSONArray pic) {
+        final String key = "TG:" + pic.optString(0);
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null) { v.setImageBitmap(hit); return; }
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                Bitmap b = null;
+                try {
+                    Png png = Png.read(java.nio.file.Files.readAllBytes(Pret.file(v.getContext(), "frlg", pic.optString(0)).toPath()));
+                    int[] pal = Png.pal(java.nio.file.Files.readAllBytes(Pret.file(v.getContext(), "frlg", pic.optString(1)).toPath()));
+                    int h = Math.min(png.w, png.h);
+                    Bitmap full = Bitmap.createBitmap(png.argb(pal, true), png.w, png.h, Bitmap.Config.ARGB_8888);
+                    b = Bitmap.createScaledBitmap(Bitmap.createBitmap(full, 0, 0, png.w, h), png.w * 2, h * 2, false);
+                } catch (IOException | RuntimeException ignored) {}
+                final Bitmap fb = b;
+                if (fb != null) MEM.put(key, fb);
+                MAIN.post(new Runnable() {
+                    @Override public void run() { if (key.equals(v.getTag()) && fb != null) { v.setImageBitmap(fb); v.setAlpha(0f); v.animate().alpha(1f).setDuration(Ui.ms(240)).start(); } }
+                });
+            }
+        });
+    }
+
     /** A trainer's Game Boy picture. */
     public static void trainer(final ImageView v, final String side, final String cls, final int color) {
         final String key = "T:" + side + cls;
