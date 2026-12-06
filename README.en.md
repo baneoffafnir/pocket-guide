@@ -47,6 +47,8 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - **0.1.5:** 22 moves (e.g. Rage, Egg Bomb, Bide) showed the later games' note "This move can't be used" in the Pokédex instead of their description.
 - **0.1.5:** swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
 - **0.1.5:** opening an entry from the Pokédex search left the keyboard open.
+- **0.1.5:** in FireRed/LeafGreen many Pokémon lacked their second type, ability and egg group (Bulbasaur was Grass only); weaknesses, counters and the type grid are right now.
+- **0.1.5:** Red/Blue/Yellow walkthrough: Thunder and Soul Badge boosts were swapped, Double Kick at level 12 is Yellow only, Misty's Starmie has no Recover, some locations are now per edition.
 - **0.1.5:** baby Pokémon such as Smoochum or Pichu counted as available but said "only by trade"; now they say which Pokémon to leave at the Day Care. Event Pokémon (Lugia, Ho-Oh, Deoxys) show "event" instead of ✗.
 - **0.1.5:** some small labels were tiny and too faint; they are larger and have more contrast now.
 - **0.1.5:** tips corrected: Charizard learns no Flying move by itself, Surf is an HM.

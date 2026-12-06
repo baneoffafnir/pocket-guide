@@ -48,6 +48,8 @@
 - **0.1.5:** 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten im Pokédex statt ihrer Beschreibung den Hinweis neuerer Spiele „Diese Attacke kann nicht eingesetzt werden“.
 - **0.1.5:** Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
 - **0.1.5:** Öffnete man aus der Pokédex-Suche einen Eintrag, blieb die Tastatur offen.
+- **0.1.5:** In Feuerrot/Blattgrün fehlten bei vielen Pokémon der zweite Typ, die zweite Fähigkeit und die zweite Ei-Gruppe (Bisasam war nur Pflanze); Schwächen, Konter und Typ-Raster stimmen jetzt.
+- **0.1.5:** Komplettlösung Rot/Blau/Gelb: Donner- und Seelenorden-Bonus vertauscht, Doppelkick auf Level 12 gibt es nur in Gelb, Mistys Starmie kennt keine Genesung, einige Fundorte jetzt je Edition.
 - **0.1.5:** Baby-Pokémon wie Kussilla oder Pichu galten als verfügbar, standen aber unter „Nur per Tausch“; jetzt steht dort, welches Pokémon du in die Pension bringst. Event-Pokémon (Lugia, Ho-Oh, Deoxys) zeigen „Event“ statt ✗.
 - **0.1.5:** Deutsche Kategorien wie „Raupe“ oder „DNS“ heißen jetzt „Raupe-Pokémon“ und „DNS-Pokémon“.
 - **0.1.5:** Kleine Beschriftungen waren teils winzig und zu blass; sie sind jetzt größer und kontrastreicher.
