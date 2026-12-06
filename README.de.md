@@ -13,8 +13,8 @@
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
 [Neu in 0.1.5](#was-ist-neu-in-015) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
 
-[![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.md)
-[![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.en.md)
+[![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.de.md)
+[![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.md)
 
 </div>
 
@@ -33,44 +33,42 @@
 
 ## Was ist neu in 0.1.5?
 
-- **Feuerrot und Blattgrün:** Die beiden Game-Boy-Advance-Editionen sind komplett dabei, als GBA-Module mit Original-Cover. Pokédex mit 227 Pokémon (Kanto, die Johto-Pokémon der Sevii Eilande, Zucht und Events) samt Fähigkeiten, Gen-3-Werten, Geschlecht, Ei-Gruppen, Lehrer- und Ei-Attacken und den Original-Sprites (normal und schillernd); 196 Items mit allen Fundorten; 39 Kapitel Komplettlösung bis zu den Sevii Eilanden und Mewtu, dazu alle Attacken-Lehrer und die Event-Inseln; handgeschriebene Tipps zu einzelnen Pokémon; 474 Trainer mit Teams und Bildern; Regionskarte von Kanto und den Sevii Eilanden aus den GBA-Karten; Unterschiede zwischen beiden Editionen.
-- **GBA-Sound:** Musik, Effekte und Rufe von Feuerrot und Blattgrün laufen über einen nachgebauten Game-Boy-Advance-Soundtreiber mit den Original-Samples. Die Musikbox hat eine eigene Feuerrot/Blattgrün-Liste.
-- **Items im Pokédex:** Ein Schalter oben in der Lünette wechselt zwischen Pokémon und Items. Dort stehen alle 125 Items, die Rot, Blau und Gelb hergeben: Bälle, Medizin, Kampf-Items, Steine, Basis-Items, alle VM und TM. Gefiltert wird nach Kategorie, gesucht nach Name oder TM-Nummer. Jedes Item hat eine eigene Seite mit Bild, Fanfare aus dem Spiel, Beschreibung, Preis und allen Fundorten der Edition (herumliegend, versteckt, im Laden, als Geschenk, in der Spielhalle, am Automaten). Bei TMs stehen Attacke und alle Pokémon, die sie lernen, bei Steinen die Pokémon, die sich damit entwickeln.
-- **Editions-Unterschiede bei Items:** „≠ Gelb“ bzw. „≠ Rot/Blau“ markiert Items, die die andere Edition woanders hergibt. Auf der Item-Seite sind Fundorte, die es nur in deiner Edition gibt, markiert, darunter steht, was die anderen Editionen stattdessen haben.
-- **Musik macht Platz:** Öffnest du einen Pokédex- oder Item-Eintrag, hält die Musik kurz an, damit Ruf oder Fanfare gut zu hören sind, und läuft danach an derselben Stelle weiter.
-- **Regionen statt Erscheinungsjahre:** Die Startseite sortiert die Spiele nach ihrer Region. Feuerrot, Blattgrün und Let's Go, Pikachu!/Evoli! stehen jetzt bei Kanto, HeartGold/SoulSilver bei Johto, Omega Rubin/Alpha Saphir bei Hoenn, Strahlender Diamant/Leuchtende Perle und Legenden: Arceus bei Sinnoh, Legenden: Z-A bei Kalos. Jede Kachel zeigt die Generationen ihrer Spiele (z. B. „Gen I · III · VII“), die Jahreszahlen sind weg.
+- **Feuerrot und Blattgrün:** Beide GBA-Editionen sind komplett dabei: 227 Pokémon mit Fähigkeiten, Gen-3-Werten und Ei-Gruppen, 196 Items, 39 Kapitel Komplettlösung inklusive Sevii Eilande, Attacken-Lehrer und Event-Inseln, 474 Trainer und eine Regionskarte aus den GBA-Karten.
+- **GBA-Sound:** Musik, Effekte und Rufe über einen nachgebauten Game-Boy-Advance-Soundtreiber, mit eigener Musikbox-Liste.
+- **Items im Pokédex:** Umschalten zwischen Pokémon und Items. Jedes Item mit Bild, Fanfare, Preis und allen Fundorten je Edition; TMs zeigen, wer sie lernt.
+- **Unterschiede-FAQ:** Jede Spielseite beantwortet die typischen Fragen zu ihrer Edition in aufklappbaren Karten.
+- **Kampf-Helfer:** Alle Pokémon des gewählten Typs deiner Edition als Raster unter der Typen-Karte.
+- **Musik macht Platz:** Beim Öffnen eines Eintrags pausiert die Musik für Ruf oder Fanfare und läuft dann weiter.
+- **Regionen statt Jahreszahlen:** Die Startseite sortiert die Spiele nach Region, Neuauflagen stehen bei ihrer Region.
+- **Englisch zuerst:** Eine neue Installation startet auf Englisch; die Sprache aus den Einstellungen bleibt über Updates hinweg erhalten.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
-- **0.1.5:** Nach manchen Fanfaren (z. B. bei TMs und Basis-Items) blieb ein Dauerpiepen hängen.
-- **0.1.5:** 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten im Pokédex statt ihrer Beschreibung den Hinweis neuerer Spiele „Diese Attacke kann nicht eingesetzt werden“.
-- **0.1.5:** Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
-- **0.1.5:** Öffnete man aus der Pokédex-Suche einen Eintrag, blieb die Tastatur offen.
-- **0.1.5:** In Feuerrot/Blattgrün fehlten bei vielen Pokémon der zweite Typ, die zweite Fähigkeit und die zweite Ei-Gruppe (Bisasam war nur Pflanze); Schwächen, Konter und Typ-Raster stimmen jetzt.
-- **0.1.5:** Komplettlösung Rot/Blau/Gelb: Donner- und Seelenorden-Bonus vertauscht, Doppelkick auf Level 12 gibt es nur in Gelb, Mistys Starmie kennt keine Genesung, einige Fundorte jetzt je Edition.
-- **0.1.5:** Baby-Pokémon wie Kussilla oder Pichu galten als verfügbar, standen aber unter „Nur per Tausch“; jetzt steht dort, welches Pokémon du in die Pension bringst. Event-Pokémon (Lugia, Ho-Oh, Deoxys) zeigen „Event“ statt ✗.
-- **0.1.5:** Deutsche Kategorien wie „Raupe“ oder „DNS“ heißen jetzt „Raupe-Pokémon“ und „DNS-Pokémon“.
-- **0.1.5:** Kleine Beschriftungen waren teils winzig und zu blass; sie sind jetzt größer und kontrastreicher.
-- **0.1.5:** Tipps korrigiert: Glurak lernt keine Flug-Attacke von selbst, Surfer ist eine VM.
-- **0.1.5:** Feuerrot und Blattgrün standen bei Hoenn, Let's Go bei Alola, obwohl alle in Kanto spielen; ebenso die anderen Neuauflagen.
+- 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten statt ihrer Beschreibung einen Hinweis neuerer Spiele.
+- Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
+- Öffnete man aus der Pokédex-Suche einen Eintrag, blieb die Tastatur offen.
+- Neuauflagen standen bei der falschen Region (Feuerrot/Blattgrün bei Hoenn, Let's Go bei Alola).
+- Komplettlösung und Tipps Rot/Blau/Gelb: Donner- und Seelenorden-Bonus waren vertauscht, Doppelkick auf Level 12 gibt es nur in Gelb, Mistys Starmie kennt keine Genesung, Surfer ist eine VM, einige Fundorte stehen jetzt je Edition.
+- Kleine Beschriftungen waren teils winzig und zu blass; sie sind jetzt größer und kontrastreicher.
+- Deutsche Kategorien wie „Raupe“ heißen jetzt „Raupe-Pokémon“.
 
 ## Funktionen
 
 | | |
 |---|---|
-| 📟 **Pokédex-Gehäuse** | Die App sieht aus wie ein Pokédex: rote Schale, weißes Display, leuchtende Linse, LEDs, LCD-Titel und echte, eindrückbare Tasten mit Klick und Haptik. Läuft im Vollbild und startet mit einer Aufklapp-Animation. |
-| 🎮 **Regionen und Spiele** | Erst die Region wählen, dann die Edition: Spiele als Game-Boy- oder GBA-Module mit Original-Cover, Neuauflagen bei ihrer Region (Feuerrot, Blattgrün und Let's Go bei Kanto). Rot, Blau, Gelb, Feuerrot und Blattgrün sind komplett, weitere folgen. |
-| 📕 **Pokédex** | Alle Pokémon der Edition (151 in Rot/Blau/Gelb, 227 in Feuerrot/Blattgrün) auf einem Rad wie auf einer Smartwatch, mit Klick beim Drehen, Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Sprites und Tipps; in Feuerrot/Blattgrün auch Fähigkeiten, Geschlecht, Ei-Gruppen, Lehrer- und Ei-Attacken. Wischen blättert. |
-| 🎒 **Items** | Alle Items der Edition (125 bzw. 196) auf demselben Rad, mit Kategorie-Filter, Suche, Preis, Fanfare und allen Fundorten; Unterschiede zwischen den Editionen sind markiert. TMs zeigen, wer sie lernt. |
-| 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
-| 🗺️ **Komplettlösung** | 32 Kapitel (Rot/Blau/Gelb) bzw. 39 Kapitel bis zu den Sevii Eilanden (Feuerrot/Blattgrün), von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
-| 🧭 **Regionskarte** | Ganz Kanto zum Zoomen, in Feuerrot/Blattgrün mit den Sevii Eilanden: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die Originalkarte der Edition in ihren Super-Game-Boy-Farben mit bewegtem Wasser bzw. die GBA-Karten, dazu alle Dungeons Etage für Etage. Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
-| ⚔️ **Kampf-Helfer** | Eine Typen-Mindmap: Welcher Typ schlägt welchen? Mit den Typentabellen von Gen 1, Gen 2 bis 5 und ab Gen 6. Konter für ein Pokémon stehen im Pokédex-Eintrag. |
-| 🔊 **Original-Musik** | Musik, Soundeffekte und Rufe laufen über nachgebaute Soundengines von Game Boy und Game Boy Advance, mit Musikbox nach Edition. Musik und Effekte stören sich nicht, alles ist einzeln abschaltbar. |
-| 🌍 **Deutsch und Englisch** | Umschaltbar in den Einstellungen, inklusive aller Pokémon-, Attacken- und Ortsnamen. |
-| 🕹️ **Controller** | Für Handhelds wie den Retroid Pocket Duo: A bestätigt, B geht zurück, Start führt zur Übersicht, L/R blättert. Im Querformat sitzen Linse und Tasten seitlich. |
+| 📟 **Pokédex-Gehäuse** | Sieht aus und fühlt sich an wie ein echter Pokédex: Linse, LEDs, LCD, klickende Tasten. |
+| 🎮 **Regionen und Spiele** | Region wählen, dann die Edition als Modul mit Original-Cover. |
+| 📕 **Pokédex** | Alle Pokémon auf einem Rad wie bei einer Smartwatch: Werte, Attacken, Entwicklungen, Fundorte, Rufe. |
+| 🎒 **Items** | Jedes Item mit Preis, Fanfare und Fundorten. |
+| 🔀 **Unterschiede** | Was jede Edition besonders macht, als kurze FAQ. |
+| 🗺️ **Komplettlösung** | Kapitel für Kapitel, mit Originalkarten, Trainern und Items. |
+| 🧭 **Regionskarte** | Kanto zum Zoomen, von der Übersicht bis zur Originalkarte; Fundorte jedes Pokémon. |
+| ⚔️ **Kampf-Helfer** | Typen-Mindmap für jede Ära, Konter für jedes Pokémon. |
+| 🔊 **Original-Sound** | Musik, Effekte und Rufe aus nachgebauten GB- und GBA-Soundengines. |
+| 🌍 **Englisch und Deutsch** | Umschaltbar in den Einstellungen, samt aller Namen. |
+| 🕹️ **Controller** | Für Handhelds gemacht: A, B, Start, L/R und Querformat. |
 
 ## Installation
 

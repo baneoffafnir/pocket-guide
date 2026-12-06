@@ -7,7 +7,8 @@ are done.
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
 The owner writes German. Code and comments are English; user-facing text is German and English
-(`L.t("Deutsch", "English")`, data files per language). `adb` lives in `~/Android/Sdk/platform-tools` (not on PATH).
+(`L.t("Deutsch", "English")`, data files per language). A fresh install starts in English; the language picked in
+Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android/Sdk/platform-tools` (not on PATH).
 
 ## Build and run
 
@@ -146,10 +147,12 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 
 ## Docs
 
-- `README.md` (German, default) and `README.en.md` (English) are the same document; keep them in step. Badge
-  buttons at the top switch between them.
-- The README holds only "Was ist neu in x.y.z?" / "What's new in x.y.z?" and "Fixes" of the current version; older
-  notes live in the GitHub releases (linked below "What's new"). Replace them when the next version starts.
+- `README.md` (English, shown by default on GitHub) and `README.de.md` (German) are the same document; keep them in
+  step. Badge buttons at the top switch between them.
+- The README holds only "What's new in x.y.z?" / "Was ist neu in x.y.z?" and "Fixes" of the current release: only
+  what changed against the last release (bugs that existed only in dev builds of the same version are not "Fixes").
+  Older notes live in the GitHub releases (linked below "What's new"). Replace them when the next version starts.
+- The features table stays short: one crisp line per feature.
 - No personal data in the docs (no names, e-mails, own devices).
 - Keep this file current while working and under 200 lines.
 
