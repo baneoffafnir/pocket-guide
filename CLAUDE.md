@@ -1,14 +1,18 @@
 # PockétGuide: notes for Claude
 
-Android companion app for playing through every Pokémon generation: Pokédex, walkthrough, region map, battle
-helper, edition differences. Designed to look and feel like a Pokédex. Gen 1 (Red, Blue, Yellow) is done; later
-generations are teasers in `assets/data/generations.json`. The owner writes German. Code and comments are English;
-user-facing text is German and English (`L.t("Deutsch", "English")`, data files per language).
+Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
+battle helper, edition differences. Designed to look and feel like a Pokédex. Gen 1 (Red, Blue, Yellow) is done.
+`assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
+remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
+Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
+The owner writes German. Code and comments are English; user-facing text is German and English
+(`L.t("Deutsch", "English")`, data files per language). `adb` lives in `~/Android/Sdk/platform-tools` (not on PATH).
 
 ## Build and run
 
 - No Gradle. `./build.sh` compiles with javac/d8/aapt2 from `~/Android` (JDK 21, SDK 36). See README for all modes.
-- `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py), `types.json` (tools/types.py) and
+- `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py, including `items`: every item the
+  games hand out, per edition, from item balls, hidden items, marts, `GiveItem`/Oak's aide scripts, prizes, vending), `types.json` (tools/types.py) and
   `world.json` (tools/kanto.py). The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
   is reproducible: unchanged sources give an identical diff.
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
@@ -25,9 +29,11 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 ## Git workflow
 
-- Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.5`), not on `main`.
+- Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.5`), not on `main`. Once a release is merged,
+  its old dev branch is deleted on the remote (only `main` and the current dev branch stay).
 - Split changes into several small commits, each after it was tested. Each commit should build.
-- Commit messages: plain messages, no Co-Authored-By or other AI trailers.
+- Commit messages: plain messages, no Co-Authored-By or other AI trailers. The repo's git identity is the GitHub
+  noreply address (local config); never commit with a private e-mail.
 - Push, merge, `./build.sh release` and `./build.sh prerelease` only when the owner says so.
 
 ## Layout
@@ -43,6 +49,8 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `Sprites` kinds: `HD` (512 px HOME renders, the Pokédex entry), `THUMB` (same file at 256 px: Dex list, tiles,
   game page; `HD` starts from a cached `THUMB` so the entry opens seamlessly), `STATIC`/`ANIM` (fallbacks), `ART`
   (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret). One look everywhere: no pixel sprites in lists.
+  `Sprites.item(view, slug, hd)` loads item pictures (PokeAPI Dream World artwork, else the bag icon scaled up
+  crisply); TMs/HMs are `Disc` drawables in their move's type colour (`ItemScreen.picture`).
   `Sprites.cover(view, name)` loads edition box art from libretro-thumbnails (pinned commit) by its libretro name
   (`"cover"` in `games.json`, per language).
 - `ui`: `MainActivity` draws the Pokédex (shell, lens, LEDs, LCD title, display, keys; landscape layout for the
@@ -51,7 +59,7 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
   requests the display's fastest mode when `Prefs.highFps` is on (Settings, "Hohe Bildrate").
 - `Splash`: lid halves sized in `onMeasure`; `open(prepare, after)` builds the home page right before the lid opens.
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
-  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Grid` (display
+  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Disc` (TM/HM), `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
   sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
@@ -60,9 +68,12 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 - `Key` look: flat rounded surface, light top sheen, hairline; the shadow is the native elevation shadow tinted with
   the key color (outline provider). `onAttachedToWindow` turns off `clipChildren` on up to three parents so shadows
   are not cut. Keep elevation within `depth` (the space reserved below the body). `glyphSize(dp)` resizes icons.
-- `ui/screens`: one class per page. Navigation: `HomeScreen` (generations only) → `GenScreen` (games as cover
-  cartridges) → `GameScreen` (four section keys, differences) → `DexScreen`, `GuideScreen`/`ChapterScreen`,
-  `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry. `SettingsScreen` holds the GitHub keys
+- `ui/screens`: one class per page. Navigation: `HomeScreen` (regions only) → `GenScreen` (games as cover
+  cartridges, teasers "coming soon" below) → `GameScreen` (four section keys, differences) → `DexScreen`,
+  `GuideScreen`/`ChapterScreen`, `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry,
+  `ItemScreen` an item entry. `DexScreen` switches between Pokémon and items (keys on top, L1/R1); in item mode the
+  type key filters by category and the tag shows "≠ <editions>" when other editions hand the item out elsewhere
+  (`Data.itemDiffers`). `SettingsScreen` holds the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is only the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes). Counters for one Pokémon are a sheet from the entry's "Konter" key.
@@ -118,14 +129,16 @@ user-facing text is German and English (`L.t("Deutsch", "English")`, data files 
 
 - `README.md` (German, default) and `README.en.md` (English) are the same document; keep them in step. Badge
   buttons at the top switch between them.
-- Each release adds to "Was ist neu in x.y.z?" / "What's new in x.y.z?" and "Fixes" (bugs fixed, per version).
+- The README holds only "Was ist neu in x.y.z?" / "What's new in x.y.z?" and "Fixes" of the current version; older
+  notes live in the GitHub releases (linked below "What's new"). Replace them when the next version starts.
+- No personal data in the docs (no names, e-mails, own devices).
 - Keep this file current while working and under 200 lines.
 
 ## Testing
 
 - Test UI changes in an emulator, not by injecting input on the owner's devices.
 - AVD `pg` (Android 36, 1080x2400): `~/Android/Sdk/emulator/emulator -avd pg -no-window -no-audio -gpu
-  swiftshader_indirect &`, then `adb install -r out/pocket-guide.apk`. The owner's phone uses 3-button navigation:
+  swiftshader_indirect &`, then `adb install -r out/pocket-guide.apk`. Test with 3-button navigation:
   `adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton`.
 - The headless emulator is slow: wait a few seconds after taps before `adb exec-out screencap -p`. Crashes:
   `adb logcat -d -b crash`. The release APK is not debuggable (no `run-as`).

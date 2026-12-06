@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20done-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[New in 0.1.4](#whats-new-in-014) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
+[New in 0.1.5](#whats-new-in-015) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-wechseln-555E6B?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-active-DC0A2D?style=for-the-badge)](README.en.md)
@@ -25,73 +25,33 @@
 
 > [!NOTE]
 > **Built together with AI:** PockétGuide is developed together with [Claude Code](https://claude.com/claude-code).
-> I guide, review and test every change myself, currently on a Nothing Phone 3. If AI-assisted development isn't for
-> you, there is surely a project out there that suits you better, and that's perfectly fine.
+> I guide, review and test every change myself. If AI-assisted development isn't for you, there is surely a project
+> out there that suits you better, and that's perfectly fine.
 
 ---
 
-## What's new in 0.1.4?
+## What's new in 0.1.5?
 
-- **Search fixed:** search in the Pokédex and on the map works again.
-- **Dev builds:** new features and fixes now come out as pre-releases first (see [Updates with Obtainium](#updates-with-obtainium)).
+- **Items in the Pokédex:** a switch at the top of the dial changes between Pokémon and items. It lists all 125 items Red, Blue and Yellow hand out: balls, medicine, battle items, stones, key items, every HM and TM. Filter by category, search by name or TM number. Every item has its own page with picture, the game's jingle, description, price and every place to get it in the edition (on the ground, hidden, in a shop, as a gift, at the Game Corner, from a vending machine). TMs show their move and every Pokémon that learns it, stones the Pokémon they evolve.
+- **Edition differences for items:** "≠ Yellow" or "≠ Red/Blue" marks items the other edition hands out elsewhere. On the item page, places only your edition has are marked, and below is what the other editions have instead.
+- **Regions instead of release years:** the start page groups the games by their region. FireRed, LeafGreen and Let's Go, Pikachu!/Eevee! now sit with Kanto, HeartGold/SoulSilver with Johto, Omega Ruby/Alpha Sapphire with Hoenn, Brilliant Diamond/Shining Pearl and Legends: Arceus with Sinnoh, Legends: Z-A with Kalos. Every tile shows the generations of its games (e.g. "Gen I · III · VII"); the years are gone.
 
-## What's new in 0.1.3?
-
-- **The original map of Red, Blue and Yellow:** the region map and the dungeons now show the Game Boy games' maps instead of the FireRed/LeafGreen remake, whose maps are all redrawn and larger. They are coloured with the games' own Super Game Boy palettes: every town in its colour, Yellow with its own. Water and flowers move like in the game. Nothing extra needs to be downloaded for the map any more.
-- **Real badges:** every badge has its own emblem (stone, drop, sun, flower, heart, ring, flame, leaf). Earned badges shine in their colour, the others are a pale tint. On the map, in the walkthrough and in the chapters.
-- **Bezel in the Pokédex:** the Pokémon run in a tinted ring like the bezel of a watch; the one in the middle sits right in the centre of the screen. The "Trade" or "Event" tag sits right next to the Pokédex number.
-- **Swipe sheets away:** sheets such as the counters close with a swipe down, from the grip at the top or anywhere while the content is scrolled to the top. A short pull springs back.
-- **Battle helper:** the Pokémon of the chosen type sits closer under the mind map.
-- **Folding jukebox:** each edition folds its tracks in and out with a tap; all start folded.
-
-## What's new in 0.1.2?
-
-- **Pokédex like on a smartwatch:** the entries run without cards along a round ring with ticks like a watch bezel; the one in the middle is big, the others shrink and fade. The wheel snaps faster and clicks softly for every entry.
-- **One look for all pictures:** list, tiles and entry show the same high-resolution picture; going from the list into an entry is seamless. The original sprites are still in the entry.
-- **Music and sound effects apart:** pressing a key no longer interrupts the music. Music and effects run on their own sound chips and are only mixed at the end.
-- **Jukebox as a list:** every track numbered and sorted by edition, including Yellow's own tracks such as Surfing Pikachu.
-- **High frame rate:** a new switch in Settings; on 90 and 120 Hz screens scrolling and animations run at the full rate. The display background is also much cheaper to draw while scrolling.
-- **Bigger type mind map:** the battle helper uses the room for a much larger mind map; "Good to know" is gone. Pick a type and a Pokémon of that type from your edition hops in and cries; tap it to open its entry.
-- **Your adventures:** below the cartridges on a generation's page, a card per edition with its mascot (hops and cries when tapped), the current chapter, progress and badges.
-- **Dungeon maps:** Mt. Moon, Rock Tunnel, Pokémon Tower, Silph Co., Seafoam Islands, Victory Road and all other dungeons floor by floor in FireRed/LeafGreen style, right from the place on the region map.
-- **Smoother map:** tapping a place flies in like Google Maps (zoom out a little, glide, zoom in). While zooming, the detailed map fades in smoothly and is drawn ahead in the background.
-- **Tidied up:** the explanation below the counters and the "(Pokémon name)" in the map search are gone.
-
-## What's new in 0.1.1?
-
-- **Fullscreen:** status and navigation bars are hidden; a swipe from the edge brings them back briefly.
-- **White display:** the Pokédex shell stays red, the screen is now light and the frame slimmer. More room for content.
-- **Start page with generations only:** large tiles from top to bottom that glide in as you scroll.
-- **New game picker:** tapping a generation opens its games as Game Boy cartridges with the original box art (German or English, loaded at runtime).
-- **Differences on the game page:** the Pokémon missing from the edition, with small corner tags naming the editions that have them. The Game Corner prizes now live in the walkthrough (Celadon City).
-- **Pokédex as a wheel:** the list turns like a drum, the entry in the middle is highlighted and snaps into place. The type filter has its own sheet.
-- **Sharp pictures in the entry:** high-resolution 3D renders instead of upscaled pixel GIFs.
-- **No more sideways scrolling:** everything runs top to bottom, lists wrap into rows.
-- **GitHub links in Settings:** "Latest version" and "Project on GitHub".
-- **New region map:** all of Kanto as a modern, flat overview with town labels, gyms and dungeons. Zooming in turns it into the detailed FireRed/LeafGreen-style town map with animated water and flowers. Tap a town to fly in, a badge below to fly to its gym; searching a Pokémon makes its locations pulse.
-- **Battle helper as a type mind map:** all types on a ring; tap one to see, with animated arrows, what it is strong against, what it is weak to and where it has no effect. Counters for a specific Pokémon now live in its Pokédex entry ("Counter" key).
-- **Modern keys:** flat rounded surfaces with a soft colored shadow instead of the plastic look; new navigation icons in Pokémon style (Poké Ball, Pokédex, book with Poké Ball, map, lightning); white search fields.
+Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
-- **0.1.4:** search in the Pokédex and on the map could not be used: opening the keyboard took the focus from the search field, so typing went nowhere.
-- **0.1.3:** the region map showed Kanto from FireRed/LeafGreen instead of the edition being played.
-- **0.1.3:** the badges on the map looked like placeholders: all had the same icon, and the ones not yet earned were barely visible.
-- **0.1.3:** the game and generation pages still showed the old progress after "Finish chapter" until the app was restarted.
-- **0.1.2:** pressing a key briefly interrupted the background music.
-- **0.1.2:** the "Entwicklung" (Evolution) tab in the Pokédex entry was cut off in German.
-- **0.1.2:** the upper half of the lid in the start animation was as tall as the whole screen and covered the lower half.
-- **0.1.2:** the numbers at the top of the generation page wrapped while counting up (151 became 15 and 1).
-- **0.1.2:** names of places on the same spot overlapped on the map.
-- **0.1.1:** switching the language in Settings closed the app instead of rebuilding it in the new language.
+- **0.1.5:** 22 moves (e.g. Rage, Egg Bomb, Bide) showed the later games' note "This move can't be used" in the Pokédex instead of their description.
+- **0.1.5:** swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
+- **0.1.5:** FireRed and LeafGreen were listed under Hoenn and Let's Go under Alola although all are set in Kanto; the same went for the other remakes.
 
 ## Features
 
 | | |
 |---|---|
 | 📟 **Pokédex shell** | The app looks like a Pokédex: red shell, white display, glowing lens, LEDs, LCD title and real, pressable keys with click and haptics. Runs fullscreen and starts with an opening animation. |
-| 🎮 **Generations and games** | Pick the generation first, then the edition: games as Game Boy cartridges with their original box art. Gen 1 (Red, Blue, Yellow) is complete, more will follow. |
+| 🎮 **Regions and games** | Pick the region first, then the edition: games as Game Boy cartridges with their original box art, remakes with their region (FireRed, LeafGreen and Let's Go with Kanto). Red, Blue and Yellow are complete, more will follow. |
 | 📕 **Pokédex** | All 151 Pokémon on a wheel like on a smartwatch, clicking as it turns, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original Game Boy sprites and tips. Swipe to page. |
+| 🎒 **Items** | All 125 items of the edition on the same wheel, with category filter, search, price, jingle and every place to get them; differences between the editions are marked. TMs show who learns them. |
 | 🔀 **Differences** | Per edition the Pokémon missing there and which editions have them, plus what is special about Yellow. |
 | 🗺️ **Walkthrough** | 32 chapters from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
 | 🧭 **Region map** | All of Kanto to zoom: a modern overview with towns, routes, dungeons and the eight gyms that turns into the edition's original map in its Super Game Boy colours with moving water as you zoom in, plus every dungeon floor by floor. Type a Pokémon's name and its locations pulse. |
@@ -106,7 +66,7 @@
 2. Open it and allow "Install unknown apps" for your browser or file manager.
 3. On first start the app downloads the game data for music and maps (about 2.5 MB); after that almost everything works offline.
 
-Requires Android 12 or newer. Tested on the Nothing Phone and the Android 16 emulator.
+Requires Android 12 or newer. Tested on current Android phones and the Android 16 emulator.
 
 ### Updates with Obtainium
 
@@ -158,7 +118,7 @@ src/app/pocketguide/
 ├── data           Data, language, settings, downloads, map renderer, sound output
 ├── ui             Pokédex shell and navigation
 ├── ui/kit         Keys, icons, lens, cartridges, type badges, zoom view
-└── ui/screens     Overview, generation, game, Pokédex, entry, walkthrough, chapter, maps, battle, settings
+└── ui/screens     Overview, region, game, Pokédex and items, entries, walkthrough, chapter, maps, battle, settings
 tools/             gen1.py (game data), types.py (type charts of all generations), kanto.py (region map)
 content/gen1/      Hand-written: walkthrough and tips (de/en), editions, gift Pokémon
 assets/data/       Generated data and the generations overview
@@ -171,8 +131,8 @@ PockétGuide stands on the shoulders of great community projects:
 | Content | Source |
 |---|---|
 | Stats, types, moves, learnsets, locations, trainers, items, maps (the region map and dungeons too, with the Super Game Boy colours), music and sound effects | [pret/pokered](https://github.com/pret/pokered) and [pret/pokeyellow](https://github.com/pret/pokeyellow) |
-| German and English names, Pokédex texts, move descriptions | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Animated sprites, 3D renders and artwork | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
+| German and English names, Pokédex texts, move and item descriptions | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
+| Animated sprites, 3D renders, artwork and item pictures | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Box art of the editions | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Fact-checking of the walkthrough and type charts | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
 | Pixel font | [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License, see `licenses/`) |

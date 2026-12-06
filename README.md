@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Gen%201%20fertig-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[Neu in 0.1.4](#was-ist-neu-in-014) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+[Neu in 0.1.5](#was-ist-neu-in-015) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.en.md)
@@ -26,73 +26,33 @@
 
 > [!NOTE]
 > **Gemeinsam mit KI entwickelt:** PockétGuide entsteht zusammen mit [Claude Code](https://claude.com/claude-code).
-> Jede Änderung begleite, prüfe und teste ich selbst, im Moment auf einem Nothing Phone 3. Wer mit KI-gestützter
-> Entwicklung nichts anfangen kann, findet bestimmt ein Projekt, das besser zu ihm passt, und das ist völlig in Ordnung.
+> Jede Änderung begleite, prüfe und teste ich selbst. Wer mit KI-gestützter Entwicklung nichts anfangen kann,
+> findet bestimmt ein Projekt, das besser zu ihm passt, und das ist völlig in Ordnung.
 
 ---
 
-## Was ist neu in 0.1.4?
+## Was ist neu in 0.1.5?
 
-- **Suche repariert:** Die Suche im Pokédex und auf der Karte funktioniert wieder.
-- **Dev-Builds:** Neue Funktionen und Fixes erscheinen ab jetzt zuerst als Vorabversion (siehe [Updates mit Obtainium](#updates-mit-obtainium)).
+- **Items im Pokédex:** Ein Schalter oben in der Lünette wechselt zwischen Pokémon und Items. Dort stehen alle 125 Items, die Rot, Blau und Gelb hergeben: Bälle, Medizin, Kampf-Items, Steine, Basis-Items, alle VM und TM. Gefiltert wird nach Kategorie, gesucht nach Name oder TM-Nummer. Jedes Item hat eine eigene Seite mit Bild, Fanfare aus dem Spiel, Beschreibung, Preis und allen Fundorten der Edition (herumliegend, versteckt, im Laden, als Geschenk, in der Spielhalle, am Automaten). Bei TMs stehen Attacke und alle Pokémon, die sie lernen, bei Steinen die Pokémon, die sich damit entwickeln.
+- **Editions-Unterschiede bei Items:** „≠ Gelb“ bzw. „≠ Rot/Blau“ markiert Items, die die andere Edition woanders hergibt. Auf der Item-Seite sind Fundorte, die es nur in deiner Edition gibt, markiert, darunter steht, was die anderen Editionen stattdessen haben.
+- **Regionen statt Erscheinungsjahre:** Die Startseite sortiert die Spiele nach ihrer Region. Feuerrot, Blattgrün und Let's Go, Pikachu!/Evoli! stehen jetzt bei Kanto, HeartGold/SoulSilver bei Johto, Omega Rubin/Alpha Saphir bei Hoenn, Strahlender Diamant/Leuchtende Perle und Legenden: Arceus bei Sinnoh, Legenden: Z-A bei Kalos. Jede Kachel zeigt die Generationen ihrer Spiele (z. B. „Gen I · III · VII“), die Jahreszahlen sind weg.
 
-## Was ist neu in 0.1.3?
-
-- **Die Originalkarte aus Rot, Blau und Gelb:** Regionskarte und Dungeons zeigen jetzt die Karten der Game-Boy-Spiele statt der Neuauflage Feuerrot/Blattgrün, deren Karten alle neu gezeichnet und größer sind. Gefärbt sind sie mit den Super-Game-Boy-Farben der Spiele selbst: jede Stadt in ihrer Farbe, Gelb mit seinen eigenen. Wasser und Blumen bewegen sich wie im Spiel. Für die Karte muss nichts mehr extra geladen werden.
-- **Echte Orden:** Jeder Orden hat sein eigenes Emblem (Stein, Tropfen, Sonne, Blume, Herz, Ring, Flamme, Blatt). Gewonnene Orden leuchten in ihrer Farbe, die übrigen sind blass getönt. Zu sehen auf der Karte, in der Komplettlösung und in den Kapiteln.
-- **Lünette im Pokédex:** Die Pokémon laufen in einem getönten Ring wie in der Lünette einer Uhr, das mittlere liegt genau in der Bildschirmmitte. Die Markierung „Tausch“ bzw. „Event“ steht direkt neben der Pokédex-Nummer.
-- **Fenster wegwischen:** Fenster wie die Konter lassen sich nach unten wegwischen, am Griff oben oder überall, solange der Inhalt ganz oben steht. Ein kurzer Zug federt zurück.
-- **Kampf-Helfer:** Das Pokémon des gewählten Typs sitzt näher unter der Mindmap.
-- **Musikbox zum Aufklappen:** Jede Edition klappt ihre Stücke per Tipp auf und zu; anfangs sind alle zugeklappt.
-
-## Was ist neu in 0.1.2?
-
-- **Pokédex wie auf einer Smartwatch:** Die Einträge laufen ohne Karten an einem runden Ring mit Strichen wie an einer Uhr-Lünette entlang, der mittlere ist groß, die anderen werden kleiner und blassen aus. Das Rad rastet schneller ein und klickt bei jedem Eintrag leise.
-- **Einheitliche Bilder:** Liste, Kacheln und Eintrag zeigen dasselbe hochauflösende Bild; der Übergang von der Liste in den Eintrag ist nahtlos. Die Original-Sprites gibt es weiterhin im Eintrag.
-- **Musik und Soundeffekte getrennt:** Ein Tastendruck unterbricht die Musik nicht mehr. Musik und Effekte laufen über eigene Klangchips und werden erst am Ende gemischt.
-- **Musikbox als Liste:** alle Stücke nummeriert und nach Edition sortiert, mit den Gelb-exklusiven Stücken wie dem surfenden Pikachu.
-- **Hohe Bildrate:** neuer Schalter in den Einstellungen; auf 90- und 120-Hz-Bildschirmen laufen Scrollen und Animationen mit voller Bildrate. Dazu wird der Display-Hintergrund beim Scrollen deutlich günstiger gezeichnet.
-- **Größere Typen-Mindmap:** Der Kampf-Helfer nutzt den Platz für eine viel größere Mindmap; „Gut zu wissen“ ist entfallen. Wählst du einen Typ, hüpft ein passendes Pokémon aus deiner Edition herein und ruft; ein Tipp öffnet seinen Eintrag.
-- **Deine Abenteuer:** Auf der Seite einer Generation steht unter den Modulen pro Edition eine Karte mit Maskottchen (hüpft und ruft beim Antippen), aktuellem Kapitel, Fortschritt und Orden.
-- **Dungeon-Karten:** Mondberg, Felstunnel, Pokémon-Turm, Silph Co., Seeschauminseln, Siegesstraße und alle anderen Dungeons Etage für Etage im Stil von Feuerrot/Blattgrün, direkt aus dem Ort auf der Regionskarte.
-- **Flüssigere Karte:** Ein Tipp auf einen Ort fliegt wie bei Google Maps hinein (kurz herauszoomen, gleiten, hineinzoomen). Beim Zoomen blendet die Detailkarte weich über und wird schon vorher im Hintergrund gezeichnet.
-- **Aufgeräumt:** Die Erklärung unter den Kontern und der Pokémon-Name in Klammern in der Kartensuche sind weg.
-
-## Was ist neu in 0.1.1?
-
-- **Vollbild:** Status- und Navigationsleiste sind ausgeblendet; ein Wisch vom Rand holt sie kurz zurück.
-- **Weißes Display:** Das Pokédex-Gehäuse bleibt rot, der Bildschirm ist jetzt hell und der Rahmen schmaler. Mehr Platz für den Inhalt.
-- **Startseite nur mit Generationen:** große Kacheln von oben nach unten, die beim Scrollen hereingleiten.
-- **Neue Spielauswahl:** Ein Tipp auf eine Generation öffnet ihre Spiele als Game-Boy-Module mit dem Original-Cover (deutsch oder englisch, wird zur Laufzeit geladen).
-- **Unterschiede auf der Spielseite:** die Pokémon, die es in der Edition nicht gibt, mit kleinen Hinweisen in der Ecke, in welchen Editionen sie vorkommen. Die Preise der Spielhalle stehen jetzt in der Komplettlösung (Prismania City).
-- **Pokédex als Rad:** Die Liste dreht sich wie eine Walze, der Eintrag in der Mitte ist hervorgehoben und rastet ein. Der Typ-Filter sitzt in einem eigenen Fenster.
-- **Scharfe Bilder im Eintrag:** hochauflösende 3D-Bilder statt hochskalierter Pixel-GIFs.
-- **Kein Seitwärts-Scrollen mehr:** Alles läuft von oben nach unten, Listen umbrechen in Zeilen.
-- **GitHub-Links in den Einstellungen:** „Neueste Version“ und „Projekt auf GitHub“.
-- **Neue Regionskarte:** ganz Kanto als moderne, flache Übersicht mit Stadt-Beschriftungen, Arenen und Dungeons. Beim Reinzoomen wird daraus die detaillierte Stadtkarte im Stil von Feuerrot/Blattgrün, mit animiertem Wasser und Blumen. Ein Tipp auf eine Stadt fliegt hinein, ein Orden unten fliegt zur Arena, die Pokémon-Suche lässt die Fundorte pulsieren.
-- **Kampf-Helfer als Typen-Mindmap:** alle Typen im Kreis; ein Tipp zeigt mit animierten Pfeilen, wogegen der Typ stark ist, wofür er anfällig ist und wo er nichts bewirkt. Die Konter für ein bestimmtes Pokémon gibt es jetzt direkt im Pokédex-Eintrag (Taste „Konter“).
-- **Moderne Tasten:** flache, abgerundete Flächen mit weichem, farbigem Schatten statt Plastik-Optik; neue Navigationssymbole im Pokémon-Stil (Pokéball, Pokédex, Buch mit Pokéball, Karte, Blitz); weiße Suchfelder.
+Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
-- **0.1.4:** Die Suche im Pokédex und auf der Karte ließ sich nicht benutzen: Beim Öffnen der Tastatur verlor das Suchfeld den Fokus, die Eingabe kam nicht an.
-- **0.1.3:** Die Regionskarte zeigte Kanto aus Feuerrot/Blattgrün statt aus der gespielten Edition.
-- **0.1.3:** Die Orden auf der Karte sahen wie Platzhalter aus: alle hatten dasselbe Symbol, nicht gewonnene waren kaum zu erkennen.
-- **0.1.3:** Spielseite und Generationsseite zeigten nach „Kapitel abschließen“ noch den alten Fortschritt, bis die App neu gestartet wurde.
-- **0.1.2:** Ein Tastendruck hat die Hintergrundmusik kurz unterbrochen.
-- **0.1.2:** Der Reiter „Entwicklung“ im Pokédex-Eintrag war in der deutschen Version abgeschnitten.
-- **0.1.2:** Die obere Hälfte des Deckels in der Startanimation war so hoch wie der ganze Bildschirm und verdeckte die untere.
-- **0.1.2:** Die Zahlen oben auf der Generationsseite brachen beim Hochzählen um (151 wurde zu 15 und 1).
-- **0.1.2:** Auf der Karte lagen Namen von Orten an derselben Stelle übereinander.
-- **0.1.1:** Der Sprachwechsel in den Einstellungen hat die App geschlossen, statt sie in der neuen Sprache neu aufzubauen.
+- **0.1.5:** 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten im Pokédex statt ihrer Beschreibung den Hinweis neuerer Spiele „Diese Attacke kann nicht eingesetzt werden“.
+- **0.1.5:** Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
+- **0.1.5:** Feuerrot und Blattgrün standen bei Hoenn, Let's Go bei Alola, obwohl alle in Kanto spielen; ebenso die anderen Neuauflagen.
 
 ## Funktionen
 
 | | |
 |---|---|
 | 📟 **Pokédex-Gehäuse** | Die App sieht aus wie ein Pokédex: rote Schale, weißes Display, leuchtende Linse, LEDs, LCD-Titel und echte, eindrückbare Tasten mit Klick und Haptik. Läuft im Vollbild und startet mit einer Aufklapp-Animation. |
-| 🎮 **Generationen und Spiele** | Erst die Generation wählen, dann die Edition: Spiele als Game-Boy-Module mit Original-Cover. Gen 1 (Rot, Blau, Gelb) ist komplett, weitere folgen. |
+| 🎮 **Regionen und Spiele** | Erst die Region wählen, dann die Edition: Spiele als Game-Boy-Module mit Original-Cover, Neuauflagen bei ihrer Region (Feuerrot, Blattgrün und Let's Go bei Kanto). Rot, Blau und Gelb sind komplett, weitere folgen. |
 | 📕 **Pokédex** | Alle 151 Pokémon auf einem Rad wie auf einer Smartwatch, mit Klick beim Drehen, Suche und Typ-Filter. Jeder Eintrag mit scharfem 3D-Bild und Original-Ruf: Werte, Attacken (Level, TM/VM, Gelb getrennt), Entwicklungen, Schwächen, Fundorte pro Edition, Original-Game-Boy-Sprites und Tipps. Wischen blättert. |
+| 🎒 **Items** | Alle 125 Items der Edition auf demselben Rad, mit Kategorie-Filter, Suche, Preis, Fanfare und allen Fundorten; Unterschiede zwischen den Editionen sind markiert. TMs zeigen, wer sie lernt. |
 | 🔀 **Unterschiede** | Pro Edition die Pokémon, die dort fehlen, und in welchen Editionen es sie gibt, dazu die Besonderheiten von Gelb. |
 | 🗺️ **Komplettlösung** | 32 Kapitel von Alabastia bis Mewtu. Jede Karte wird aus den Originaldaten gezeichnet, mit Trainern, Items und versteckten Items, dazu Bosse mit Teams und die wilden Pokémon jeder Karte. Fortschritt und Orden werden gespeichert. |
 | 🧭 **Regionskarte** | Ganz Kanto zum Zoomen: moderne Übersicht mit Städten, Routen, Dungeons und den acht Arenen, beim Reinzoomen die Originalkarte der Edition in ihren Super-Game-Boy-Farben mit bewegtem Wasser, dazu alle Dungeons Etage für Etage. Pokémon-Name eintippen, schon pulsieren seine Fundorte. |
@@ -107,7 +67,7 @@
 2. Öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.
 3. Beim ersten Start lädt die App die Spieldaten für Musik und Karten (etwa 2,5 MB), danach läuft fast alles offline.
 
-Benötigt Android 12 oder neuer. Getestet auf dem Nothing Phone und im Android-16-Emulator.
+Benötigt Android 12 oder neuer. Getestet auf aktuellen Android-Smartphones und im Android-16-Emulator.
 
 ### Updates mit Obtainium
 
@@ -162,7 +122,7 @@ src/app/pocketguide/
 ├── data           Daten, Sprache, Einstellungen, Downloads, Karten-Renderer, Sound-Ausgabe
 ├── ui             Pokédex-Gehäuse und Navigation
 ├── ui/kit         Tasten, Icons, Linse, Module, Typ-Abzeichen, Zoom-Ansicht
-└── ui/screens     Übersicht, Generation, Spiel, Pokédex, Eintrag, Lösung, Kapitel, Karten, Kampf, Einstellungen
+└── ui/screens     Übersicht, Region, Spiel, Pokédex und Items, Einträge, Lösung, Kapitel, Karten, Kampf, Einstellungen
 tools/             gen1.py (Spieldaten), types.py (Typentabellen aller Generationen), kanto.py (Regionskarte)
 content/gen1/      Handgeschrieben: Komplettlösung und Tipps (de/en), Editionen, Geschenk-Pokémon
 assets/data/       Erzeugte Daten und die Generationen-Übersicht
@@ -175,8 +135,8 @@ PockétGuide steht auf den Schultern großartiger Community-Projekte:
 | Inhalt | Quelle |
 |---|---|
 | Werte, Typen, Attacken, Lernsets, Fundorte, Trainer, Items, Karten (auch Regionskarte und Dungeons, mit den Super-Game-Boy-Farben), Musik und Soundeffekte | [pret/pokered](https://github.com/pret/pokered) und [pret/pokeyellow](https://github.com/pret/pokeyellow) |
-| Deutsche und englische Namen, Pokédex-Texte, Attacken-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
-| Animierte Sprites, 3D-Bilder und Artworks | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
+| Deutsche und englische Namen, Pokédex-Texte, Attacken- und Item-Beschreibungen | [PokeAPI](https://github.com/PokeAPI/pokeapi) |
+| Animierte Sprites, 3D-Bilder, Artworks und Item-Bilder | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) |
 | Cover der Editionen | [libretro-thumbnails](https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy) |
 | Faktenprüfung der Komplettlösung und der Typentabellen | [Serebii](https://www.serebii.net), [PokéWiki](https://www.pokewiki.de), [Pokémon Database](https://pokemondb.net) |
 | Pixelschrift | [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License, siehe `licenses/`) |
