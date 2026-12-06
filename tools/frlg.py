@@ -689,7 +689,7 @@ def build():
         else:
             fem = {"MON_MALE": 0, "MON_FEMALE": 100}.get(gender, 50)
         sz = size[str(no)]
-        p = {"no": no, "name": names[no], "en": sp_en[str(no)]["name"], "genus": sp_names[str(no)]["genus"], "types": types,
+        p = {"no": no, "name": names[no], "en": sp_en[str(no)]["name"], "genus": g1.genus(sp_names[str(no)]["genus"]), "types": types,
              "stats": {"hp": int(field(b, "baseHP")), "atk": int(field(b, "baseAttack")), "def": int(field(b, "baseDefense")),
                        "spa": int(field(b, "baseSpAttack")), "spd2": int(field(b, "baseSpDefense")), "spd": int(field(b, "baseSpeed"))},
              "catch": int(field(b, "catchRate")), "exp": int(field(b, "expYield")),

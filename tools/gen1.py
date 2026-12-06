@@ -30,6 +30,13 @@ CACHE, ROOT = sys.argv[1], sys.argv[2]
 LANG = "de"
 
 
+
+def genus(g):
+    """PokeAPI leaves the suffix off many German categories ("Raupe", "DNS"); the games say "Raupen-Pokémon"."""
+    if not g or "Pokémon" in g or "Pokemon" in g:
+        return g
+    return g + ("Pokémon" if g.endswith("-") else "-Pokémon")
+
 def T(de, en):
     """The text for the language being built."""
     return de if LANG == "de" else en
@@ -836,7 +843,7 @@ def build():
         dex = {}
         for v, vid in (("red", "1"), ("blue", "2"), ("yellow", "3")):
             dex[v] = clean(flavor.get((str(no), vid), ""), names_de)
-        p = {"no": no, "name": names_de[no], "en": sp_en[str(no)]["name"], "genus": (sp_de if LANG == "de" else sp_en)[str(no)]["genus"],
+        p = {"no": no, "name": names_de[no], "en": sp_en[str(no)]["name"], "genus": genus((sp_de if LANG == "de" else sp_en)[str(no)]["genus"]),
              "types": s["types"], "stats": dict(zip(["hp", "atk", "def", "spd", "spc"], s["stats"])),
              "catch": s["catch"], "exp": s["exp"], "growth": (GROWTH_DE if LANG == "de" else GROWTH_EN).get(s["growth"], s["growth"]),
              "height": int(sz["height"]) / 10, "weight": int(sz["weight"]) / 10, "dex": dex,
