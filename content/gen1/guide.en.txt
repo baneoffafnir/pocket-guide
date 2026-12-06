@@ -27,7 +27,7 @@ Now you can buy Poké Balls in the Viridian Mart. Catch a **Pidgey** or **Rattat
 @boss[y] RIVAL1:2
 West of Viridian City lies Route 22. Your rival waits here if you visit right after getting the Pokédex. The battle is optional but pays well in money and experience.
 In the grass you find **Nidoran♂** and **Nidoran♀**. Both are strong early partners: with a Moon Stone they become Nidoking and Nidoqueen.
-[y]In Yellow you also find **Rattata**, **Spearow** and **Mankey** here.
+[y]In Yellow you also find **Mankey** here.
 
 ## Route 2 and Viridian Forest
 @maps ROUTE_2, VIRIDIAN_FOREST
@@ -44,7 +44,7 @@ North of Viridian City, Route 2 leads into Viridian Forest. The forest is full o
 @music Music_Cities1
 Brock uses Rock and Ground. Water and Grass moves are super effective, Normal moves barely scratch him.
 [rb]- With **Bulbasaur** (Vine Whip) or **Squirtle** (Bubble) the battle is easy.
-[rb]- With **Charmander**, first train a Nidoran♂ to Double Kick (level 12) or catch a Caterpie in Viridian Forest and evolve it into Butterfree (Confusion).
+[rb]- With **Charmander**, catch a Caterpie in Viridian Forest and evolve it into Butterfree (Confusion from level 12). Nidoran♂ only learns Double Kick at level 43 in Red and Blue, so it can't help here yet.
 [y]- Pikachu's Electric moves don't affect Brock's Geodude and Onix at all. Catch a **Nidoran♂** (Double Kick at level 12) or a **Mankey** (Karate Chop) on Route 22, or evolve a Caterpie into Butterfree.
 Reward: the **Boulder Badge** (Attack goes up, HM05 Flash outside battle) and **TM34 Bide**.
 > Tip: The museum costs 50 ¥ to enter. The **Old Amber** lies behind the back entrance, which you can only reach with HM01 Cut.
@@ -54,7 +54,7 @@ Reward: the **Boulder Badge** (Attack goes up, HM05 Flash outside battle) and **
 @boss[y] ROCKET:42
 @music Music_Routes3
 Route 3 is full of trainers. Heal at the Pokémon Center before Mt. Moon; a man there sells you a **Magikarp** for 500 ¥. It looks useless, but becomes the mighty **Gyarados** at level 20.
-Mt. Moon has Zubat, Geodude, Paras and Clefairy. Important items:
+Mt. Moon has Zubat, Geodude, Paras and Clefairy, and in Yellow also Sandshrew. Important items:
 - Two **Moon Stones**: one lies in plain sight, the second is hidden.
 - Plus TMs, Escape Ropes and more, all in the list below.
 At the end a Super Nerd blocks your way. After beating him you may take one of two fossils: the **Dome Fossil** (Kabuto) or the **Helix Fossil** (Omanyte). Both are revived on Cinnabar Island.
@@ -83,7 +83,7 @@ Route 25 leads east to Bill's house. Bill has accidentally turned himself into a
 @maps CERULEAN_GYM
 @boss MISTY:1
 @badge Cascade Badge
-Misty uses Water. Her Starmie is fast and dangerous: it attacks with BubbleBeam and heals with Recover.
+Misty uses Water. Her Starmie is fast and dangerous: it attacks with BubbleBeam and toughens up with Harden.
 [rb]- Grass and Electric are the best choice: Ivysaur, a Pikachu from Viridian Forest, or an Oddish from Route 24/25 (Red) or Bellsprout (Blue).
 [y]- Pikachu makes short work of her. Watch its HP and use Thundershock.
 Reward: the **Cascade Badge** (Pokémon up to level 30 obey, HM01 Cut outside battle) and **TM11 BubbleBeam**.
@@ -110,8 +110,8 @@ On the second floor your rival meets you before you reach the captain. The capta
 @boss LT_SURGE:1
 @badge Thunder Badge
 Cut down the small tree in front of the gym. Inside you must find two switches in the trash cans: the second one is always right next to the first. Guess wrong and the switches are shuffled again.
-Lt. Surge uses Electric. **Ground** Pokémon are immune: Diglett from Diglett's Cave (Route 11) or Sandshrew are ideal.
-Reward: the **Thunder Badge** (Speed goes up, Fly outside battle) and **TM24 Thunderbolt**.
+Lt. Surge uses Electric. **Ground** Pokémon are immune: Diglett from Diglett's Cave (Route 11) is ideal, in Blue and Yellow Sandshrew too.
+Reward: the **Thunder Badge** (Defense goes up, Fly outside battle) and **TM24 Thunderbolt**.
 [y]> Tip: In Yellow, Officer Jenny in Vermilion City gives you a **Squirtle** after the Thunder Badge.
 
 ## Side Trip: Diglett's Cave and HM05 Flash
@@ -173,7 +173,7 @@ Reward: the **Rainbow Badge** (Pokémon up to level 50 obey, HM04 Strength outsi
 @boss[y] RIVAL2:2, RIVAL2:3, RIVAL2:4, ROCKET:44
 @music Music_PokemonTower
 With the Silph Scope the ghosts turn out to be Gastly, Haunter and Gengar. Channelers attack you on every floor. There is a healing spot on 5F.
-On 6F the ghost of a Marowak mother blocks the way; with the Silph Scope you can battle it and set it free. At the top you rescue Mr. Fuji from Team Rocket. As thanks he gives you the **Poké Flute**.
+On 6F the ghost of a Marowak mother blocks the way; with the Silph Scope you can battle it and set it free. At the top you rescue Mr. Fuji from Team Rocket. As thanks he gives you the **Poké Flute** at his house in Lavender Town.
 [y]At the top, **Jessie and James** wait for a third time.
 > Tip: Normal and Fighting moves don't hit ghosts. In Gen 1 Ghost moves also have no effect on Psychic Pokémon (a programming error).
 
@@ -201,7 +201,7 @@ In the Safari Zone you can only catch with Safari Balls; rocks make Pokémon eas
 @badge Soul Badge
 Koga's gym has invisible walls. Follow the path along the trainers. Koga uses Poison Pokémon with Selfdestruct and Toxic.
 - Psychic and Ground moves are effective. Kadabra or Alakazam make short work of him.
-Reward: the **Soul Badge** (Defense goes up, Surf outside battle) and **TM06 Toxic**.
+Reward: the **Soul Badge** (Speed goes up, Surf outside battle) and **TM06 Toxic**.
 
 ## Saffron City and Silph Co.
 @maps SAFFRON_CITY, SILPH_CO_1F, SILPH_CO_3F, SILPH_CO_5F, SILPH_CO_7F, SILPH_CO_9F, SILPH_CO_11F

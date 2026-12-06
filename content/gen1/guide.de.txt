@@ -34,7 +34,7 @@ Jetzt kannst du im Supermarkt von Vertania City Pokébälle kaufen. Fang auf Rou
 @boss[y] RIVAL1:2
 Westlich von Vertania City liegt Route 22. Hier wartet dein Rivale, wenn du ihn direkt nach dem Pokédex besuchst. Der Kampf ist freiwillig, bringt aber gutes Geld und Erfahrung.
 Im Gras findest du **Nidoran♂** und **Nidoran♀**. Beide sind starke Partner für den Anfang: mit dem Mondstein entwickeln sie sich zu Nidoking und Nidoqueen.
-[y]In Gelb gibt es hier außerdem **Rattfratz**, **Habitak** und **Menki**.
+[y]In Gelb gibt es hier außerdem **Menki**.
 
 ## Route 2 und der Vertania-Wald
 @maps ROUTE_2, VIRIDIAN_FOREST
@@ -51,7 +51,7 @@ Nördlich von Vertania City führt Route 2 in den Vertania-Wald. Im Wald gibt es
 @music Music_Cities1
 Rocko setzt auf Gestein und Boden. Wasser- und Pflanzen-Attacken sind sehr effektiv, Normal-Attacken kaum.
 [rb]- Mit **Bisasam** (Rankenhieb) oder **Schiggy** (Blubber) ist der Kampf leicht.
-[rb]- Mit **Glumanda** trainiere vorher ein Nidoran♂ bis Doppelkick (Level 12) oder fang im Vertania-Wald ein Raupy und entwickle es zu Smettbo (Konfusion).
+[rb]- Mit **Glumanda** fang im Vertania-Wald ein Raupy und entwickle es zu Smettbo (Konfusion ab Level 12). Nidoran♂ lernt Doppelkick in Rot und Blau erst auf Level 43 und hilft hier noch nicht.
 [y]- Pikachus Elektro-Attacken wirken gegen Rockos Kleinstein und Onix gar nicht. Fang ein **Nidoran♂** (Doppelkick ab Level 12) oder ein **Menki** (Karateschlag) auf Route 22, oder entwickle ein Raupy zu Smettbo.
 Belohnung: der **Felsorden** (Angriff steigt, VM05 Blitz außerhalb von Kämpfen) und **TM34 Geduld**.
 > Tipp: Das Museum kostet 50 ¥ Eintritt. Das **Altbernstein** liegt hinter dem Hintereingang, den du erst mit VM01 Zerschneider erreichst.
@@ -61,7 +61,7 @@ Belohnung: der **Felsorden** (Angriff steigt, VM05 Blitz außerhalb von Kämpfen
 @boss[y] ROCKET:42
 @music Music_Routes3
 Route 3 ist voller Trainer. Heile dich im Pokémon-Center vor dem Mondberg; dort verkauft dir ein Mann für 500 ¥ ein **Karpador**. Es wirkt nutzlos, wird aber ab Level 20 zum mächtigen **Garados**.
-Im Mondberg gibt es Zubat, Kleinstein, Sandan und Piepi. Wichtige Gegenstände:
+Im Mondberg gibt es Zubat, Kleinstein, Paras und Piepi, in Gelb außerdem Sandan. Wichtige Gegenstände:
 - Zwei **Mondsteine**: einer liegt sichtbar herum, der zweite ist versteckt.
 - Dazu TMs, Fluchtseile und weitere Items, alle unten in der Liste.
 Am Ende stellt sich dir ein Supernerd in den Weg. Nach dem Sieg darfst du eines von zwei Fossilien nehmen: **Domfossil** (Kabuto) oder **Helixfossil** (Amonitas). Beide werden auf der Zinnoberinsel wiederbelebt.
@@ -90,7 +90,7 @@ Route 25 führt nach Osten zu Bills Haus. Bill hat sich versehentlich in ein Pok
 @maps CERULEAN_GYM
 @boss MISTY:1
 @badge Quellorden
-Misty setzt auf Wasser. Ihr Sterndu ist schnell und gefährlich: es greift mit Blubbstrahl an und heilt sich mit Genesung.
+Misty setzt auf Wasser. Ihr Starmie ist schnell und gefährlich: es greift mit Blubbstrahl an und härtet sich mit Härtner ab.
 [rb]- Pflanze und Elektro sind die beste Wahl: Bisaknosp, Pikachu aus dem Vertania-Wald oder ein Myrapla von Route 24/25 (Rot) bzw. Knofensa (Blau).
 [y]- Pikachu macht hier kurzen Prozess. Achte auf seine Kraftpunkte und benutze Donnerschock.
 Belohnung: der **Quellorden** (Pokémon bis Level 30 gehorchen, VM01 Zerschneider außerhalb von Kämpfen) und **TM11 Blubbstrahl**.
@@ -117,8 +117,8 @@ Im zweiten Stock trifft dich dein Rivale, bevor du zum Kapitän kommst. Der Kapi
 @boss LT_SURGE:1
 @badge Donnerorden
 Der kleine Baum vor der Arena lässt sich mit **Zerschneider** fällen. Drinnen musst du zwei Schalter in den Mülleimern finden: der zweite liegt immer direkt neben dem ersten. Liegst du falsch, werden die Schalter neu verteilt.
-Major Bob setzt auf Elektro. **Boden**-Pokémon sind immun: Digda aus der Digda-Höhle (Route 11) oder Sandan sind ideal.
-Belohnung: der **Donnerorden** (Initiative steigt, Fliegen außerhalb von Kämpfen) und **TM24 Donnerblitz**.
+Major Bob setzt auf Elektro. **Boden**-Pokémon sind immun: Digda aus der Digda-Höhle (Route 11) ist ideal, in Blau und Gelb auch Sandan.
+Belohnung: der **Donnerorden** (Verteidigung steigt, Fliegen außerhalb von Kämpfen) und **TM24 Donnerblitz**.
 [y]> Tipp: In Gelb schenkt dir Officer Rocky in Orania City nach dem Donnerorden ein **Schiggy**.
 
 ## Abstecher: Digda-Höhle und VM05 Blitz
@@ -180,7 +180,7 @@ Belohnung: der **Farborden** (Pokémon bis Level 50 gehorchen, VM04 Stärke auß
 @boss[y] RIVAL2:2, RIVAL2:3, RIVAL2:4, ROCKET:44
 @music Music_PokemonTower
 Mit dem Silph Scope erkennst du die Geister als Nebulak, Alpollo und Gengar. Medien greifen dich auf jedem Stockwerk an. Im fünften Stock ist ein Heilfeld.
-Im sechsten Stock blockiert der Geist einer Tragosso-Mutter den Weg; mit dem Silph Scope kannst du ihn bekämpfen und erlösen. Ganz oben befreist du Mr. Fuji von Team Rocket. Zum Dank schenkt er dir die **Pokéflöte**.
+Im sechsten Stock blockiert der Geist einer Tragosso-Mutter den Weg; mit dem Silph Scope kannst du ihn bekämpfen und erlösen. Ganz oben befreist du Mr. Fuji von Team Rocket. Zum Dank schenkt er dir in seinem Haus in Lavandia die **Pokéflöte**.
 [y]Im siebten Stock warten **Jessie und James** ein drittes Mal.
 > Tipp: Normal- und Kampf-Attacken treffen Geister nicht. In Gen 1 wirken Geist-Attacken außerdem nicht gegen Psycho-Pokémon (ein Programmierfehler).
 
@@ -208,7 +208,7 @@ In der Safari-Zone kannst du nur mit Safaribällen fangen; Steine machen Pokémo
 @badge Seelenorden
 Kogas Arena hat unsichtbare Wände. Folge dem Weg entlang der Trainer. Koga setzt auf Gift-Pokémon mit Selbstzerstörung und Toxin.
 - Psycho- und Boden-Attacken sind effektiv. Kadabra oder Simsala machen hier kurzen Prozess.
-Belohnung: der **Seelenorden** (Verteidigung steigt, Surfer außerhalb von Kämpfen) und **TM06 Toxin**.
+Belohnung: der **Seelenorden** (Initiative steigt, Surfer außerhalb von Kämpfen) und **TM06 Toxin**.
 
 ## Saffronia City und Silph Co.
 @maps SAFFRON_CITY, SILPH_CO_1F, SILPH_CO_3F, SILPH_CO_5F, SILPH_CO_7F, SILPH_CO_9F, SILPH_CO_11F

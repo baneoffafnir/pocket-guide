@@ -1,7 +1,7 @@
 # Handgeschriebene Tipps: "#Nummer Text". Die App zeigt sie nach den automatisch berechneten Tipps.
 #001 Der leichteste Starter: Rocko und Misty sind mit Rankenhieb fast geschenkt. Gegen Erika, Koga und Pyro wird es dafür zäh.
 #001 Bisaflor lernt Schlafpuder und Rasierblatt, das in Gen 1 sehr oft kritisch trifft.
-#004 Der schwerste Start: gegen Rocko und Misty brauchst du Hilfe (Nidoran♂ mit Doppelkick, Smettbo mit Konfusion, Pikachu).
+#004 Der schwerste Start: gegen Rocko und Misty brauchst du Hilfe (Smettbo mit Konfusion, Pikachu; in Gelb auch Nidoran♂ mit Doppelkick).
 #006 Glurak lernt keine Flug-Attacke von selbst. Mit VM02 Fliegen und TM03 Schwerttanz wird es vielseitig.
 #007 Solider Allrounder: Wasser-Attacken sind gegen Rocko, Pyro und Giovanni stark. Turtok lernt Surfer und Eisstrahl.
 #010 Raupy wird schon auf Level 10 zu Smettbo: früh Konfusion, Schlafpuder, Stachelspore und Giftpuder.
@@ -9,20 +9,20 @@
 #025 In Gelb weigert sich dein Pikachu, sich mit dem Donnerstein zu entwickeln. Es folgt dir und zeigt seine Laune.
 #025 Pikachu ist schnell, aber zerbrechlich. TM Donnerblitz (Major Bob) und Donnerwelle machen es zum Kontrollspezialisten.
 #026 Raichu gibt es in Gelb nur per Tausch.
-#029 Nidoran♀ und Nidoran♂ entwickeln sich auf Level 16 und mit dem Mondstein weiter. Entwickle mit dem Stein erst, wenn Doppelkick und Hornattacke sitzen.
-#032 Nidoran♂ lernt auf Level 12 Doppelkick: ein Retter gegen Rocko für Glumanda- und Pikachu-Spieler.
-#034 Nidoking lernt per TM Erdbeben, Donnerblitz, Eisstrahl, Blizzard und Surfer: einer der vielseitigsten Angreifer der Gen 1.
+#029 Nidoran♀ und Nidoran♂ entwickeln sich auf Level 16 und mit dem Mondstein weiter. In Gelb lernen sie Doppelkick schon auf Level 12, in Rot und Blau erst auf Level 43: Entwickle dort lieber früh mit dem Stein.
+#032 In Gelb lernt Nidoran♂ auf Level 12 Doppelkick: ein Retter gegen Rocko für Pikachu-Spieler. In Rot und Blau kommt Doppelkick erst auf Level 43.
+#034 Nidoking lernt per TM Erdbeben, Donnerblitz, Eisstrahl und Blizzard, per VM Surfer: einer der vielseitigsten Angreifer der Gen 1.
 #035 Piepi gibt es im Mondberg. Mit Mondstein wird es zu Pixi, das per TM fast alles lernen kann.
-#039 Pummeluff findest du auf Route 3. Gesang schläfert Gegner ein, der Fehlschlag ist aber hoch.
+#039 Pummeluff findest du in Rot und Blau auf Route 3, in Gelb auf den Routen 5 bis 8. Gesang schläfert Gegner ein, der Fehlschlag ist aber hoch.
 #052 Mauzi und Zahltag bringen nach dem Kampf extra Geld. Snobilikat mit Schlitzer trifft fast immer kritisch.
-#054 Enton lernt per VM Surfer, per TM Eisstrahl und auf Level 36 Konfusion. Es lebt in den Seeschauminseln.
+#054 Enton lernt per VM Surfer, per TM Eisstrahl und auf Level 36 Konfusion. In Rot und Blau lebt es unter anderem bei Azuria City und in den Seeschauminseln, in Gelb auf Route 6.
 #056 Menki gibt es in Gelb auf Route 22: mit Karateschlag ein starker Helfer gegen Rocko.
 #063 Abra kennt nur Teleport. Wechsel es im Kampf ein, damit es Erfahrung bekommt. Ab Level 16 ist Kadabra mit Psycho-Attacken ein Monster.
 #064 Kadabra entwickelt sich nur durch Tausch zu Simsala. Auch ohne Tausch dominiert es mit Psychokinese.
 #065 Simsala ist eines der stärksten Pokémon der Gen 1: Psycho-Attacken treffen fast alles, und kaum etwas trifft es effektiv.
 #066 Machollo lernt früh Karateschlag; Machomei braucht einen Tausch.
 #074 Kleinstein findest du im Mondberg. Gegen Major Bob ist es immun gegen Elektro-Attacken.
-#079 Flegmon lernt Psychokinese und per TM Surfer. Amnesie verdoppelt den Spezial-Wert: in Gen 1 also Angriff und Abwehr zugleich.
+#079 Flegmon lernt Psychokinese (TM29) und per VM Surfer. Amnesie verdoppelt den Spezial-Wert: in Gen 1 also Angriff und Abwehr zugleich.
 #081 Magnetilo gibt es im Kraftwerk. In Gen 1 ist es reiner Elektro-Typ.
 #092 Nebulak im Pokémon-Turm: Geist-Attacken wirken in Gen 1 nicht gegen Psycho (Fehler im Spiel), aber Nachtnebel ist stark.
 #094 Gengar gibt es nur per Tausch. Hypnose plus Traumfresser ist ein klassisches Duo.
@@ -37,7 +37,7 @@
 #129 Ein Karpador verkauft dir der Mann im Pokémon-Center am Mondberg für 500 ¥. Durchhalten: ab Level 20 wird es zu Garados.
 #130 Garados lernt in Gen 1 per Level keine Wasser-Attacke außer Hydropumpe; gib ihm per VM Surfer.
 #131 Lapras schenkt dir ein Angestellter in Silph Co. (7. Stock). Surfer, Eisstrahl und Bodyslam: ideal gegen Siegfried.
-#132 Ditto kopiert den Gegner mit Wandler. Es lebt auf Route 13 bis 15, Route 23 und in der Azuria-Höhle.
+#132 Ditto kopiert den Gegner mit Wandler. Es lebt in Rot und Blau auf Route 13 bis 15, Route 23 und in der Azuria-Höhle, in Gelb im Keller des Pokémon-Hauses und in der Azuria-Höhle.
 #133 Evoli liegt in Prismania City in der Villa auf dem Dach (Hintereingang). Entscheide dich mit einem Stein für Aquana, Blitza oder Flamara.
 #135 Blitza ist das schnellste der Evoli-Entwicklungen; Doppelkick wirkt gegen Gestein.
 #137 Porygon gibt es nur in der Spielhalle von Prismania City.
