@@ -1,7 +1,8 @@
 # PockétGuide: notes for Claude
 
 Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
-battle helper, edition differences. Designed to look and feel like a Pokédex. Gen 1 (Red, Blue, Yellow) is done.
+battle helper, edition differences. Designed to look and feel like a Pokédex. Red, Blue, Yellow and FireRed/LeafGreen
+are done.
 `assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
@@ -14,8 +15,12 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 - `./build.sh data` regenerates `assets/data/gen1.{de,en}.json` (tools/gen1.py, including `items`: every item the
   games hand out, per edition, from item balls, hidden items, marts, `GiveItem`/Oak's aide scripts, prizes, vending), `types.json` (tools/types.py) and
   `world.json` (tools/kanto.py). The first run downloads pinned pret/PokeAPI sources into `.build/cache`. Commit the regenerated JSON. The output
-  is reproducible: unchanged sources give an identical diff.
+  is reproducible: unchanged sources give an identical diff. tools/frlg.py builds `frlg.{de,en}.json` the same way from
+  pret/pokefirered (C/JSON sources, `#if defined(FIRERED)`/`.ifdef` filtered per version) plus `world` (region map:
+  maps placed by their connections both ways, Sevii groups where the game's Town Map puts them, tilesets, object
+  pictures). It validates chapter maps, bosses and music against the sources.
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
+  test/GbaCheck converts all 347 FireRed songs and checks that effects and cries end silent.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).
   The app has no self-updater: the owner updates with Obtainium from GitHub releases.
 - From 0.1.4 on, new work is released and tested only as dev builds first; a proper release (`./build.sh release`)
@@ -45,25 +50,32 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   them, so an effect never takes a channel from the music (`./build.sh test` checks this). The effects engine is
   `effectsOnly`: a channel is cut when its effect ends (no music takes it back), and `GbApu` honours NR30, so no
   note hangs on (`./build.sh test` checks every effect and cry ends silent). `Sound.holdMusic()` pauses the music
-  in place while an entry's cry or jingle plays (MonScreen, ItemScreen).
+  in place while an entry's cry or jingle plays (MonScreen, ItemScreen). `Mp2k` rebuilds the GBA driver (m4a) of
+  pokefirered: MIDI songs converted like mid2agb, voice groups, samples mixed at 13379 Hz with m4a's envelopes and
+  reverb, CGB channels. Songs named `mus_*` play there; on FireRed/LeafGreen pages (`Sound.gba(true)`, set by
+  MainActivity.focus) Red/Blue labels the pages use are mapped to FireRed songs/effects, cries are the WAVs.
+  `core/io/Png` reads indexed PNGs as colour indices plus JASC palettes.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
-- `data`: `Data` (JSON, type charts of all eras), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
+- `data`: `Data` (JSON, type charts of all eras; one pack per game group, gen1 and frlg, picked by `use(game)` in
+  MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
-  repo URLs), `World` (the region map, see below).
+  repo URLs), `World` (the region map, see below), `GbaMaps` (FireRed/LeafGreen maps from layouts, metatiles and
+  indexed tilesets; used by World and MapArt). Pret sides: rb, y, frlg (pokefirered, 8.6 MB, keeps sound, tilesets,
+  layouts, Pokémon/trainer/object pictures).
 - `Sprites` kinds: `HD` (512 px HOME renders, the Pokédex entry), `THUMB` (same file at 256 px: Dex list, tiles,
   game page; `HD` starts from a cached `THUMB` so the entry opens seamlessly), `STATIC`/`ANIM` (fallbacks), `ART`
   (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret). One look everywhere: no pixel sprites in lists.
   `Sprites.item(view, slug, hd)` loads item pictures (PokeAPI Dream World artwork, else the bag icon scaled up
   crisply); TMs/HMs are `Disc` drawables in their move's type colour (`ItemScreen.picture`).
   `Sprites.cover(view, name)` loads edition box art from libretro-thumbnails (pinned commit) by its libretro name
-  (`"cover"` in `games.json`, per language).
+  (`"cover"` in `games.json`, per language; `gba:` prefix for the GBA set). `GBA`/`GBA_SHINY` are FireRed sprites.
 - `ui`: `MainActivity` draws the Pokédex (shell, lens, LEDs, LCD title, display, keys; landscape layout for the
   Retroid Pocket Duo), runs immersive fullscreen (`immersive()`, re-applied on focus) and stacks `Screen`s with
   transitions. `relaunch()` (language switch) uses `recreate()`: the activity is `singleTask`. `frameRate()`
   requests the display's fastest mode when `Prefs.highFps` is on (Settings, "Hohe Bildrate").
 - `Splash`: lid halves sized in `onMeasure`; `open(prepare, after)` builds the home page right before the lid opens.
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
-  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`), `Lens`, `Disc` (TM/HM), `Grid` (display
+  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`; `gba(true)` draws a GBA module lying on its side), `Lens`, `Disc` (TM/HM), `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
   sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
@@ -90,7 +102,8 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   drawn by `Ring` as a tinted bezel band centred on the pictures, ticks on its outer edge; no rotation, text stays
   level), rows have no cards, the trade/event tag follows the number;
   higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
-- Region map: Kanto as in Red/Blue and Yellow (not FireRed/LeafGreen, whose maps are all redrawn and larger).
+- Region map: Kanto as in Red/Blue and Yellow (world.json); FireRed/LeafGreen have their own world in the frlg pack
+  (Kanto plus the Sevii Islands, the view starts on Kanto). For Red/Blue:
   `tools/kanto.py` walks pokered's map connections from Pallet Town and writes positions and sizes in steps (16 px,
   a block is 2×2 steps), the .blk/.bst/tileset paths, the tile animation and the Super Game Boy palette of each map
   (`SetPal_Overworld` rules; both games' `sgb_palettes.asm`) to `assets/data/world.json`, plus `dungeons` (floors of
@@ -101,8 +114,9 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   4 to 12 px per step (rendered ahead from 2.5 px, overview fills gaps), draws the animated steps, flings, and
   `flyTo()` follows van Wijk/Nuij. No allocations in `onDraw`. `RegionScreen` places dungeons by a least-squares fit
   from Town Map coordinates; `DungeonScreen` shows a place's floors.
-- `content/gen1`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format at the top of
-  `guide.de.txt`; `[rb]`/`[y]` prefixes per game), `games.json` with `{"de","en"}` texts, `gifts.json`.
+- `content/gen1`, `content/frlg`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format
+  at the top of `guide.de.txt`; `[rb]`/`[y]`/`[fr]`/`[lg]` prefixes per game), `games.json` with `{"de","en"}` texts,
+  `gifts.json`. German FireRed texts use the game's names (Sevii Eilande, Eiland Eins); check facts in the pret scripts.
   `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
   trainer ids and computes `have`/`missing`/`only` per edition.
 
