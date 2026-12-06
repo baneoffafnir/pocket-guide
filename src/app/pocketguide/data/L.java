@@ -8,13 +8,22 @@ import org.json.JSONObject;
  * are used; data files exist once per language (gen1.de.json, gen1.en.json).
  */
 public final class L {
-    private static String lang = "de";
+    private static String lang = "en";
 
     private L() {}
 
+    /**
+     * A fresh install starts in English; the language picked in Settings is stored and kept across updates.
+     * Installs from before 0.1.5 never stored one: they keep the language they showed (the system's) by storing it now.
+     */
     public static void init(Context c) {
-        String saved = Prefs.of(c).getString("lang", null);
-        if (saved == null) saved = java.util.Locale.getDefault().getLanguage().equals("de") ? "de" : "en";
+        android.content.SharedPreferences p = Prefs.of(c);
+        String saved = p.getString("lang", null);
+        if (saved == null) {
+            boolean used = !p.getAll().isEmpty();
+            saved = used && java.util.Locale.getDefault().getLanguage().equals("de") ? "de" : "en";
+            p.edit().putString("lang", saved).apply();
+        }
         lang = saved;
     }
 
