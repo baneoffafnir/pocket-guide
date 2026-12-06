@@ -83,7 +83,7 @@ public final class GameScreen extends Screen {
         col.addView(hero);
 
         LinearLayout r1 = Ui.row(a), r2 = Ui.row(a);
-        r1.addView(big(Glyph.DEX, "Pokédex", 0xFF2A75FF, Section.DEX), Ui.margins(Ui.lp(0, dp(104), 1), 0, 0, dp(5), 0));
+        r1.addView(big(Glyph.DEX, "Pokédex/Items", 0xFF2A75FF, Section.DEX), Ui.margins(Ui.lp(0, dp(104), 1), 0, 0, dp(5), 0));
         r1.addView(big(Glyph.GUIDE, L.t("Lösung", "Walkthrough"), 0xFFFFCB05, Section.GUIDE), Ui.margins(Ui.lp(0, dp(104), 1), dp(5), 0, 0, 0));
         r2.addView(big(Glyph.MAP, L.t("Karte", "Map"), 0xFF3DDC84, Section.MAP), Ui.margins(Ui.lp(0, dp(104), 1), 0, 0, dp(5), 0));
         r2.addView(big(Glyph.BATTLE, L.t("Kampf", "Battle"), 0xFFFF7A1A, Section.BATTLE), Ui.margins(Ui.lp(0, dp(104), 1), dp(5), 0, 0, 0));
