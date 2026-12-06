@@ -124,7 +124,8 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 
 - Red shell, white display. Colors come from `Ui`: `SCREEN`/`PANEL`/`LINE` (light), `TEXT`/`DIM`/`FAINT` (dark ink),
   `HI` (gold-brown) and `TEAL` for small pixel labels on white (never `GOLD`/`CYAN` as text), `KEY` for neutral keys.
-  `Ui.panel(c, tint)` gives a tinted card. Dark colors only on the shell (lid, deck, settings key).
+  `Ui.panel(c, tint)` gives a tinted card. Pixel-font labels are at least `Ui.TAG` (7 sp; `Ui.label` enforces it), section
+  labels `Ui.LABEL` (8 sp); `FAINT` keeps 4.5:1 on the display, so it may be text. Dark colors only on the shell (lid, deck, settings key).
 - No sideways scrolling anywhere: no `HorizontalScrollView`. Wrap with `Flow`, `Page.grid`/`rows`, a fitted row of
   equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) is the only
   exception.
