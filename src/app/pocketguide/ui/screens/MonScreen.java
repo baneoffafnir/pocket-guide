@@ -631,11 +631,15 @@ public final class MonScreen extends Screen {
         for (int i = 0; i < games.length(); i++) {
             JSONObject g = games.optJSONObject(i);
             boolean has = d.has(g.optString("id"), no);
+            // event Pokémon: the game has a place for them, but only an event ticket or a distribution gets you there
+            boolean event = !has && d.event(no);
             int c = Data.color(g.optString("color"));
-            TextView t = Ui.text(a, (has ? "✓ " : "✗ ") + g.optString("short"), 14, has ? Ui.ink(c) : Ui.FAINT, Ui.BLACK);
+            TextView t = Ui.text(a, (has ? "✓ " : event ? "★ " : "✗ ") + g.optString("short") + (event ? L.t(" · Event", " · event") : ""), 14,
+                has ? Ui.ink(c) : event ? Ui.darker(c, 0.3f) : Ui.FAINT, Ui.BLACK);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(10), 0, dp(10));
-            t.setBackground(has ? Ui.outline(c, Ui.darker(c, 0.5f), dp(2), dp(8)) : Ui.outline(0, 0x22000000, dp(1.5f), dp(8)));
+            t.setBackground(has ? Ui.outline(c, Ui.darker(c, 0.5f), dp(2), dp(8))
+                : event ? Ui.outline(Ui.alpha(c, 0.12f), Ui.alpha(c, 0.6f), dp(1.5f), dp(8)) : Ui.outline(0, 0x22000000, dp(1.5f), dp(8)));
             r.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(3), 0, dp(3), 0));
         }
         av.addView(r);
@@ -643,7 +647,10 @@ public final class MonScreen extends Screen {
         LinearLayout c = card(L.t("Fundorte in ", "Locations in ") + d.game(game).optString("short"));
         JSONArray list = m.optJSONObject("loc") == null ? null : m.optJSONObject("loc").optJSONArray(game);
         if (list == null || list.length() == 0) {
+            JSONArray breed = m.optJSONArray("breed");
             String why = m.has("from") ? L.t("Entwickle ", "Evolve ") + d.name(m.optInt("from")) + L.t(" oder tausche mit einer anderen Edition.", " or trade with another edition.")
+                : breed != null && breed.length() > 0 && d.has(game, no) ? L.t("Schlüpft aus einem Ei: Gib ", "Hatches from an Egg: leave ") + parents(breed)
+                    + L.t(" mit einem passenden Partner (z. B. Ditto) in die Pension auf Eiland Vier.", " with a fitting partner (e.g. Ditto) at the Day Care on Four Island.")
                 : L.t("Nur per Tausch mit einer anderen Edition.", "Only by trading with another edition.");
             if (d.event(no)) why = d.name(no) + L.t(" gab es nur auf offiziellen Events.", " was only given out at official events.");
             c.addView(Ui.body(a, why));
@@ -655,6 +662,17 @@ public final class MonScreen extends Screen {
             c.addView(show, Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
         }
         tabBox.addView(c);
+    }
+
+    /** "Kicklee oder Nockchan": the Pokémon of this edition that lay the egg. */
+    private String parents(JSONArray nos) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < nos.length(); i++) {
+            if (!Data.get().has(game, nos.optInt(i))) continue;
+            if (b.length() > 0) b.append(L.t(" oder ", " or "));
+            b.append(Data.get().name(nos.optInt(i)));
+        }
+        return b.toString();
     }
 
     private View locRow(JSONObject e) {

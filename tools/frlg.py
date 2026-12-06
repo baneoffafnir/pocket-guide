@@ -714,6 +714,9 @@ def build():
         if p["no"] in pre and pre[p["no"]] in by_no:
             p["from"] = pre[p["no"]]
         p["evo"] = [e for e in p["evo"] if e["to"] in by_no]
+        if "from" not in p and not any(locs[v].get(p["no"]) for v in VERSIONS) and p["evo"]:
+            # a baby that only hatches from an egg: the Pokémon to leave at the Day Care
+            p["breed"] = sorted({e["to"] for e in p["evo"] if any(locs[v].get(e["to"]) for v in VERSIONS)})
 
     loc_maps = set()
     for v in VERSIONS:
