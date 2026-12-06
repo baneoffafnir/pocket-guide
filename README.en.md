@@ -32,7 +32,7 @@
 
 ## What's new in 0.1.5?
 
-- **FireRed and LeafGreen:** both Game Boy Advance editions are fully in, as GBA modules with their original box art. A Pokédex of 227 Pokémon (Kanto, the Johto Pokémon of the Sevii Islands, breeding and events) with abilities, Gen 3 stats, gender, egg groups, tutor and egg moves and the original sprites (normal and shiny); 196 items with every place to get them; a 37-chapter walkthrough up to the Sevii Islands and Mewtwo; 474 trainers with teams and pictures; a region map of Kanto and the Sevii Islands built from the GBA maps; the differences between both editions.
+- **FireRed and LeafGreen:** both Game Boy Advance editions are fully in, as GBA modules with their original box art. A Pokédex of 227 Pokémon (Kanto, the Johto Pokémon of the Sevii Islands, breeding and events) with abilities, Gen 3 stats, gender, egg groups, tutor and egg moves and the original sprites (normal and shiny); 196 items with every place to get them; a 39-chapter walkthrough up to the Sevii Islands and Mewtwo, plus every move tutor and the event islands; hand-written tips for single Pokémon; 474 trainers with teams and pictures; a region map of Kanto and the Sevii Islands built from the GBA maps; the differences between both editions.
 - **GBA sound:** music, sound effects and cries of FireRed and LeafGreen play through a recreated Game Boy Advance sound driver with the original samples. The jukebox has its own FireRed/LeafGreen list.
 - **Items in the Pokédex:** a switch at the top of the dial changes between Pokémon and items. It lists all 125 items Red, Blue and Yellow hand out: balls, medicine, battle items, stones, key items, every HM and TM. Filter by category, search by name or TM number. Every item has its own page with picture, the game's jingle, description, price and every place to get it in the edition (on the ground, hidden, in a shop, as a gift, at the Game Corner, from a vending machine). TMs show their move and every Pokémon that learns it, stones the Pokémon they evolve.
 - **Edition differences for items:** "≠ Yellow" or "≠ Red/Blue" marks items the other edition hands out elsewhere. On the item page, places only your edition has are marked, and below is what the other editions have instead.
@@ -47,6 +47,8 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - **0.1.5:** 22 moves (e.g. Rage, Egg Bomb, Bide) showed the later games' note "This move can't be used" in the Pokédex instead of their description.
 - **0.1.5:** swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
 - **0.1.5:** opening an entry from the Pokédex search left the keyboard open.
+- **0.1.5:** some small labels were tiny and too faint; they are larger and have more contrast now.
+- **0.1.5:** tips corrected: Charizard learns no Flying move by itself, Surf is an HM.
 - **0.1.5:** FireRed and LeafGreen were listed under Hoenn and Let's Go under Alola although all are set in Kanto; the same went for the other remakes.
 
 ## Features
@@ -58,7 +60,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 | 📕 **Pokédex** | All Pokémon of the edition (151 in Red/Blue/Yellow, 227 in FireRed/LeafGreen) on a wheel like on a smartwatch, clicking as it turns, with search and type filter. Every entry with a sharp 3D picture and its original cry: stats, moves (level, TM/HM, Yellow separately), evolutions, weaknesses, locations per edition, original sprites and tips; in FireRed/LeafGreen also abilities, gender, egg groups, tutor and egg moves. Swipe to page. |
 | 🎒 **Items** | All items of the edition (125 or 196) on the same wheel, with category filter, search, price, jingle and every place to get them; differences between the editions are marked. TMs show who learns them. |
 | 🔀 **Differences** | Per edition the Pokémon missing there and which editions have them, plus what is special about Yellow. |
-| 🗺️ **Walkthrough** | 32 chapters (Red/Blue/Yellow) or 37 chapters up to the Sevii Islands (FireRed/LeafGreen), from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
+| 🗺️ **Walkthrough** | 32 chapters (Red/Blue/Yellow) or 39 chapters up to the Sevii Islands (FireRed/LeafGreen), from Pallet Town to Mewtwo. Every map is drawn from the original data, with trainers, items and hidden items, plus bosses with their teams and the wild Pokémon of each map. Progress and badges are saved. |
 | 🧭 **Region map** | All of Kanto to zoom, in FireRed/LeafGreen with the Sevii Islands: a modern overview with towns, routes, dungeons and the eight gyms that turns into the edition's original map in its Super Game Boy colours with moving water (or the GBA maps) as you zoom in, plus every dungeon floor by floor. Type a Pokémon's name and its locations pulse. |
 | ⚔️ **Battle helper** | A type mind map: which type beats which? With the type charts of Gen 1, Gen 2 to 5 and Gen 6 onwards. Counters for a Pokémon are in its Pokédex entry. |
 | 🔊 **Original music** | Music, sound effects and cries play through recreated Game Boy and Game Boy Advance sound engines, with a jukebox by edition. Music and effects don't get in each other's way, and each can be switched off. |
