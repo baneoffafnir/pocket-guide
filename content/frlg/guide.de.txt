@@ -147,7 +147,7 @@ Danach liegt das **Silph Scope** auf dem Boden. Damit erkennst du die Geister im
 @boss RIVAL_POKEMON_TOWER_SQUIRTLE, RIVAL_POKEMON_TOWER_BULBASAUR, RIVAL_POKEMON_TOWER_CHARMANDER
 @music mus_poke_tower
 Im ersten Obergeschoss wartet Blau. Weiter oben werden die Medien von Geistern beherrscht. Mit dem Silph Scope siehst du, dass die Geister Nebulak und Alpollo sind.
-In der fünften Etage stellt sich dir der Geist einer Tragosso-Mutter in den Weg. Mit dem Silph Scope erkennst du sie als Knogga. Sie lässt sich nicht fangen, findet aber ihren Frieden.
+Im 5. Obergeschoss stellt sich dir der Geist einer Tragosso-Mutter in den Weg. Mit dem Silph Scope erkennst du sie als Knogga. Sie lässt sich nicht fangen, findet aber ihren Frieden.
 Ganz oben halten Rocket-Rüpel Mr. Fuji fest. Befreie ihn, dann schenkt er dir in seinem Haus die **Pokéflöte**: Sie weckt die schlafenden Relaxo.
 > Tipp: Geist-Pokémon sind gegen Normal- und Kampf-Attacken immun. Unlicht-Attacken (z. B. Biss) sind sehr effektiv.
 

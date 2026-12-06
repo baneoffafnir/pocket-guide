@@ -960,8 +960,8 @@ def world_data(tree, maps_raw, layouts, maps, section_name):
     out = {c for c, m in maps_raw.items() if m["map_type"] in OUTDOOR and not c.startswith("PROTOTYPE")}
     size = {c: (layouts[maps_raw[c]["layout"]]["width"], layouts[maps_raw[c]["layout"]]["height"]) for c in maps_raw}
     # connections both ways (a map may list only one side)
-    adj = {c: [] for c in out}
-    for a in out:
+    adj = {c: [] for c in sorted(out)}
+    for a in sorted(out):   # a fixed order: placement must not depend on the hash seed
         for con in maps_raw[a].get("connections") or []:
             b, d, o = con["map"][4:], con["direction"], int(con["offset"])
             if b in out and d in ("up", "down", "left", "right"):
