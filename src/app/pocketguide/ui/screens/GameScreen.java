@@ -98,7 +98,7 @@ public final class GameScreen extends Screen {
         List<View> tiles = new ArrayList<View>();
         for (int n : list(g.optJSONArray("missing"))) tiles.add(missing(n));
         Page.grid(a, col, tiles, Page.columns(a, 102), 8);
-        JSONArray diffs = Data.get().gen1.optJSONObject("games").optJSONArray("differences");
+        JSONArray diffs = Data.get().pack(game).optJSONObject("games").optJSONArray("differences");
         for (int i = 0; diffs != null && i < diffs.length(); i++) {
             JSONObject x = diffs.optJSONObject(i);
             if (!x.optJSONArray("games").toString().contains("\"" + game + "\"")) continue;
@@ -133,7 +133,7 @@ public final class GameScreen extends Screen {
             if (o.optString("id").equals(game) || !Data.get().has(o.optString("id"), n)) continue;
             chips.addView(chip(o.optString("short"), Data.color(o.optString("color"))), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(3)));
         }
-        if (chips.getChildCount() == 0) chips.addView(chip(n == 151 ? "EVENT" : L.t("Tausch", "Trade"), Ui.FAINT));
+        if (chips.getChildCount() == 0) chips.addView(chip(Data.get().event(n) ? "EVENT" : L.t("Tausch", "Trade"), Ui.FAINT));
         FrameLayout.LayoutParams lp = Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.TOP | Gravity.END);
         lp.setMargins(0, dp(5), dp(5), 0);
         f.addView(chips, lp);

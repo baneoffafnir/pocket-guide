@@ -437,7 +437,7 @@ public final class DexScreen extends Screen {
             wheel.post(new Runnable() { @Override public void run() { bend(); } });
             return;
         }
-        for (int n = 1; n <= d.count(); n++) {
+        for (int n : d.nos()) {
             JSONObject m = d.mon(n);
             if (type != null && !m.optJSONArray("types").toString().contains("\"" + type + "\"")) continue;
             if (!query.isEmpty()) {
@@ -563,7 +563,7 @@ public final class DexScreen extends Screen {
             types.setText(sb);
             boolean has = Data.get().has(game, n);
             badge.setVisibility(has ? View.GONE : View.VISIBLE);
-            badge.setText(n == 151 ? "EVENT" : L.t("TAUSCH", "TRADE"));
+            badge.setText(Data.get().event(n) ? "EVENT" : L.t("TAUSCH", "TRADE"));
             Sprites.into(img, n, Sprites.Kind.THUMB);
             focus(0f);
         }

@@ -14,18 +14,40 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Everything in assets/data: the generations, the type charts of all eras, and the facts of a generation in the
- * current language (built by tools/gen1.py).
+ * Everything in assets/data: the generations, the type charts of all eras, and one pack per group of games in the
+ * current language: gen1 (Red, Blue, Yellow; built by tools/gen1.py) and frlg (FireRed, LeafGreen; tools/frlg.py).
+ * Both packs have the same shape. The pages of a game read the pack of that game: {@link #use(String)} picks it
+ * (MainActivity calls it before a page of a game is built or shown again); methods without a game read that pack.
  */
 public final class Data {
     private static Data instance;
 
     public final JSONArray generations;
-    public final JSONObject gen1, types;
-    private final JSONObject[] mons;
-    private final Map<Integer, JSONObject> moves = new HashMap<Integer, JSONObject>();
+    public final JSONObject types;
+    private final Map<String, Pack> packs = new java.util.LinkedHashMap<String, Pack>();
+    private final Map<String, Pack> byGame = new HashMap<String, Pack>();
+    private Pack cur;
     private final Map<String, JSONObject> typeInfo = new HashMap<String, JSONObject>();
-    private final Map<String, Map<String, List<JSONObject>>> wild = new HashMap<String, Map<String, List<JSONObject>>>();
+
+    /** One data file: its Pokémon by number, its moves by id, and the wild Pokémon per game and map (built lazily). */
+    private static final class Pack {
+        final String id;
+        final JSONObject json;
+        final Map<Integer, JSONObject> mons = new java.util.TreeMap<Integer, JSONObject>();
+        final int[] nos;
+        final Map<Integer, JSONObject> moves = new HashMap<Integer, JSONObject>();
+        final Map<String, Map<String, List<JSONObject>>> wild = new HashMap<String, Map<String, List<JSONObject>>>();
+
+        Pack(String id, JSONObject json) throws JSONException {
+            this.id = id;
+            this.json = json;
+            JSONArray p = json.getJSONArray("pokemon");
+            nos = new int[p.length()];
+            for (int i = 0; i < p.length(); i++) { mons.put(p.getJSONObject(i).getInt("no"), p.getJSONObject(i)); nos[i] = p.getJSONObject(i).getInt("no"); }
+            JSONArray m = json.getJSONArray("moves");
+            for (int i = 0; i < m.length(); i++) moves.put(m.getJSONObject(i).getInt("id"), m.getJSONObject(i));
+        }
+    }
 
     public static synchronized Data load(Context c) throws IOException, JSONException {
         if (instance == null) instance = new Data(c);
@@ -39,16 +61,38 @@ public final class Data {
 
     private Data(Context c) throws IOException, JSONException {
         generations = new JSONArray(read(c, "data/generations.json"));
-        gen1 = new JSONObject(read(c, "data/gen1." + L.lang() + ".json"));
         types = new JSONObject(read(c, "data/types.json"));
-        JSONArray p = gen1.getJSONArray("pokemon");
-        mons = new JSONObject[p.length() + 1];
-        for (int i = 0; i < p.length(); i++) mons[i + 1] = p.getJSONObject(i);
-        JSONArray m = gen1.getJSONArray("moves");
-        for (int i = 0; i < m.length(); i++) moves.put(m.getJSONObject(i).getInt("id"), m.getJSONObject(i));
+        for (String id : new String[]{"gen1", "frlg"}) {
+            Pack p = new Pack(id, new JSONObject(read(c, "data/" + id + "." + L.lang() + ".json")));
+            packs.put(id, p);
+            JSONArray gs = p.json.optJSONObject("games").optJSONArray("games");
+            for (int i = 0; i < gs.length(); i++) byGame.put(gs.getJSONObject(i).getString("id"), p);
+        }
+        cur = packs.get("gen1");
         JSONArray t = types.getJSONArray("types");
         for (int i = 0; i < t.length(); i++) typeInfo.put(t.getJSONObject(i).getString("id"), t.getJSONObject(i));
     }
+
+    /** Selects the pack of a game for the methods without a game parameter. Unknown games keep the current one. */
+    public void use(String game) {
+        Pack p = game == null ? null : byGame.get(game);
+        if (p != null) cur = p;
+    }
+
+    /** The data file of the current pack (gen1 or frlg). */
+    public JSONObject pack() { return cur.json; }
+
+    /** The data file a game belongs to. */
+    public JSONObject pack(String game) { Pack p = byGame.get(game); return p == null ? cur.json : p.json; }
+
+    /** The generation of the current pack: 1 (Red, Blue, Yellow) or 3 (FireRed, LeafGreen). */
+    public int gen() { return cur.json.optInt("gen", 1); }
+
+    /** The generation of a game's pack. */
+    public int gen(String game) { return pack(game).optInt("gen", 1); }
+
+    /** The type chart era of the current pack ("1" or "2"). */
+    public String eraId() { return gen() >= 2 ? "2" : "1"; }
 
     static String read(Context c, String path) throws IOException {
         try (InputStream in = c.getAssets().open(path)) {
@@ -63,9 +107,29 @@ public final class Data {
 
     // ------------------------------------------------------------------------------------------------- Pokémon
 
-    public int count() { return mons.length - 1; }
+    /** How many Pokémon the current pack has. */
+    public int count() { return cur.nos.length; }
 
-    public JSONObject mon(int no) { return no > 0 && no < mons.length ? mons[no] : null; }
+    /** The national numbers of the current pack's Pokémon, in order (FireRed/LeafGreen skips Hoenn). */
+    public int[] nos() { return cur.nos; }
+
+    public JSONObject mon(int no) { return cur.mons.get(no); }
+
+    /** Every Pokémon number of all packs, in order: for downloading all pictures. */
+    public int[] allNos() {
+        java.util.TreeSet<Integer> s = new java.util.TreeSet<Integer>();
+        for (Pack p : packs.values()) for (int n : p.nos) s.add(n);
+        int[] out = new int[s.size()];
+        int i = 0;
+        for (int n : s) out[i++] = n;
+        return out;
+    }
+
+    /** Only from official events (Mew; in FireRed/LeafGreen also Lugia, Ho-Oh, Deoxys)? */
+    public boolean event(int no) { JSONObject m = mon(no); return m != null && (m.optBoolean("event") || gen() == 1 && no == 151); }
+
+    /** Does the current pack know this Pokémon? */
+    public boolean hasMon(int no) { return cur.mons.containsKey(no); }
 
     public String name(int no) { JSONObject m = mon(no); return m == null ? "?" : m.optString("name"); }
 
@@ -73,22 +137,28 @@ public final class Data {
 
     public int primaryColor(int no) { return typeColor(monTypes(no).optString(0)); }
 
-    public JSONObject move(int id) { return moves.get(id); }
+    public JSONObject move(int id) { return cur.moves.get(id); }
 
     public JSONObject moveByTm(String tm) {
-        for (JSONObject m : moves.values()) if (tm.equals(m.optString("tm"))) return m;
+        for (JSONObject m : cur.moves.values()) if (tm.equals(m.optString("tm"))) return m;
         return null;
     }
 
-    /** Learnset of a Pokémon for a game: Yellow has its own where it differs. */
+    /** The key of a game's own learnset where it differs from its twin's: "y" (Yellow), "lg" (LeafGreen). */
+    private static String own(String game) { return "yellow".equals(game) ? "y" : "leafgreen".equals(game) ? "lg" : ""; }
+
+    /** The key of the shared learnset: "rb" or "frlg". */
+    private static String base(String game) { return "firered".equals(game) || "leafgreen".equals(game) ? "frlg" : "rb"; }
+
+    /** Learnset of a Pokémon for a game: Yellow and LeafGreen have their own where they differ. */
     public JSONArray learn(int no, String game) {
         JSONObject l = mon(no).optJSONObject("learn");
-        return "yellow".equals(game) && l.has("y") ? l.optJSONArray("y") : l.optJSONArray("rb");
+        return l.has(own(game)) ? l.optJSONArray(own(game)) : l.optJSONArray(base(game));
     }
 
     public JSONArray tms(int no, String game) {
         JSONObject l = mon(no).optJSONObject("tm");
-        return "yellow".equals(game) && l.has("y") ? l.optJSONArray("y") : l.optJSONArray("rb");
+        return l.has(own(game)) ? l.optJSONArray(own(game)) : l.optJSONArray(base(game));
     }
 
     // ------------------------------------------------------------------------------------------------- types
@@ -129,29 +199,50 @@ public final class Data {
 
     // ------------------------------------------------------------------------------------------------- games
 
-    public JSONArray games() { return gen1.optJSONObject("games").optJSONArray("games"); }
+    /** The games of the current pack (Red, Blue, Yellow or FireRed, LeafGreen). */
+    public JSONArray games() { return cur.json.optJSONObject("games").optJSONArray("games"); }
 
+    /** The games of a region, all packs: the cartridges of the region page. */
+    public List<JSONObject> games(String region) {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        for (Pack p : packs.values()) {
+            JSONObject g = p.json.optJSONObject("games");
+            if (!g.optString("region").equals(region)) continue;
+            JSONArray gs = g.optJSONArray("games");
+            for (int i = 0; i < gs.length(); i++) out.add(gs.optJSONObject(i));
+        }
+        return out;
+    }
+
+    /** A game of any pack. */
     public JSONObject game(String id) {
-        JSONArray g = games();
+        Pack p = byGame.get(id);
+        if (p == null) return null;
+        JSONArray g = p.json.optJSONObject("games").optJSONArray("games");
         for (int i = 0; i < g.length(); i++) if (g.optJSONObject(i).optString("id").equals(id)) return g.optJSONObject(i);
         return null;
     }
 
     public int gameColor(String id) { return color(game(id).optString("color")); }
 
-    /** "rb" or "y": which disassembly (maps, trainers) belongs to a game. */
-    public static String side(String game) { return "yellow".equals(game) ? "y" : "rb"; }
+    /** "rb", "y" or "frlg": which disassembly (maps, trainers, sound) belongs to a game. */
+    public static String side(String game) {
+        return "yellow".equals(game) ? "y" : "firered".equals(game) || "leafgreen".equals(game) ? "frlg" : "rb";
+    }
 
-    public JSONObject trainers(String game) { return gen1.optJSONObject("trainers").optJSONObject(side(game)); }
+    /** Is the game on the Game Boy Advance (FireRed, LeafGreen)? */
+    public static boolean gba(String game) { return "frlg".equals(side(game)); }
 
-    public JSONObject maps(String game) { return gen1.optJSONObject("maps").optJSONObject(side(game)); }
+    public JSONObject trainers(String game) { return pack(game).optJSONObject("trainers").optJSONObject(side(game)); }
+
+    public JSONObject maps(String game) { return pack(game).optJSONObject("maps").optJSONObject(side(game)); }
 
     public String mapName(String c) {
         if ("*".equals(c)) return L.t("Überall mit Wasser", "Anywhere with water");
-        return gen1.optJSONObject("mapNames").optString(c, c);
+        return cur.json.optJSONObject("mapNames").optString(c, c);
     }
 
-    public JSONArray guide() { return gen1.optJSONArray("guide"); }
+    public JSONArray guide() { return cur.json.optJSONArray("guide"); }
 
     /** Chapter indices that show a map, for links from the map to the walkthrough. */
     public int chapterOf(String game, String map) {
@@ -165,9 +256,9 @@ public final class Data {
         return -1;
     }
 
-    public JSONArray region(String game) { return gen1.optJSONObject("region").optJSONArray(side(game)); }
+    public JSONArray region(String game) { return pack(game).optJSONObject("region").optJSONArray(side(game)); }
 
-    public JSONArray gyms() { return gen1.optJSONObject("region").optJSONArray("gyms"); }
+    public JSONArray gyms() { return cur.json.optJSONObject("region").optJSONArray("gyms"); }
 
     public boolean has(String game, int no) {
         JSONArray h = game(game).optJSONArray("have");
@@ -177,10 +268,10 @@ public final class Data {
 
     /** Wild Pokémon, fishing, gifts and trades on one map in one game; each entry carries "no". */
     public synchronized List<JSONObject> at(String game, String map) {
-        Map<String, List<JSONObject>> idx = wild.get(game);
+        Map<String, List<JSONObject>> idx = cur.wild.get(game);
         if (idx == null) {
             idx = new HashMap<String, List<JSONObject>>();
-            for (int n = 1; n <= count(); n++) {
+            for (int n : nos()) {
                 JSONObject loc = mon(n).optJSONObject("loc");
                 JSONArray l = loc == null ? null : loc.optJSONArray(game);
                 for (int i = 0; l != null && i < l.length(); i++) {
@@ -194,7 +285,7 @@ public final class Data {
                     } catch (JSONException ignored) {}
                 }
             }
-            wild.put(game, idx);
+            cur.wild.put(game, idx);
         }
         List<JSONObject> r = idx.get(map);
         return r == null ? new ArrayList<JSONObject>() : r;
@@ -212,6 +303,10 @@ public final class Data {
             case "gift": return L.t("Geschenk", "Gift");
             case "trade": return L.t("Tausch", "Trade");
             case "prize": return L.t("Spielhalle", "Game Corner");
+            case "rock": return L.t("Zertrümmerer", "Rock Smash");
+            case "egg": return L.t("Ei", "Egg");
+            case "roam": return L.t("Wandert umher", "Roaming");
+            case "event": return L.t("Event", "Event");
             default: return how;
         }
     }
@@ -219,10 +314,20 @@ public final class Data {
     // ------------------------------------------------------------------------------------------------- items
 
     /** The item categories in the order the item dial lists them. */
-    public static final String[] ITEM_CATS = {"ball", "med", "battle", "boost", "evo", "field", "key", "hm", "tm"};
+    public static final String[] ITEM_CATS = {"ball", "med", "battle", "boost", "evo", "berry", "hold", "field", "mail", "key", "hm", "tm"};
 
-    /** All items of the generation (every one a game hands out), sorted by category. */
-    public JSONArray items() { return gen1.optJSONArray("items"); }
+    /** The categories the current pack uses, in dial order. */
+    public List<String> itemCats() {
+        java.util.Set<String> have = new java.util.HashSet<String>();
+        JSONArray all = items();
+        for (int i = 0; i < all.length(); i++) have.add(all.optJSONObject(i).optString("cat"));
+        List<String> out = new ArrayList<String>();
+        for (String c : ITEM_CATS) if (have.contains(c)) out.add(c);
+        return out;
+    }
+
+    /** All items of the pack (every one a game hands out), sorted by category. */
+    public JSONArray items() { return cur.json.optJSONArray("items"); }
 
     /** The items one game hands out. */
     public List<JSONObject> items(String game) {
@@ -238,7 +343,10 @@ public final class Data {
             case "med": return L.t("Medizin", "Medicine");
             case "battle": return L.t("Kampf-Items", "Battle items");
             case "boost": return L.t("Stärkung", "Boosters");
-            case "evo": return L.t("Entwicklungssteine", "Evolution stones");
+            case "evo": return Data.get().gen() >= 2 ? L.t("Entwicklung", "Evolution") : L.t("Entwicklungssteine", "Evolution stones");
+            case "berry": return L.t("Beeren", "Berries");
+            case "hold": return L.t("Getragene Items", "Held items");
+            case "mail": return L.t("Briefe", "Mail");
             case "field": return L.t("Nützliches", "Useful");
             case "key": return L.t("Basis-Items", "Key items");
             case "hm": return L.t("Versteckmaschinen", "Hidden Machines");
@@ -252,7 +360,8 @@ public final class Data {
         switch (cat) {
             case "tm": return "TM";
             case "hm": return L.t("VM", "HM");
-            case "evo": return L.t("Steine", "Stones");
+            case "evo": return Data.get().gen() >= 2 ? L.t("Entwickl.", "Evolution") : L.t("Steine", "Stones");
+            case "hold": return L.t("Tragen", "Held");
             case "battle": return L.t("Kampf", "Battle");
             case "key": return L.t("Basis", "Key items");
             default: return itemCat(cat);
@@ -276,6 +385,9 @@ public final class Data {
             case "boost": return 0xFF9B59D0;
             case "evo": return 0xFF2BA3A3;
             case "field": return 0xFFB07A3C;
+            case "berry": return 0xFFD6457A;
+            case "hold": return 0xFF4A90C2;
+            case "mail": return 0xFF8A8F99;
             default: return 0xFFC9A227;
         }
     }

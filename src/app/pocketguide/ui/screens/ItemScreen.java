@@ -245,7 +245,7 @@ public final class ItemScreen extends Screen {
         if (mv != null) {
             List<Integer> learn = new ArrayList<Integer>();
             String tm = it.optString("tm");
-            for (int n = 1; n <= d.count(); n++) {
+            for (int n : d.nos()) {
                 JSONArray t = d.tms(n, game);
                 for (int i = 0; t != null && i < t.length(); i++) if (tm.equals(t.optString(i))) { learn.add(n); break; }
             }
@@ -254,7 +254,7 @@ public final class ItemScreen extends Screen {
         }
         if (it.optString("cat").equals("evo")) {
             List<Integer> evo = new ArrayList<Integer>();
-            for (int n = 1; n <= d.count(); n++) {
+            for (int n : d.nos()) {
                 JSONArray e = d.mon(n).optJSONArray("evo");
                 for (int i = 0; e != null && i < e.length(); i++)
                     if (it.optString("name").equals(e.optJSONObject(i).optString("item"))) { evo.add(n); break; }

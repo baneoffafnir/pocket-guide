@@ -33,7 +33,7 @@ final class Counters {
         group(a, c, L.t("Keine Wirkung", "No effect"), era, def, -1, 0.001, 0xFF888888);
 
         List<int[]> scored = new ArrayList<int[]>();
-        for (int n = 1; n <= d.count(); n++) {
+        for (int n : d.nos()) {
             if (!d.has(game, n) || n == mon) continue;
             JSONArray mt = d.monTypes(n);
             double off = 0;

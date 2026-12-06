@@ -53,7 +53,9 @@ def main():
 
     order = GEN1 + ["dark", "steel", "fairy"]
     out = {
-        "types": [{"id": t, "de": NAMES[t][0], "en": NAMES[t][1], "color": NAMES[t][2]} for t in order],
+        # "mystery" is the ??? type of Curse in Gen 2 to 4: a move type only, in no chart
+        "types": [{"id": t, "de": NAMES[t][0], "en": NAMES[t][1], "color": NAMES[t][2]} for t in order]
+                 + [{"id": "mystery", "de": "???", "en": "???", "color": "#68A090"}],
         "eras": [
             {"id": "1", "gens": [1], "label": {"de": "Generation 1", "en": "Generation 1"}, "types": GEN1, "chart": c1,
              "notes": {"de": ["Geist-Attacken wirken nicht gegen Psycho (ein Fehler; betrifft nur Schlecker).",

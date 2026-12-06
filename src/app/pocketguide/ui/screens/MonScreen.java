@@ -51,7 +51,7 @@ public final class MonScreen extends Screen {
         this.no = no;
         if (order == null || order.isEmpty()) {
             order = new ArrayList<Integer>();
-            for (int i = 1; i <= Data.get().count(); i++) order.add(i);
+            for (int i : Data.get().nos()) order.add(i);
         }
         this.order = order;
     }
@@ -538,7 +538,7 @@ public final class MonScreen extends Screen {
         if (list == null || list.length() == 0) {
             String why = m.has("from") ? L.t("Entwickle ", "Evolve ") + d.name(m.optInt("from")) + L.t(" oder tausche mit einer anderen Edition.", " or trade with another edition.")
                 : L.t("Nur per Tausch mit einer anderen Edition.", "Only by trading with another edition.");
-            if (no == 151) why = L.t("Mew gab es nur auf offiziellen Events.", "Mew was only given out at official events.");
+            if (d.event(no)) why = d.name(no) + L.t(" gab es nur auf offiziellen Events.", " was only given out at official events.");
             c.addView(Ui.body(a, why));
         } else {
             for (int i = 0; i < list.length(); i++) c.addView(locRow(list.optJSONObject(i)));

@@ -262,7 +262,7 @@ public final class RegionScreen extends Screen {
         mon = 0;
         Data d = Data.get();
         if (q.length() >= 2) {
-            for (int n = 1; n <= d.count(); n++) {
+            for (int n : d.nos()) {
                 String name = d.name(n).toLowerCase(Locale.ROOT), en = d.mon(n).optString("en").toLowerCase(Locale.ROOT);
                 if (name.equals(q) || en.equals(q) || (mon == 0 && (name.startsWith(q) || en.startsWith(q)))) mon = n;
                 if (name.equals(q) || en.equals(q)) break;

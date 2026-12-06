@@ -91,7 +91,7 @@ public final class SettingsScreen extends Screen {
         data.addView(Key.glyph(a, Glyph.BALL, L.t("Alle Pokémon-Bilder offline laden", "Download all Pokémon pictures"), Ui.KEY, false, new Runnable() {
             @Override public void run() {
                 a.toast(L.t("Bilder werden im Hintergrund geladen …", "Downloading pictures in the background …"));
-                Sprites.prefetchAll(Data.get().count(), new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Alle Bilder sind offline verfügbar", "All pictures are available offline")); } });
+                Sprites.prefetchAll(Data.get().allNos(), new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Alle Bilder sind offline verfügbar", "All pictures are available offline")); } });
             }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
         data.addView(Key.glyph(a, Glyph.MUSIC, L.t("Musik und Karten neu laden", "Reload music and maps"), Ui.KEY, false, new Runnable() {
@@ -269,7 +269,7 @@ public final class SettingsScreen extends Screen {
     private void refresh() {
         boolean rb = Pret.ready(a, "rb"), y = Pret.ready(a, "y");
         content.setText(L.t("Musik, Karten, Original-Sprites: ", "Music, maps, original sprites: ") + (rb && y ? L.t("geladen", "loaded") : L.t("fehlen noch", "missing")) + "\n"
-            + L.t("Animierte Pokémon offline: ", "Animated Pokémon offline: ") + Sprites.cached(Data.get().count()) + " / " + Data.get().count());
+            + L.t("Animierte Pokémon offline: ", "Animated Pokémon offline: ") + Sprites.cached(Data.get().allNos()) + " / " + Data.get().allNos().length);
     }
 
     private LinearLayout card(String title) {

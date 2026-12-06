@@ -23,12 +23,18 @@ public final class Pret {
 
     public static File dir(Context c, String side) { return new File(c.getFilesDir(), "pret/" + side); }
 
-    private static String sha(String side) {
-        JSONObject p = Data.get().gen1.optJSONObject("pret").optJSONObject(side);
-        return p.optString("sha");
+    /** The pinned archive of a side ("rb", "y", "frlg"), from whichever pack names it. */
+    private static JSONObject info(String side) {
+        for (String g : new String[]{"red", "firered"}) {
+            JSONObject p = Data.get().pack(g).optJSONObject("pret").optJSONObject(side);
+            if (p != null) return p;
+        }
+        throw new IllegalArgumentException(side);
     }
 
-    private static String repo(String side) { return Data.get().gen1.optJSONObject("pret").optJSONObject(side).optString("repo"); }
+    private static String sha(String side) { return info(side).optString("sha"); }
+
+    private static String repo(String side) { return info(side).optString("repo"); }
 
     public static boolean ready(Context c, String side) {
         File m = new File(dir(c, side), ".sha");

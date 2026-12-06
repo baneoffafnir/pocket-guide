@@ -296,18 +296,18 @@ public final class Sprites {
     }
 
     /** Fills the disk cache with every picture in the background, so the Pokédex also works offline. */
-    public static void prefetchAll(final int count, final Runnable done) {
+    public static void prefetchAll(final int[] nos, final Runnable done) {
         QUIET.execute(new Runnable() {
             @Override public void run() {
-                for (int i = 1; i <= count; i++) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); fetch(Kind.HD, i); }
+                for (int i : nos) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); fetch(Kind.HD, i); }
                 if (done != null) MAIN.post(done);
             }
         });
     }
 
-    public static int cached(int count) {
+    public static int cached(int[] nos) {
         int n = 0;
-        for (int i = 1; i <= count; i++) if (file(Kind.ANIM, i).exists()) n++;
+        for (int i : nos) if (file(Kind.ANIM, i).exists()) n++;
         return n;
     }
 }

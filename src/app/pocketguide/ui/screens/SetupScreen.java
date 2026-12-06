@@ -89,7 +89,7 @@ public final class SetupScreen extends Screen {
         ball.done = true;
         status.setText(L.t("Geschafft! Die Pokémon-Bilder laden jetzt im Hintergrund.", "Done! The Pokémon pictures now load in the background."));
         Sound.get().sfx("SFX_Caught_Mon");
-        Sprites.prefetchAll(Data.get().count(), null);
+        Sprites.prefetchAll(Data.get().allNos(), null);
         a.main.postDelayed(new Runnable() { @Override public void run() { a.dismiss(SetupScreen.this); } }, 1500);
     }
 

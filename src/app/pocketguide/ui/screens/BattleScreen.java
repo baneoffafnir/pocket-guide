@@ -134,7 +134,7 @@ public final class BattleScreen extends Screen {
         buddyType = t;
         Data d = Data.get();
         java.util.List<Integer> pool = new java.util.ArrayList<Integer>();
-        for (int n = 1; n <= d.count(); n++) {
+        for (int n : d.nos()) {
             if (!d.has(game, n)) continue;
             JSONArray ts = d.monTypes(n);
             for (int i = 0; i < ts.length(); i++) if (ts.optString(i).equals(t)) pool.add(n);
