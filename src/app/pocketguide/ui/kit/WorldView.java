@@ -109,6 +109,11 @@ public final class WorldView extends View {
 
     public void onTap(Tap t) { tap = t; }
 
+    private android.graphics.RectF start;
+
+    /** The part of the world (in world pixels) the first view fits; null for all of it. */
+    public void start(android.graphics.RectF r) { start = r; }
+
     public float scale() { float[] v = new float[9]; m.getValues(v); return v[Matrix.MSCALE_X]; }
 
     public float minScale() { return min; }
@@ -133,8 +138,14 @@ public final class WorldView extends View {
         if (!placed) {
             placed = true;
             m.reset();
-            m.postScale(min, min);
-            m.postTranslate((w - worldW() * min) / 2, insetTop + (free - worldH() * min) / 2);
+            if (start != null) {
+                float s = Math.max(min, Math.min(w / start.width(), free / start.height()) * 0.96f);
+                m.postScale(s, s);
+                m.postTranslate(w / 2f - start.centerX() * s, insetTop + free / 2f - start.centerY() * s);
+            } else {
+                m.postScale(min, min);
+                m.postTranslate((w - worldW() * min) / 2, insetTop + (free - worldH() * min) / 2);
+            }
         }
         clamp();
     }

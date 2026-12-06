@@ -21,7 +21,8 @@ import org.json.JSONObject;
  * (assets/data/world.json, built by tools/kanto.py) and drawn from the pret archive the app already has: 32×32 blocks
  * (.blk) made of 4×4 tiles (.bst) from the 2-bit tileset pictures, coloured with the game's own Super Game Boy
  * palette for each map. Water and flowers animate like in the game. Positions and sizes are in steps (16×16 pixels,
- * a quarter of a block).
+ * a quarter of a block). FireRed/LeafGreen ("frlg") have their own world in their data pack (tools/frlg.py: maps
+ * placed by their connections, the Sevii Islands where the Town Map shows them), drawn by {@link GbaMaps}.
  */
 public final class World {
     public static final int BLOCK = 16;
@@ -43,6 +44,9 @@ public final class World {
     private final String[] flowerPaths;
     private byte[][] flowers;
     private final int waterTile, flowerTile;
+    /** FireRed/LeafGreen: the map drawer, and the metatile behaviours of water and tall grass. */
+    private final GbaMaps gba;
+    private final java.util.Set<Integer> gbaWater = new java.util.HashSet<Integer>(), gbaGrass = new java.util.HashSet<Integer>();
     /** Animated steps, one picture per look and animation step (only a few hundred: water and flowers). */
     private final android.util.LongSparseArray<Bitmap> animCache = new android.util.LongSparseArray<Bitmap>();
     /** Tileset + palette + animation of a map, as a small number for the cache key. */
@@ -54,6 +58,8 @@ public final class World {
         public int x, y, w, h;
         String blk, tiles, blocks, pal;
         int anim;
+        String layout, primary, secondary;   // FireRed/LeafGreen
+        boolean town;
         byte[] blkData, bstData;
         /** Positions (step index, ascending) of steps that animate, and what each shows (see blockAt). */
         int[] animated, animKeys;
@@ -63,6 +69,23 @@ public final class World {
     private World(Context c, String side) throws Exception {
         this.c = c;
         this.side = side;
+        if (side.equals("frlg")) {
+            JSONObject json = Data.get().pack("firered").getJSONObject("world");
+            w = json.getInt("w");
+            h = json.getInt("h");
+            JSONArray ms = json.getJSONArray("maps");
+            for (int i = 0; i < ms.length(); i++) areas.add(area(ms.getJSONObject(i)));
+            JSONArray ds = json.getJSONArray("dungeons");
+            for (int i = 0; i < ds.length(); i++) dungeons.add(area(ds.getJSONObject(i)));
+            JSONArray wa = json.getJSONArray("water"), gr = json.getJSONArray("grass");
+            for (int i = 0; i < wa.length(); i++) gbaWater.add(wa.getInt(i));
+            for (int i = 0; i < gr.length(); i++) gbaGrass.add(gr.getInt(i));
+            gba = new GbaMaps(c, json.getJSONObject("tilesets"));
+            flowerPaths = new String[0];
+            waterTile = flowerTile = -1;
+            return;
+        }
+        gba = null;
         JSONObject json = new JSONObject(Data.read(c, "data/world.json"));
         w = json.getInt("w");
         h = json.getInt("h");
@@ -95,6 +118,10 @@ public final class World {
         a.blocks = m.optString("blocks");
         a.pal = m.optString("pal");
         a.anim = m.optInt("anim");
+        a.layout = m.optString("layout");
+        a.primary = m.optString("primary");
+        a.secondary = m.optString("secondary");
+        a.town = m.optBoolean("town");
         return a;
     }
 
@@ -249,6 +276,7 @@ public final class World {
 
     /** The whole map at 16 px per step, still. Also notes which steps animate. */
     public Bitmap render(Area a) throws IOException {
+        if (gba != null) return gba.render(a.w, a.h, a.layout, a.primary, a.secondary);
         load(a);
         byte[][] set = tileset(a.tiles);
         int[] pal = pal(a);
@@ -326,7 +354,25 @@ public final class World {
         }
         int[] cls = new int[w * h], tint = new int[w * h], water = new int[w * h];
         java.util.Arrays.fill(cls, -1);
-        for (Area a : areas) {
+        if (gba != null) {   // FireRed/LeafGreen: water and grass by behaviour, blocked steps (trees, rocks, houses) are dense
+            for (Area a : areas) {
+                int[] steps = gba.layout(a.layout, a.w, a.h);
+                int townColor = a.town ? townColor(a.id) : 0;
+                for (int sy = 0; sy < a.h; sy++) {
+                    for (int sx = 0; sx < a.w; sx++) {
+                        int wx = a.x + sx, wy = a.y + sy;
+                        if (wx < 0 || wy < 0 || wx >= w || wy >= h) continue;
+                        int st = steps[sy * a.w + sx], b = gba.behavior(a.primary, a.secondary, st & 0x3FF);
+                        int k = gbaWater.contains(b) ? 0 : gbaGrass.contains(b) ? 2 : (st & 0xC00) != 0 ? 3 : 1;
+                        int i = wy * w + wx;
+                        cls[i] = k;
+                        tint[i] = townColor;
+                        water[i] = k == 0 ? 0xFFFFFFFF : 0;
+                    }
+                }
+            }
+        }
+        for (Area a : gba != null ? new ArrayList<Area>() : areas) {
             load(a);
             byte[][] set = tileset(a.tiles);
             boolean town = !a.pal.equals("PAL_ROUTE");
@@ -379,6 +425,23 @@ public final class World {
         try (FileOutputStream o = new FileOutputStream(img)) { a.compress(Bitmap.CompressFormat.PNG, 100, o); }
         try (FileOutputStream o = new FileOutputStream(mask)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
         return new Bitmap[]{a, b};
+    }
+
+    /** The colour a town is tinted with in the overview (FireRed/LeafGreen; Red/Blue use their SGB palettes). */
+    private static int townColor(String id) {
+        if (id.startsWith("PALLET")) return 0xFFE8E4F0;
+        if (id.startsWith("VIRIDIAN")) return 0xFF7CC47A;
+        if (id.startsWith("PEWTER")) return 0xFFA9A39A;
+        if (id.startsWith("CERULEAN")) return 0xFF6FA8E8;
+        if (id.startsWith("LAVENDER")) return 0xFFB49AE0;
+        if (id.startsWith("VERMILION")) return 0xFFF0A050;
+        if (id.startsWith("CELADON")) return 0xFF8CD0A0;
+        if (id.startsWith("FUCHSIA")) return 0xFFF08CC8;
+        if (id.startsWith("SAFFRON")) return 0xFFF0D060;
+        if (id.startsWith("CINNABAR")) return 0xFFF07060;
+        if (id.startsWith("INDIGO")) return 0xFF8090D0;
+        if (id.contains("ISLAND")) return 0xFF70C8C0;
+        return CITY;
     }
 
     private static int mix(int a, int b, float t) {

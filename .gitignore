@@ -3,3 +3,4 @@ out/
 *.apk
 *.p12
 .signing/
+__pycache__/

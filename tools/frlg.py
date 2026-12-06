@@ -38,7 +38,7 @@ def pret_tree():
     files = {}
     with tarfile.open(tgz) as t:
         for m in t.getmembers():
-            if m.isfile() and m.name.endswith((".h", ".inc", ".json", ".cfg", ".s", ".txt")):
+            if m.isfile() and (m.name.endswith((".h", ".inc", ".json", ".cfg", ".s", ".txt")) or m.name.endswith(("/src/graphics.c", "/src/event_object_movement.c"))):
                 files[m.name.split("/", 1)[1]] = t.extractfile(m).read().decode("utf-8", "replace")
     return files
 
@@ -876,6 +876,9 @@ def build():
                          if x["direction"] in ("up", "down", "left", "right")]}
     maps = {c: map_entry(c) for c in sorted(maps_raw) if c in used or maps_raw[c]["map_type"] in ("MAP_TYPE_TOWN", "MAP_TYPE_CITY", "MAP_TYPE_ROUTE", "MAP_TYPE_OCEAN_ROUTE")}
 
+    region, world = world_data(tree, maps_raw, layouts, maps, section_name)
+    world["objgfx"] = object_pictures(tree, {o["g"] for m in maps.values() for o in m["objs"]})
+
     data = {
         "gen": 3,
         "moves": [{k: m[k] for k in ("id", "name", "en", "type", "power", "acc", "pp", "text")} | {"tm": tm_of_move.get(m["c"], "")} for m in moves],
@@ -885,7 +888,8 @@ def build():
         "maps": {"frlg": maps},
         "mapNames": {c: map_name(c) for c in sorted(maps_raw)},
         "games": games,
-        "region": {"frlg": [], "gyms": [{"n": i + 1, "city": c, "map": gm, "leader": l, "type": t, "badge": T(de, en)}
+        "world": world,
+        "region": {"frlg": region, "gyms": [{"n": i + 1, "city": c, "map": gm, "leader": l, "type": t, "badge": T(de, en)}
                                         for i, (c, gm, l, t, de, en) in enumerate(GYMS)]},
         "guide": guide,
         "items": item_list,
@@ -897,6 +901,182 @@ def build():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"frlg.{LANG}.json: {len(pokemon)} Pokémon, {len(moves)} Attacken, {len(guide)} Kapitel, {len(item_list)} Items, "
           f"{len(maps)} Karten, {os.path.getsize(out) // 1024} KB")
+
+
+OUTDOOR = ("MAP_TYPE_TOWN", "MAP_TYPE_CITY", "MAP_TYPE_ROUTE", "MAP_TYPE_OCEAN_ROUTE")
+# The Town Map screens: Kanto, and the three of the Sevii Islands, placed to the right of Kanto in Town Map cells
+SCREENS = [("region_map_layout_kanto.h", 0, 0), ("region_map_layout_sevii_123.h", 24, 0),
+           ("region_map_layout_sevii_45.h", 24, 16), ("region_map_layout_sevii_67.h", 46, 16)]
+CITY_SECTIONS = ("_TOWN", "_CITY", "_ISLAND", "INDIGO_PLATEAU")
+
+
+def world_data(tree, maps_raw, layouts, maps, section_name):
+    """The region map of FireRed/LeafGreen: outdoor maps stitched together by their connections (each group of
+    connected maps on its own), the groups placed where the game's Town Map shows them, the places of the Town Map
+    with their maps, and the floors of caves, towers and buildings. Positions in steps (16 px)."""
+    # Town Map cells per section; X_POKECENTER sections belong to X
+    cells = {}
+    for fname, ox, oy in SCREENS:
+        text = tree["src/data/region_map/" + fname]
+        for layer in ("LAYER_MAP", "LAYER_DUNGEON"):
+            part = text.split("[" + layer + "] =", 1)[1].split("},\n    [", 1)[0] if "[" + layer + "] =" in text else ""
+            rows = re.findall(r"\{(MAPSEC_[^}]*)\}", part)
+            for y, row in enumerate(rows):
+                for x, sec in enumerate(re.findall(r"MAPSEC_\w+", row)):
+                    if sec == "MAPSEC_NONE":
+                        continue
+                    sec = sec.replace("_POKECENTER", "")
+                    cells.setdefault(sec, []).append((x + ox, y + oy))
+    def anchor(sec):
+        c = cells.get(sec.replace("_POKECENTER", ""))
+        return (sum(x for x, _ in c) / len(c) + 0.5, sum(y for _, y in c) / len(c) + 0.5) if c else None
+
+    # connected groups of outdoor maps, positions from the connections
+    out = {c for c, m in maps_raw.items() if m["map_type"] in OUTDOOR and not c.startswith("PROTOTYPE")}
+    size = {c: (layouts[maps_raw[c]["layout"]]["width"], layouts[maps_raw[c]["layout"]]["height"]) for c in maps_raw}
+    # connections both ways (a map may list only one side)
+    adj = {c: [] for c in out}
+    for a in out:
+        for con in maps_raw[a].get("connections") or []:
+            b, d, o = con["map"][4:], con["direction"], int(con["offset"])
+            if b in out and d in ("up", "down", "left", "right"):
+                adj[a].append((b, d, o))
+                back = {"up": "down", "down": "up", "left": "right", "right": "left"}[d]
+                if not any(x == a for x, _, _ in adj.setdefault(b, [])):
+                    adj[b].append((a, back, -o))
+    groups, seen = [], set()
+    for start in ["PALLET_TOWN"] + sorted(out):
+        if start in seen:
+            continue
+        pos = {start: (0, 0)}
+        queue = [start]
+        while queue:
+            a = queue.pop(0)
+            ax, ay = pos[a]
+            aw, ah = size[a]
+            for b, d, o in adj.get(a, []):
+                if b in pos:
+                    continue
+                bw, bh = size[b]
+                pos[b] = {"up": (ax + o, ay - bh), "down": (ax + o, ay + ah), "left": (ax - bw, ay + o), "right": (ax + aw, ay + o)}[d]
+                queue.append(b)
+        seen.update(pos)
+        # a single map without connections (Viridian Forest, the Safari Zone) is a place of its own, not part of the world
+        if len(pos) > 1 or maps_raw[start]["map_type"] in ("MAP_TYPE_TOWN", "MAP_TYPE_CITY"):
+            groups.append(pos)
+    # steps per Town Map cell, from Kanto: map centers against their sections' cells
+    pairs = []
+    for c, (x, y) in groups[0].items():
+        an = anchor(maps_raw[c]["region_map_section"])
+        if an:
+            w, h = size[c]
+            pairs.append((an[0], an[1], x + w / 2, y + h / 2))
+    def fit(i):
+        n = len(pairs); sx = sum(p[i] for p in pairs); sy = sum(p[i + 2] for p in pairs)
+        sxx = sum(p[i] ** 2 for p in pairs); sxy = sum(p[i] * p[i + 2] for p in pairs)
+        k = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+        return k, (sy - k * sx) / n
+    (kx, bx), (ky, by) = fit(0), fit(1)
+    k0 = groups[0]
+    print(f"  Stadtkarte: {kx:.1f}/{ky:.1f} Schritte je Feld, Kanto x {min(x for x, _ in k0.values())}..{max(x + size[c][0] for c, (x, y) in k0.items())}")
+    placed, boxes = {}, []
+    for gi, g in enumerate(groups):
+        if gi == 0:
+            dx = dy = 0
+        else:
+            ans = [(anchor(maps_raw[c]["region_map_section"]), c) for c in g]
+            ans = [(a, c) for a, c in ans if a]
+            if not ans:
+                continue   # no place on the Town Map (Navel Rock, Birth Island): not part of the region map
+            want_x = sum(kx * a[0] + bx for a, _ in ans) / len(ans)
+            want_y = sum(ky * a[1] + by for a, _ in ans) / len(ans)
+            have_x = sum(g[c][0] + size[c][0] / 2 for _, c in ans) / len(ans)
+            have_y = sum(g[c][1] + size[c][1] / 2 for _, c in ans) / len(ans)
+            dx, dy = round(want_x - have_x), round(want_y - have_y)
+        x0 = min(x for x, _ in g.values()) + dx; y0 = min(y for _, y in g.values()) + dy
+        x1 = max(x + size[c][0] for c, (x, y) in g.items()) + dx; y1 = max(y + size[c][1] for c, (x, y) in g.items()) + dy
+        while any(x0 < b[2] + 6 and b[0] < x1 + 6 and y0 < b[3] + 6 and b[1] < y1 + 6 for b in boxes):
+            dx += 8; x0 += 8; x1 += 8   # a group may not cover another one
+        boxes.append((x0, y0, x1, y1))
+        for c, (x, y) in g.items():
+            placed[c] = (x + dx, y + dy)
+    mx = min(x for x, _ in placed.values()) - 8; my = min(y for _, y in placed.values()) - 8
+    def entry(c, x=0, y=0):
+        lay = layouts[maps_raw[c]["layout"]]
+        return {"id": c, "x": x, "y": y, "w": lay["width"], "h": lay["height"], "layout": lay["blockdata_filepath"],
+                "primary": lay["primary_tileset"], "secondary": lay["secondary_tileset"], "town": maps_raw[c]["map_type"] in ("MAP_TYPE_TOWN", "MAP_TYPE_CITY")}
+    wmaps = [entry(c, x - mx, y - my) for c, (x, y) in sorted(placed.items())]
+    W = max(m["x"] + m["w"] for m in wmaps) + 8
+    H = max(m["y"] + m["h"] for m in wmaps) + 8
+    # places of the Town Map: every section with cells, its maps; town map coordinates in cells (Sevii shifted)
+    by_sec = {}
+    for c, m in maps_raw.items():
+        if c.startswith(("PROTOTYPE", "BATTLE_COLOSSEUM", "TRADE_CENTER", "RECORD_CORNER", "UNION_ROOM")):
+            continue
+        by_sec.setdefault(m["region_map_section"].replace("_POKECENTER", ""), []).append(c)
+    places = []
+    for sec, ms in sorted(by_sec.items()):
+        an = anchor(sec)
+        if not an:
+            continue
+        ms = sorted(ms, key=lambda c: (c not in placed, c))
+        kind = "route" if re.match(r"MAPSEC_ROUTE_\d+$", sec) else "city" if sec.endswith(CITY_SECTIONS) and "BIRTH" not in sec and "OUTCAST" not in sec else "place"
+        places.append({"id": sec[7:], "x": round(an[0], 2), "y": round(an[1], 2), "maps": ms, "outdoor": any(c in placed for c in ms),
+                       "name": section_name(sec), "kind": kind})
+    # dungeon floors: the indoor maps of places that are no town or route, and the outdoor maps that did not fit
+    dungeons = []
+    for pl in places:
+        if pl["kind"] in ("city", "route"):
+            continue
+        for c in pl["maps"]:
+            if c not in placed:
+                dungeons.append(entry(c))
+    # metatile behaviours for the overview: water and tall grass
+    mb = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"#define (MB_\w+) 0x([0-9A-Fa-f]+)", tree["include/constants/metatile_behaviors.h"])}
+    water = sorted(v for k, v in mb.items() if any(w in k for w in ("WATER", "WATERFALL", "OCEAN", "POND", "CURRENT", "SEAWEED")) and "SHALLOW" not in k and "PUDDLE" not in k)
+    grass = sorted(v for k, v in mb.items() if "TALL_GRASS" in k or "LONG_GRASS" in k)
+    # tilesets: their folder (tiles.png, palettes/NN.pal, metatiles.bin, metatile_attributes.bin)
+    incbin = {}
+    for path in ("src/graphics.c", "src/data/tilesets/graphics.h", "src/data/tilesets/metatiles.h"):
+        for m in re.finditer(r"(\w+)\[\]\s*=\s*INCBIN_\w+\(\"([^\"]+)\"\)", tree.get(path, "")):
+            incbin[m.group(1)] = m.group(2)
+    tilesets = {}
+    for m in re.finditer(r"const struct Tileset (\w+) =\s*\{(.*?)\};", tree["src/data/tilesets/headers.h"], re.S):
+        tiles = re.search(r"\.tiles = (\w+)", m.group(2)).group(1)
+        meta = re.search(r"\.metatiles = (\w+)", m.group(2)).group(1)
+        if tiles in incbin and meta in incbin:
+            tilesets[m.group(1)] = {"dir": incbin[tiles].rsplit("/", 1)[0], "secondary": "TRUE" in re.search(r"\.isSecondary = (\w+)", m.group(2)).group(1)}
+    used = {m["primary"] for m in wmaps + dungeons} | {m["secondary"] for m in wmaps + dungeons}
+    for mp in maps.values():
+        used |= {mp["primary"], mp["secondary"]}
+    missing = used - set(tilesets)
+    if missing:
+        raise SystemExit("Tileset ohne Dateien: " + ", ".join(sorted(missing)))
+    world = {"w": W, "h": H, "maps": wmaps, "dungeons": dungeons, "water": water, "grass": grass,
+             "tilesets": {k: v for k, v in sorted(tilesets.items()) if k in used}}
+    print(f"  Welt: {len(wmaps)} Karten in {len(boxes)} Gruppen, {len(dungeons)} Etagen, {len(places)} Orte, {W}x{H} Schritte")
+    return places, world
+
+
+def object_pictures(tree, used):
+    """The overworld picture of each object kind the maps use: {"youngster": [png, pal, width, height]}."""
+    ptr = dict(re.findall(r"\[OBJ_EVENT_GFX_(\w+)\]\s*=\s*&(\w+),", tree["src/data/object_events/object_event_graphics_info_pointers.h"]))
+    info = {m.group(1): m.group(2) for m in re.finditer(r"const struct ObjectEventGraphicsInfo (\w+) = \{(.*?)\};", tree["src/data/object_events/object_event_graphics_info.h"], re.S)}
+    pics = {m.group(1): m.group(2) for m in re.finditer(r"static const struct SpriteFrameImage (\w+)\[\] = \{\s*\n?\s*(?:overworld_frame|obj_frame_tiles)\((\w+)", tree["src/data/object_events/object_event_pic_tables.h"])}
+    files = dict(re.findall(r"(\w+)\[\] = INCBIN_U\d+\(\"([^\"]+)\"\)", tree["src/data/object_events/object_event_graphics.h"]))
+    tags = {t: p for p, t in re.findall(r"\{(gObjectEventPal_\w+),\s*(OBJ_EVENT_PAL_TAG_\w+)\}", tree["src/event_object_movement.c"])}
+    out = {}
+    for g in sorted(used):
+        inf = info.get(ptr.get(g.upper(), ""))
+        if not inf:
+            continue
+        pic = pics.get(re.search(r"\.images = (\w+)", inf).group(1))
+        pal = tags.get(re.search(r"\.paletteTag = (\w+)", inf).group(1))
+        if not pic or not pal or pic not in files or pal not in files:
+            continue
+        out[g] = [re.sub(r"\.4bpp(\.lz)?$", ".png", files[pic]), files[pal].replace(".gbapal", ".pal"),
+                  int(re.search(r"\.width = (\d+)", inf).group(1)), int(re.search(r"\.height = (\d+)", inf).group(1))]
+    return out
 
 
 def cpp_filter_all(tree, version):

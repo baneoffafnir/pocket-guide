@@ -66,7 +66,7 @@ public final class RegionScreen extends Screen {
         this.mon = mon == null ? 0 : mon;
     }
 
-    @Override protected String title() { return L.t("Karte ", "Map of ") + "Kanto"; }
+    @Override protected String title() { return L.t("Karte ", "Map of ") + (Data.gba(game) ? L.t("Kanto und Sevii", "Kanto and Sevii") : "Kanto"); }
 
     @Override protected String music() { return "Music_Routes4"; }
 
@@ -166,6 +166,15 @@ public final class RegionScreen extends Screen {
     private void show(android.graphics.Bitmap[] ov, View wait) {
         places();
         view = new WorldView(a, world);
+        if (Data.gba(game)) {   // FireRed/LeafGreen: start on Kanto, the Sevii Islands lie to the right
+            RectF k = null;
+            for (World.Area ar : world.areas) {
+                if (ar.id.matches("(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|BIRTH|NAVEL)_.*")) continue;
+                RectF r = new RectF(ar.x * World.BLOCK, ar.y * World.BLOCK, (ar.x + ar.w) * World.BLOCK, (ar.y + ar.h) * World.BLOCK);
+                if (k == null) k = r; else k.union(r);
+            }
+            view.start(k);
+        }
         view.overview(ov[0], ov[1]);
         view.insets(dp(76), dp(70));
         view.overlay(new WorldView.Overlay() { @Override public void draw(Canvas c, Matrix m, float s) { markers(c, m, s); } });

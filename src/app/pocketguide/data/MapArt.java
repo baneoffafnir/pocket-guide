@@ -17,7 +17,8 @@ import org.json.JSONObject;
 /**
  * Draws a map of the game from its original data in the pret archive: the map's block numbers (maps/*.blk), the
  * blockset (gfx/blocksets/*.bst, 4×4 tiles per block) and the tileset picture. People, items and hidden items are
- * drawn on top; trainers get a red ring, items a yellow one.
+ * drawn on top; trainers get a red ring, items a yellow one. FireRed/LeafGreen maps come from {@link GbaMaps}
+ * with the people in their overworld pictures and palettes.
  */
 public final class MapArt {
     public static final int SCALE = 2;
@@ -48,13 +49,84 @@ public final class MapArt {
             if (b != null) return b;
         }
         try {
-            Bitmap b = draw(c, side, m);
+            Bitmap b = side.equals("frlg") ? drawGba(c, m) : draw(c, side, m);
             if (b == null) return null;
             cache.getParentFile().mkdirs();
             try (FileOutputStream o = new FileOutputStream(cache)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
             return b;
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("dex", "Karte " + map, e);
+            return null;
+        }
+    }
+
+    private static GbaMaps gbaMaps;
+
+    /** A FireRed/LeafGreen map: tiles from GbaMaps, then people, items (red and yellow rings) and hidden items. */
+    private static Bitmap drawGba(Context c, JSONObject m) throws IOException {
+        JSONObject world = Data.get().pack("firered").optJSONObject("world");
+        synchronized (MapArt.class) { if (gbaMaps == null) gbaMaps = new GbaMaps(c, world.optJSONObject("tilesets")); }
+        int w = m.optInt("w"), h = m.optInt("h");
+        Bitmap base = gbaMaps.render(w, h, m.optString("layout"), m.optString("primary"), m.optString("secondary"));
+        Bitmap out = Bitmap.createScaledBitmap(base, base.getWidth() * SCALE, base.getHeight() * SCALE, false);
+        base.recycle();
+        out = out.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas cv = new Canvas(out);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(3f);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint pix = new Paint();
+        pix.setFilterBitmap(false);
+        JSONObject gfx = world.optJSONObject("objgfx");
+        java.util.Map<String, Bitmap> pics = new java.util.HashMap<String, Bitmap>();
+        JSONArray objs = m.optJSONArray("objs");
+        for (int i = 0; objs != null && i < objs.length(); i++) {
+            JSONObject ob = objs.optJSONObject(i);
+            float x = ob.optInt("x") * 16 * SCALE, y = ob.optInt("y") * 16 * SCALE;
+            float cx = x + 8 * SCALE, cy = y + 8 * SCALE;
+            boolean trainer = ob.has("trainer"), item = ob.has("item");
+            if (trainer || item) {
+                fill.setColor(trainer ? 0x55E3350D : 0x55F5C518);
+                cv.drawCircle(cx, cy, 13 * SCALE, fill);
+                ring.setColor(trainer ? 0xFFE3350D : 0xFFF5C518);
+                cv.drawCircle(cx, cy, 13 * SCALE, ring);
+            }
+            String g = ob.optString("g");
+            if (!pics.containsKey(g)) pics.put(g, objectPicture(c, gfx == null ? null : gfx.optJSONArray(g)));
+            Bitmap sp = pics.get(g);
+            if (sp == null) continue;
+            // the picture stands on its step: its feet on the step's bottom, centred
+            float pw = sp.getWidth() * SCALE, ph = sp.getHeight() * SCALE;
+            cv.drawBitmap(sp, null, new RectF(cx - pw / 2, y + 16 * SCALE - ph, cx + pw / 2, y + 16 * SCALE), pix);
+        }
+        JSONArray hid = m.optJSONArray("hidden");
+        for (int i = 0; hid != null && i < hid.length(); i++) {
+            JSONArray hi = hid.optJSONArray(i);
+            float cx = hi.optInt(0) * 16 * SCALE + 8 * SCALE, cy = hi.optInt(1) * 16 * SCALE + 8 * SCALE;
+            fill.setColor(0x66FFFFFF);
+            cv.drawCircle(cx, cy, 9 * SCALE, fill);
+            ring.setColor(0xCCF5C518);
+            ring.setPathEffect(new android.graphics.DashPathEffect(new float[]{6, 5}, 0));
+            cv.drawCircle(cx, cy, 9 * SCALE, ring);
+            ring.setPathEffect(null);
+            fill.setColor(0xFFF5C518);
+            cv.drawCircle(cx, cy, 2.5f * SCALE, fill);
+        }
+        return out;
+    }
+
+    /** The first frame (facing down) of an overworld picture: [png, pal, width, height]. */
+    private static Bitmap objectPicture(Context c, JSONArray g) {
+        if (g == null) return null;
+        try {
+            app.pocketguide.core.io.Png png = app.pocketguide.core.io.Png.read(Files.readAllBytes(Pret.file(c, "frlg", g.optString(0)).toPath()));
+            int[] pal = app.pocketguide.core.io.Png.pal(Files.readAllBytes(Pret.file(c, "frlg", g.optString(1)).toPath()));
+            int fw = Math.min(g.optInt(2), png.w), fh = Math.min(g.optInt(3), png.h);
+            int[] all = png.argb(pal, true), px = new int[fw * fh];
+            for (int y = 0; y < fh; y++) System.arraycopy(all, y * png.w, px, y * fw, fw);
+            return Bitmap.createBitmap(px, fw, fh, Bitmap.Config.ARGB_8888);
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
