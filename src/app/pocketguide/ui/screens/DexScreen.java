@@ -37,11 +37,17 @@ import org.json.JSONObject;
 /**
  * The Pokédex of one game: search, a type filter, and all Pokémon on a wheel. The entry in the middle of the wheel
  * is the big one; entries above and below shrink and tilt away as if on a drum, and the wheel settles on an entry.
+ * A switch on top turns the dial to the game's items (filtered by category instead of type).
  */
 public final class DexScreen extends Screen {
     private final String game;
     private final List<Integer> shown = new ArrayList<Integer>();
-    private String query = "", type = null;
+    private final List<JSONObject> shownItems = new ArrayList<JSONObject>();
+    private String query = "", type = null, cat = null;
+    /** The dial shows the items instead of the Pokémon. */
+    private boolean items;
+    private Key monKey, itemKey;
+    private EditText field;
     private ListView wheel;
     private Adapter adapter;
     private TextView count;
@@ -51,7 +57,7 @@ public final class DexScreen extends Screen {
 
     public DexScreen(String game) { this.game = game; }
 
-    @Override protected String title() { return "Pokédex " + Data.get().game(game).optString("short"); }
+    @Override protected String title() { return (items ? "Items " : "Pokédex ") + Data.get().game(game).optString("short"); }
 
     @Override protected String music() { return "Music_OaksLab"; }
 
@@ -63,8 +69,18 @@ public final class DexScreen extends Screen {
         int color = Data.get().gameColor(game);
         LinearLayout col = Ui.col(a);
         col.setBackground(new Grid(color, dp(18)));
+        // Pokémon or items: two equal keys, the active one in the game's colour
+        LinearLayout modes = Ui.row(a);
+        modes.setPadding(dp(12), dp(12), dp(12), 0);
+        monKey = Key.glyph(a, Glyph.DEX, "Pokémon", Ui.KEY, false, new Runnable() { @Override public void run() { mode(false); } });
+        itemKey = Key.glyph(a, Glyph.BAG, "Items", Ui.KEY, false, new Runnable() { @Override public void run() { mode(true); } });
+        monKey.sound(null);
+        itemKey.sound(null);
+        modes.addView(monKey, Ui.margins(Ui.lp(0, dp(48), 1), 0, 0, dp(4), 0));
+        modes.addView(itemKey, Ui.margins(Ui.lp(0, dp(48), 1), dp(4), 0, 0, 0));
+        col.addView(modes);
         LinearLayout head = Ui.row(a);
-        head.setPadding(dp(12), dp(12), dp(12), dp(6));
+        head.setPadding(dp(12), dp(10), dp(12), dp(6));
         col.addView(head);
 
         LinearLayout search = Ui.row(a);
@@ -72,7 +88,7 @@ public final class DexScreen extends Screen {
         search.setElevation(dp(3));
         search.setPadding(dp(12), 0, dp(12), 0);
         search.addView(new GlyphView(a, Glyph.SEARCH, Ui.FAINT), Ui.lp(dp(20), dp(20)));
-        final EditText field = new EditText(a);
+        field = new EditText(a);
         field.setHint(L.t("Name oder Nummer", "Name or number"));
         field.setHintTextColor(Ui.FAINT);
         field.setTextColor(Ui.TEXT);
@@ -90,7 +106,7 @@ public final class DexScreen extends Screen {
         count = Ui.label(a, "", 8, Ui.FAINT);
         search.addView(count);
         head.addView(search, Ui.lp(0, Ui.WRAP, 1));
-        typeKey = Key.glyph(a, Glyph.TYPES, L.t("Typ", "Type"), Ui.SHELL, false, new Runnable() { @Override public void run() { pickType(); } });
+        typeKey = Key.glyph(a, Glyph.TYPES, L.t("Typ", "Type"), Ui.SHELL, false, new Runnable() { @Override public void run() { if (items) pickCat(); else pickType(); } });
         head.addView(typeKey, Ui.margins(Ui.lp(Ui.WRAP, dp(50)), dp(8), 0, 0, 0));
         paintTypeKey();
 
@@ -137,8 +153,51 @@ public final class DexScreen extends Screen {
         dial.addView(halo, hl);
         dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
+        paintModes();
         filter();
         return col;
+    }
+
+    @Override protected boolean key(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == android.view.KeyEvent.KEYCODE_BUTTON_L1 && items) { mode(false); return true; }
+        if (k == android.view.KeyEvent.KEYCODE_BUTTON_R1 && !items) { mode(true); return true; }
+        return false;
+    }
+
+    /** Turns the dial to the Pokémon or to the items: the rows fade out, the dial refills and they fade back in. */
+    private void mode(final boolean toItems) {
+        if (toItems == items) return;
+        items = toItems;
+        Sound.get().sfx("SFX_Swap_1");
+        a.retitle();
+        paintModes();
+        paintTypeKey();
+        field.setHint(items ? L.t("Name oder TM", "Name or TM") : L.t("Name oder Nummer", "Name or number"));
+        field.setText("");   // clears the query and filters
+        wheel.animate().cancel();
+        wheel.animate().alpha(0f).translationX(-dp(24)).setDuration(Ui.ms(110)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
+            @Override public void run() {
+                filter();
+                wheel.setTranslationX(dp(24));
+                wheel.animate().alpha(1f).translationX(0).setDuration(Ui.ms(260)).setInterpolator(Ui.DECEL).start();
+            }
+        }).start();
+    }
+
+    private void paintModes() {
+        int c = Data.get().gameColor(game);
+        for (Key k : new Key[]{monKey, itemKey}) {
+            boolean on = (k == itemKey) == items;
+            int col = on ? c : Ui.KEY;
+            k.setColor(col);
+            k.selected(on);
+            LinearLayout l = (LinearLayout) k.getChildAt(0);
+            ((GlyphView) l.getChildAt(0)).set(k == itemKey ? Glyph.BAG : Glyph.DEX, Ui.ink(col));
+            TextView t = (TextView) l.getChildAt(1);
+            t.setTextColor(Ui.ink(col));
+            t.setTextSize(14);
+        }
     }
 
     private static final int ROW = 92;
@@ -189,7 +248,7 @@ public final class DexScreen extends Screen {
         if (best != centered) {
             if (centered >= 0 && best >= 0) tick();
             centered = best;
-            if (best >= 0 && best < shown.size()) halo(Data.get().primaryColor(shown.get(best)));
+            if (best >= 0 && best < size()) halo(items ? Data.get().itemColor(shownItems.get(best)) : Data.get().primaryColor(shown.get(best)));
         }
     }
 
@@ -278,7 +337,7 @@ public final class DexScreen extends Screen {
 
     /** After a fling, the wheel snaps quickly onto the row nearest the middle. */
     private void settle() {
-        if (centered < 0 || centered >= shown.size()) return;
+        if (centered < 0 || centered >= size()) return;
         View c = null;
         for (int i = 0; i < wheel.getChildCount(); i++) {
             Object tag = wheel.getChildAt(i).getTag();
@@ -299,6 +358,33 @@ public final class DexScreen extends Screen {
         Sheet.show(a, c);
     }
 
+    private void pickCat() {
+        LinearLayout c = Ui.col(a);
+        c.addView(Ui.heading(a, L.t("Nach Kategorie filtern", "Filter by category"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
+        Flow f = new Flow(a, dp(8));
+        f.addView(catChoice(null));
+        for (String k : Data.ITEM_CATS) f.addView(catChoice(k));
+        c.addView(f);
+        Sheet.show(a, c);
+    }
+
+    private View catChoice(final String k) {
+        int c = k == null ? Ui.SHELL : Data.catColor(k);
+        Key key = Key.text(a, k == null ? L.t("Alle", "All") : Data.itemCat(k), c, new Runnable() {
+            @Override public void run() {
+                cat = k;
+                paintTypeKey();
+                filter();
+                if (a.sheetClose != null) a.sheetClose.run();
+            }
+        });
+        key.setPadding(dp(14), dp(8), dp(14), dp(13));
+        ((TextView) key.getChildAt(0)).setTextSize(14);
+        key.setLayoutParams(Ui.lp(Ui.WRAP, dp(46)));
+        key.selected(k == null ? cat == null : k.equals(cat));
+        return key;
+    }
+
     private View typeChoice(final String t) {
         int c = t == null ? Ui.SHELL : Data.get().typeColor(t);
         Key k = Key.text(a, t == null ? L.t("Alle", "All") : Data.get().typeName(t), c, new Runnable() {
@@ -317,19 +403,40 @@ public final class DexScreen extends Screen {
     }
 
     private void paintTypeKey() {
-        int c = type == null ? Ui.SHELL : Data.get().typeColor(type);
+        String f = items ? cat : type;
+        int c = f == null ? Ui.SHELL : items ? Data.catColor(cat) : Data.get().typeColor(type);
         typeKey.setColor(c);
         LinearLayout l = (LinearLayout) typeKey.getChildAt(0);
-        ((GlyphView) l.getChildAt(0)).set(Glyph.TYPES, Ui.ink(c));
+        ((GlyphView) l.getChildAt(0)).set(items ? Glyph.BAG : Glyph.TYPES, Ui.ink(c));
         TextView t = (TextView) l.getChildAt(1);
-        t.setText(type == null ? L.t("Typ", "Type") : Data.get().typeName(type));
+        t.setText(f == null ? (items ? L.t("Kategorie", "Category") : L.t("Typ", "Type")) : items ? Data.itemCatShort(cat) : Data.get().typeName(type));
+        t.setMaxLines(1);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setMaxWidth(dp(110));
         t.setTextColor(Ui.ink(c));
         t.setTextSize(14);
     }
 
+    private int size() { return items ? shownItems.size() : shown.size(); }
+
     private void filter() {
         shown.clear();
+        shownItems.clear();
         Data d = Data.get();
+        if (items) {
+            List<JSONObject> all = d.items(game);
+            for (JSONObject it : all) {
+                if (cat != null && !cat.equals(it.optString("cat"))) continue;
+                if (!query.isEmpty() && !(it.optString("name") + " " + it.optString("tm")).toLowerCase(Locale.ROOT).contains(query)) continue;
+                shownItems.add(it);
+            }
+            count.setText(shownItems.size() + "/" + all.size());
+            centered = -1;
+            adapter.notifyDataSetChanged();
+            wheel.setSelection(0);
+            wheel.post(new Runnable() { @Override public void run() { bend(); } });
+            return;
+        }
         for (int n = 1; n <= d.count(); n++) {
             JSONObject m = d.mon(n);
             if (type != null && !m.optJSONArray("types").toString().contains("\"" + type + "\"")) continue;
@@ -347,14 +454,15 @@ public final class DexScreen extends Screen {
     }
 
     private final class Adapter extends BaseAdapter {
-        @Override public int getCount() { return shown.size(); }
-        @Override public Object getItem(int i) { return shown.get(i); }
-        @Override public long getItemId(int i) { return shown.get(i); }
+        @Override public int getCount() { return size(); }
+        @Override public Object getItem(int i) { return items ? shownItems.get(i) : shown.get(i); }
+        @Override public long getItemId(int i) { return i; }
 
         @Override public View getView(int pos, View v, ViewGroup parent) {
             Cell c = v == null ? new Cell() : (Cell) v.getTag();
             c.pos = pos;
-            c.bind(shown.get(pos));
+            if (items) c.bind(shownItems.get(pos));
+            else c.bind(shown.get(pos));
             return c.root;
         }
     }
@@ -367,6 +475,7 @@ public final class DexScreen extends Screen {
         final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 21, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 5, Ui.INK);
         final TextView types = Ui.text(a, "", 12, Ui.DIM, Ui.CONDENSED);
         int mon, color, pos;
+        JSONObject item;
         float lit = -1;
 
         Cell() {
@@ -383,10 +492,13 @@ public final class DexScreen extends Screen {
             badge.setBackground(Ui.round(Ui.GOLD, dp(4)));
             line.addView(badge, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
             t.addView(line);
-            name.setSingleLine(true);
-            t.addView(name, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, dp(3)));
+            name.setMaxLines(1);   // long item names shrink to fit (not setSingleLine: that turns auto-size off)
+            name.setAutoSizeTextTypeUniformWithConfiguration(14, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            t.addView(name, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(3), 0, dp(3)));
             types.setLetterSpacing(0.06f);
             types.setSingleLine(true);
+            types.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            badge.setSingleLine(true);
             t.addView(types);
             card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(22), 0, 0, 0));
             root.setClickable(true);
@@ -395,13 +507,45 @@ public final class DexScreen extends Screen {
                 @Override public void onClick(View v) {
                     if (pos != centered) { scrollTo(pos); return; }   // a row off the middle first turns to the middle
                     Sound.get().sfx("SFX_Press_AB_1");
-                    MonScreen.open(a, game, mon, img, new ArrayList<Integer>(shown));
+                    if (item != null) ItemScreen.open(a, game, new ArrayList<JSONObject>(shownItems), pos, img);
+                    else MonScreen.open(a, game, mon, img, new ArrayList<Integer>(shown));
                 }
             });
         }
 
+        /** An item: picture, TM number or category, name, and how to get it; a tag if other editions differ. */
+        void bind(JSONObject it) {
+            item = it;
+            mon = 0;
+            lit = -1;
+            Data d = Data.get();
+            color = d.itemColor(it);
+            no.setText(ItemScreen.label(it));
+            name.setText(it.optString("name"));
+            android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder("● ");
+            sb.setSpan(new android.text.style.ForegroundColorSpan(Ui.darker(color, 0.1f)), 0, 1, 0);
+            if (it.has("type")) sb.append(d.typeName(it.optString("type")).toUpperCase(Locale.ROOT)).append("   ");
+            java.util.LinkedHashSet<String> hows = new java.util.LinkedHashSet<String>();
+            JSONArray w = it.optJSONObject("where").optJSONArray(game);
+            for (int i = 0; w != null && i < w.length(); i++) hows.add(Data.itemHow(w.optJSONObject(i).optString("how")).toUpperCase(Locale.ROOT));
+            sb.append(android.text.TextUtils.join(" · ", hows));
+            types.setText(sb);
+            List<String> differs = d.itemDiffers(game, it);
+            badge.setVisibility(differs.isEmpty() ? View.GONE : View.VISIBLE);
+            if (!differs.isEmpty()) {
+                StringBuilder g = new StringBuilder();
+                JSONArray gs = d.games();
+                for (int i = 0; i < gs.length(); i++)
+                    if (differs.contains(gs.optJSONObject(i).optString("id"))) g.append(g.length() == 0 ? "" : "/").append(gs.optJSONObject(i).optString("short"));
+                badge.setText(("≠ " + g).toUpperCase(Locale.ROOT));   // "≠ GELB": Yellow hands it out elsewhere
+            }
+            ItemScreen.picture(img, it);
+            focus(0f);
+        }
+
         void bind(int n) {
             mon = n;
+            item = null;
             lit = -1;
             JSONObject m = Data.get().mon(n);
             color = Data.get().primaryColor(n);
