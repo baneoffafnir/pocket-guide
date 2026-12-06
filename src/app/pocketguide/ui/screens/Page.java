@@ -142,4 +142,36 @@ final class Page {
         grid(a, box, tiles, columns(a, sizeDp + 22), 8);
         return box;
     }
+
+    /** Opens or closes a folding list with a short height animation; chev (a chevron) turns with it. */
+    static void fold(final LinearLayout list, View chev) {
+        final boolean opening = list.getVisibility() != View.VISIBLE;
+        chev.animate().rotation(opening ? 90 : 0).setDuration(Ui.ms(220)).setInterpolator(Ui.DECEL).start();
+        int w = View.MeasureSpec.makeMeasureSpec(((View) list.getParent()).getWidth(), View.MeasureSpec.EXACTLY);
+        list.measure(w, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        final int full = list.getMeasuredHeight();
+        if (Ui.motion < 0.3f) { list.setVisibility(opening ? View.VISIBLE : View.GONE); return; }
+        list.getLayoutParams().height = opening ? 0 : full;
+        list.setVisibility(View.VISIBLE);
+        list.requestLayout();
+        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(Ui.ms(Math.min(420, 180 + full / 12)));
+        v.setInterpolator(Ui.DECEL);
+        v.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(android.animation.ValueAnimator an) {
+                float t = (Float) an.getAnimatedValue();
+                list.getLayoutParams().height = Math.round(full * (opening ? t : 1f - t));
+                list.setAlpha(opening ? t : 1f - t);
+                list.requestLayout();
+            }
+        });
+        v.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                list.getLayoutParams().height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+                list.setAlpha(1f);
+                list.setVisibility(opening ? View.VISIBLE : View.GONE);
+                list.requestLayout();
+            }
+        });
+        v.start();
+    }
 }

@@ -90,28 +90,49 @@ public final class GameScreen extends Screen {
         col.addView(r1, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(10)));
         col.addView(r2);
 
+        // questions about this edition and how it differs, each one folds open
+        JSONArray diffs = Data.get().pack(game).optJSONObject("games").optJSONArray("differences");
+        boolean faq = false;
+        for (int i = 0; diffs != null && i < diffs.length(); i++) {
+            JSONObject x = diffs.optJSONObject(i);
+            if (!x.optJSONArray("games").toString().contains("\"" + game + "\"")) continue;
+            if (!faq) { col.addView(Page.section(a, L.t("Unterschiede – FAQ", "Differences – FAQ"), color)); faq = true; }
+            col.addView(question(x.optString("title"), x.optString("text")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
+        }
         // what this edition lacks, and where those Pokémon are instead
-        col.addView(Page.section(a, L.t("Unterschiede", "Differences"), color));
-        col.addView(Ui.text(a, L.t("Nicht in ", "Not in ") + g.optString("short"), 15, Ui.TEXT, Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(4)));
+        col.addView(Page.section(a, L.t("Nicht in ", "Not in ") + g.optString("short"), color));
         col.addView(Ui.body(a, L.t("Diese Pokémon fängst du hier nicht. Die Ecke zeigt, in welchen Editionen es sie gibt; sonst hilft nur Tauschen.",
             "You can't catch these here. The corner shows which editions have them; otherwise only trading helps.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
         List<View> tiles = new ArrayList<View>();
         for (int n : list(g.optJSONArray("missing"))) tiles.add(missing(n));
         Page.grid(a, col, tiles, Page.columns(a, 102), 8);
-        JSONArray diffs = Data.get().pack(game).optJSONObject("games").optJSONArray("differences");
-        for (int i = 0; diffs != null && i < diffs.length(); i++) {
-            JSONObject x = diffs.optJSONObject(i);
-            if (!x.optJSONArray("games").toString().contains("\"" + game + "\"")) continue;
-            LinearLayout card = Ui.col(a);
-            card.setBackground(Ui.panel(a));
-            card.setPadding(dp(14), dp(12), dp(14), dp(12));
-            card.addView(Ui.text(a, x.optString("title"), 15, Ui.TEXT, Ui.BLACK));
-            card.addView(Ui.body(a, x.optString("text")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, 0));
-            col.addView(card, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
-        }
         Ui.stagger(col, 80, 50);
         p.reveal();
         return p.scroll;
+    }
+
+    /** A question of the FAQ: a key with the question and a chevron; a tap folds the answer open. */
+    private View question(String q, String answer) {
+        LinearLayout box = Ui.col(a);
+        Key head = new Key(a, Ui.KEY);
+        head.radius(12).depth(3);
+        LinearLayout h = Ui.row(a);
+        TextView t = Ui.text(a, q, 15, Ui.TEXT, Ui.BLACK);
+        h.addView(t, Ui.lp(0, Ui.WRAP, 1));
+        final app.pocketguide.ui.kit.GlyphView chev = new app.pocketguide.ui.kit.GlyphView(a, Glyph.NEXT, Ui.DIM);
+        h.addView(chev, Ui.margins(Ui.lp(dp(20), dp(20)), dp(10), 0, 0, 0));
+        head.addView(h, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+        head.setPadding(dp(14), dp(12), dp(12), dp(12) + dp(3));
+        box.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
+        final LinearLayout body = Ui.col(a);
+        body.setPadding(dp(14), dp(8), dp(14), dp(4));
+        TextView ans = Ui.body(a, answer);
+        ans.setLineSpacing(0, 1.25f);
+        body.addView(ans, Ui.lp(Ui.MATCH, Ui.WRAP));
+        body.setVisibility(View.GONE);
+        box.addView(body, Ui.lp(Ui.MATCH, Ui.WRAP));
+        head.onTap(new Runnable() { @Override public void run() { Page.fold(body, chev); } });
+        return box;
     }
 
     private static List<Integer> list(JSONArray a) {

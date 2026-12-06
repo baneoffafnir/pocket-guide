@@ -64,8 +64,8 @@
  "differences": [
   {
    "title": {
-    "de": "Neu gegenüber Rot und Blau",
-    "en": "New compared to Red and Blue"
+    "de": "Was ist neu gegenüber Rot und Blau?",
+    "en": "What is new compared to Red and Blue?"
    },
    "games": [
     "firered",
@@ -78,8 +78,8 @@
   },
   {
    "title": {
-    "de": "Die Sevii Eilande",
-    "en": "The Sevii Islands"
+    "de": "Was sind die Sevii Eilande?",
+    "en": "What are the Sevii Islands?"
    },
    "games": [
     "firered",
@@ -92,8 +92,8 @@
   },
   {
    "title": {
-    "de": "Hilfen unterwegs",
-    "en": "Help along the way"
+    "de": "Welche Hilfen gibt es unterwegs?",
+    "en": "What helps me along the way?"
    },
    "games": [
     "firered",
@@ -106,8 +106,8 @@
   },
   {
    "title": {
-    "de": "Nationaler Pokédex und Hoenn",
-    "en": "National Pokédex and Hoenn"
+    "de": "Wann bekomme ich den Nationalen Pokédex?",
+    "en": "When do I get the National Pokédex?"
    },
    "games": [
     "firered",
@@ -120,8 +120,8 @@
   },
   {
    "title": {
-    "de": "Feuerrot und Blattgrün im Vergleich",
-    "en": "FireRed and LeafGreen compared"
+    "de": "Was unterscheidet Feuerrot und Blattgrün?",
+    "en": "How do FireRed and LeafGreen differ?"
    },
    "games": [
     "firered",
@@ -130,6 +130,20 @@
    "text": {
     "de": "Feuerrot hat z. B. Rettan, Fukano, Sichlor, Elektek und Kramurx, Blattgrün Sandan, Vulpix, Pinsir, Magmar und Sniebel. Auch die Pokédex-Texte und einige Preise in der Spielhalle unterscheiden sich.",
     "en": "FireRed has e.g. Ekans, Growlithe, Scyther, Electabuzz and Murkrow, LeafGreen Sandshrew, Vulpix, Pinsir, Magmar and Sneasel. The Pokédex texts and some Game Corner prices differ too."
+   }
+  },
+  {
+   "title": {
+    "de": "Warum wird mein Evoli nicht zu Psiana oder Nachtara?",
+    "en": "Why won't my Eevee become Espeon or Umbreon?"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Psiana und Nachtara entstehen durch Freundschaft am Tag bzw. in der Nacht. Feuerrot und Blattgrün haben keine Uhr, deshalb geht das hier nicht. Du kannst Evoli nach Rubin, Saphir oder Smaragd tauschen und dort entwickeln.",
+    "en": "Espeon and Umbreon come from friendship by day or by night. FireRed and LeafGreen have no clock, so it does not work here. Trade Eevee to Ruby, Sapphire or Emerald and evolve it there."
    }
   }
  ]

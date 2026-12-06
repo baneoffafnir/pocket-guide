@@ -182,7 +182,7 @@ public final class SettingsScreen extends Screen {
         list.setPadding(0, dp(8), 0, 0);
         into.addView(list, Ui.lp(Ui.MATCH, Ui.WRAP));
         list.setVisibility(View.GONE);
-        head.onTap(new Runnable() { @Override public void run() { fold(list, chev); } });
+        head.onTap(new Runnable() { @Override public void run() { Page.fold(list, chev); } });
         into = list;
         for (int i = 0; i < songs.length; i++) {
             final String[] song = songs[i];
@@ -217,36 +217,6 @@ public final class SettingsScreen extends Screen {
     }
 
     /** Folds an edition's track list in or out: the height eases, the chevron turns. */
-    private void fold(final LinearLayout list, View chev) {
-        final boolean opening = list.getVisibility() != View.VISIBLE;
-        chev.animate().rotation(opening ? 90 : 0).setDuration(Ui.ms(220)).setInterpolator(Ui.DECEL).start();
-        int w = View.MeasureSpec.makeMeasureSpec(((View) list.getParent()).getWidth(), View.MeasureSpec.EXACTLY);
-        list.measure(w, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        final int full = list.getMeasuredHeight();
-        if (Ui.motion < 0.3f) { list.setVisibility(opening ? View.VISIBLE : View.GONE); return; }
-        list.getLayoutParams().height = opening ? 0 : full;
-        list.setVisibility(View.VISIBLE);
-        list.requestLayout();
-        android.animation.ValueAnimator v = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(Ui.ms(Math.min(420, 180 + full / 12)));
-        v.setInterpolator(Ui.DECEL);
-        v.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
-            @Override public void onAnimationUpdate(android.animation.ValueAnimator an) {
-                float t = (Float) an.getAnimatedValue();
-                list.getLayoutParams().height = Math.round(full * (opening ? t : 1f - t));
-                list.setAlpha(opening ? t : 1f - t);
-                list.requestLayout();
-            }
-        });
-        v.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator an) {
-                list.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                list.setAlpha(1f);
-                list.setVisibility(opening ? View.VISIBLE : View.GONE);
-                list.requestLayout();
-            }
-        });
-        v.start();
-    }
 
     /** The track that plays stands out in its edition's colour. */
     private void paintTracks() {

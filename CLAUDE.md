@@ -92,7 +92,7 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   (`Data.itemDiffers`). `SettingsScreen` holds the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
-  matchups as type keys; no notes) and below it all Pokémon of the type in a sideways row. Counters for one Pokémon are a sheet from the entry's "Konter" key.
+  matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
   type's Pokémon in `BattleScreen` and the edition mascots on the adventure cards in `GenScreen`.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
@@ -117,7 +117,7 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 - `content/gen1`, `content/frlg`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format
   at the top of `guide.de.txt`; `[rb]`/`[y]`/`[fr]`/`[lg]` prefixes per game), `games.json` with `{"de","en"}` texts,
   `gifts.json`. German FireRed texts use the game's names (Sevii Eilande, Eiland Eins); check facts in the pret scripts.
-  `games.json` `differences` are text cards on the game page (filtered by game id). The generator validates map and
+  `games.json` `differences` are the game page's "Unterschiede – FAQ": questions that fold open (filtered by game id). The generator validates map and
   trainer ids and computes `have`/`missing`/`only` per edition.
 
 ## Design rules
@@ -126,8 +126,8 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   `HI` (gold-brown) and `TEAL` for small pixel labels on white (never `GOLD`/`CYAN` as text), `KEY` for neutral keys.
   `Ui.panel(c, tint)` gives a tinted card. Dark colors only on the shell (lid, deck, settings key).
 - No sideways scrolling anywhere: no `HorizontalScrollView`. Wrap with `Flow`, `Page.grid`/`rows`, a fitted row of
-  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) and the owner's
-  explicit wish of a sideways row of all Pokémon of a type in `BattleScreen` are the only exceptions.
+  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) is the only
+  exception.
 - Modern and consistent: flat surfaces, soft shadows, rounded corners, white search fields. No retro LCD boxes on
   the display (the LCD title in the lid is the one exception).
 - One-pager feel: pages scroll vertically; new tiles enter with `Ui.stagger` and `Page.reveal()`.
