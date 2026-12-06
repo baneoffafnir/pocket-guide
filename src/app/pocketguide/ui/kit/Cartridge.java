@@ -60,11 +60,20 @@ public final class Cartridge extends FrameLayout {
 
     public Cartridge onTap(Runnable r) { tap = r; return this; }
 
+    private boolean squareLabel;
+
+    /** The height follows from the width so that the label is exactly square: box art (512×512) shows whole. */
+    public Cartridge squareLabel() { squareLabel = true; requestLayout(); return this; }
+
     /** Height as a multiple of the width, so a cover on the label keeps its shape. */
     public Cartridge aspect(float a) { aspect = a; requestLayout(); return this; }
 
     @Override protected void onMeasure(int ws, int hs) {
-        if (aspect > 0) hs = MeasureSpec.makeMeasureSpec(Math.round(MeasureSpec.getSize(ws) * aspect), MeasureSpec.EXACTLY);
+        if (squareLabel) {
+            int[] in = gba ? gbaInsets(getContext()) : labelInsets(getContext());
+            int w = MeasureSpec.getSize(ws);
+            hs = MeasureSpec.makeMeasureSpec(w - in[0] - in[2] + in[1] + in[3], MeasureSpec.EXACTLY);
+        } else if (aspect > 0) hs = MeasureSpec.makeMeasureSpec(Math.round(MeasureSpec.getSize(ws) * aspect), MeasureSpec.EXACTLY);
         super.onMeasure(ws, hs);
     }
 
@@ -133,10 +142,7 @@ public final class Cartridge extends FrameLayout {
         if (chosen || isFocused()) c.drawPath(path, ring);
     }
 
-    /**
-     * The Game Boy Advance module, lying on its side like in the console: a grey shell with rounded corners, a raised
-     * grip with ribs along the top edge, and the label below it.
-     */
+    /** The Game Boy Advance module: a grey shell with rounded corners, a raised grip with ribs along the top, the label below. */
     private void drawGba(Canvas c) {
         Context ctx = getContext();
         float w = getWidth(), h = getHeight(), rad = Ui.dp(ctx, 9), grip = Ui.dp(ctx, 16);
