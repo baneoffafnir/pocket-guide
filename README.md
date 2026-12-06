@@ -48,6 +48,8 @@
 - **0.1.5:** 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten im Pokédex statt ihrer Beschreibung den Hinweis neuerer Spiele „Diese Attacke kann nicht eingesetzt werden“.
 - **0.1.5:** Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
 - **0.1.5:** Öffnete man aus der Pokédex-Suche einen Eintrag, blieb die Tastatur offen.
+- **0.1.5:** Baby-Pokémon wie Kussilla oder Pichu galten als verfügbar, standen aber unter „Nur per Tausch“; jetzt steht dort, welches Pokémon du in die Pension bringst. Event-Pokémon (Lugia, Ho-Oh, Deoxys) zeigen „Event“ statt ✗.
+- **0.1.5:** Deutsche Kategorien wie „Raupe“ oder „DNS“ heißen jetzt „Raupe-Pokémon“ und „DNS-Pokémon“.
 - **0.1.5:** Kleine Beschriftungen waren teils winzig und zu blass; sie sind jetzt größer und kontrastreicher.
 - **0.1.5:** Tipps korrigiert: Glurak lernt keine Flug-Attacke von selbst, Surfer ist eine VM.
 - **0.1.5:** Feuerrot und Blattgrün standen bei Hoenn, Let's Go bei Alola, obwohl alle in Kanto spielen; ebenso die anderen Neuauflagen.

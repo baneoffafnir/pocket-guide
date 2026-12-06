@@ -47,6 +47,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - **0.1.5:** 22 moves (e.g. Rage, Egg Bomb, Bide) showed the later games' note "This move can't be used" in the Pokédex instead of their description.
 - **0.1.5:** swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
 - **0.1.5:** opening an entry from the Pokédex search left the keyboard open.
+- **0.1.5:** baby Pokémon such as Smoochum or Pichu counted as available but said "only by trade"; now they say which Pokémon to leave at the Day Care. Event Pokémon (Lugia, Ho-Oh, Deoxys) show "event" instead of ✗.
 - **0.1.5:** some small labels were tiny and too faint; they are larger and have more contrast now.
 - **0.1.5:** tips corrected: Charizard learns no Flying move by itself, Surf is an HM.
 - **0.1.5:** FireRed and LeafGreen were listed under Hoenn and Let's Go under Alola although all are set in Kanto; the same went for the other remakes.
