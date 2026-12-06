@@ -1,1 +1,29 @@
 # Tipps zu einzelnen Pokémon in Feuerrot und Blattgrün. "#Nummer Text", eine Zeile pro Tipp.
+#001 Der leichteste Start: Rankenhieb (Level 10) trifft Rocko und Misty sehr effektiv.
+#001 Ein voll entwickeltes Bisaflor mit maximalem Vertrauen lernt am Kap Kante auf Eiland Zwei Flora-Statue.
+#004 Glumanda lernt auf Level 13 Metallklaue. Damit wird Rocko machbar, Misty bleibt schwer.
+#006 Ein voll entwickeltes Glurak mit maximalem Vertrauen lernt am Kap Kante auf Eiland Zwei Lohekanonade.
+#007 Schiggy lernt Blubber auf Level 7 und Aquaknarre auf Level 13: Rocko ist damit kein Problem.
+#009 Ein voll entwickeltes Turtok mit maximalem Vertrauen lernt am Kap Kante auf Eiland Zwei Aquahaubitze.
+#025 Pikachu lebt im Vertania-Wald und lernt Donnerwelle auf Level 8. Gegen Misty ein starker Helfer.
+#063 Abra kennt nur Teleport und flieht sofort. Wirf gleich in der ersten Runde einen Ball.
+#092 Im Pokémon-Turm kannst du die Geister erst mit dem Silph Scope erkennen und fangen.
+#122 Pantimos bekommst du im Haus auf Route 2 im Tausch gegen ein Abra.
+#129 Im Pokémon-Center auf Route 4 verkauft dir ein Mann ein Karpador für 500 ¥. Ab Level 20 wird es zu Garados.
+#131 In der Silph Co. (6. OG) schenkt dir ein Angestellter ein Lapras auf Level 25.
+#133 Evoli liegt als Geschenk im Dachzimmer der Prisma-Villa in Prismania City.
+#133 Psiana und Nachtara gibt es in Feuerrot und Blattgrün nicht: Das Spiel hat keine Tageszeit. Tausche dafür mit Rubin, Saphir oder Smaragd.
+#137 Porygon gibt es nur als Preis in der Spielhalle von Prismania City.
+#138 Im Mondberg wählst du zwischen Helixfossil (Amonitas) und Domfossil (Kabuto). Das Labor auf der Zinnoberinsel erweckt es.
+#142 Den Altbernstein bekommst du im Museum von Marmoria City. Das Labor auf der Zinnoberinsel macht daraus Aerodactyl.
+#143 Zwei Relaxo schlafen auf Route 12 und Route 16, beide auf Level 30. Weck sie mit der Pokéflöte und speichere vorher.
+#144 Arktos wartet tief in den Seeschauminseln auf Level 50.
+#145 Zapdos wartet im Kraftwerk auf Level 50. Zwei der Items dort sind in Wahrheit Lektrobal auf Level 34.
+#146 Lavados sitzt in Feuerrot und Blattgrün auf dem Gipfel des Glutbergs (Eiland Eins), auf Level 50.
+#147 Dratini fängst du mit der Superangel in der Safari-Zone oder kaufst es in der Spielhalle.
+#150 Mewtu wartet nach der Liga ganz unten in der Azuria-Höhle auf Level 70.
+#175 Togepi schlüpft aus einem Ei aus dem Wasserirrgarten (Eiland Fünf). Dein erstes Pokémon im Team muss dir maximal vertrauen.
+#201 Icognito leben in den sieben Kammern der Tanibo-Ruinen auf Eiland Sieben, jede Kammer mit anderen Formen.
+#243 Raikou streift durch Kanto, wenn du Schiggy gewählt hast. Es flieht sofort: Horrorblick oder Schlaf helfen.
+#244 Entei streift durch Kanto, wenn du Bisasam gewählt hast. Es flieht sofort: Horrorblick oder Schlaf helfen.
+#245 Suicune streift durch Kanto, wenn du Glumanda gewählt hast. Es flieht sofort: Horrorblick oder Schlaf helfen.

@@ -315,3 +315,28 @@ Gleichzeitig beginnt eines der legendären Hunde-Pokémon durch Kanto zu streife
 Nach Celios Netzwerk gibt der Wächter den Eingang zur Azuria-Höhle frei (nördlich von Azuria City, mit Surfer).
 Die Höhle ist ein Labyrinth voller starker wilder Pokémon. Ganz unten wartet **Mewtu** auf Level 70.
 > Tipp: Speichere vorher. Mit dem Meisterball ist der Fang sicher. Sonst helfen Schlaf und Hyperbälle.
+
+## Attacken-Lehrer
+@maps TWO_ISLAND_CAPE_BRINK, TWO_ISLAND_HOUSE
+In Kanto und auf den Sevii Eilanden bringen Lehrer deinen Pokémon Attacken bei. Jeder Lehrer tut das nur **ein einziges Mal**, überlege also gut, wer die Attacke bekommt.
+- Route 4 (vor dem Mondberg): **Megahieb** und **Megakick**
+- Marmoria City, Museum: **Geowurf**
+- Felstunnel, UG 1: **Steinhagel**
+- Vertania City: **Traumfresser**
+- Prismania City: **Weichei**; im Kaufhaus, 2. OG: **Konter**
+- Saffronia City, Haus der Nachahmerin: **Mimikry** gegen eine Poképuppe
+- Silph Co., 1. OG: **Donnerwelle**
+- Fuchsania City: **Delegator**
+- Zinnoberinsel, Pokémon-Labor: **Metronom**
+- Siegesstraße, 1. OG: **Risikotackle**
+- Glutberg: **Explosion**
+- Eiland Vier: **Bodyslam**
+- Eiland Sieben: **Schwerttanz**
+Am Kap Kante auf Eiland Zwei lehrt eine alte Frau die stärksten Starter-Attacken: **Flora-Statue** für Bisaflor, **Lohekanonade** für Glurak, **Aquahaubitze** für Turtok.
+> Tipp: Für Kap Kante muss der Starter voll entwickelt an erster Stelle im Team stehen und dir maximal vertrauen.
+
+## Event-Inseln: Nabelfels und Entstehungsinsel
+@maps NAVEL_ROCK_EXTERIOR, BIRTH_ISLAND_EXTERIOR, NAVEL_ROCK_SUMMIT, NAVEL_ROCK_BASE
+Zwei Inseln erreichst du nur mit Tickets, die Nintendo damals auf Events verteilt hat. Mit dem **Geheimticket** bringt dich die Fähre vom Hafen in Orania City zum **Nabelfels**: oben wartet **Ho-Oh**, ganz unten **Lugia**, beide auf Level 70.
+Mit dem **Auroraticket** fährst du zur **Entstehungsinsel**. Dort löst du ein Rätsel mit einem Dreieck und triffst **Deoxys** auf Level 30.
+> Tipp: Die Verteilungen sind längst beendet. Ohne Ticket bleiben beide Inseln unerreichbar, der Rest des Spiels braucht sie nicht.

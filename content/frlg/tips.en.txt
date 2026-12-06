@@ -1,1 +1,29 @@
 # Tips for single Pokémon in FireRed and LeafGreen. "#number text", one line per tip.
+#001 The easiest start: Vine Whip (level 10) is super effective against Brock and Misty.
+#001 A fully evolved Venusaur that trusts you completely learns Frenzy Plant at Cape Brink on Two Island.
+#004 Charmander learns Metal Claw at level 13. That makes Brock manageable; Misty stays hard.
+#006 A fully evolved Charizard that trusts you completely learns Blast Burn at Cape Brink on Two Island.
+#007 Squirtle learns Bubble at level 7 and Water Gun at level 13: Brock is no problem.
+#009 A fully evolved Blastoise that trusts you completely learns Hydro Cannon at Cape Brink on Two Island.
+#025 Pikachu lives in Viridian Forest and learns Thunder Wave at level 8. A strong helper against Misty.
+#063 Abra only knows Teleport and flees at once. Throw a ball in the very first turn.
+#092 In Pokémon Tower you can only identify and catch the ghosts with the Silph Scope.
+#122 You get Mr. Mime in the house on Route 2 in a trade for an Abra.
+#129 In the Pokémon Center on Route 4 a man sells you a Magikarp for ¥500. From level 20 it becomes Gyarados.
+#131 In Silph Co. (7F) an employee gives you a Lapras at level 25.
+#133 Eevee waits as a gift in the roof room of Celadon Mansion.
+#133 Espeon and Umbreon cannot be had in FireRed and LeafGreen: the game has no time of day. Trade with Ruby, Sapphire or Emerald instead.
+#137 Porygon is only a prize at the Celadon Game Corner.
+#138 In Mt. Moon you choose between the Helix Fossil (Omanyte) and the Dome Fossil (Kabuto). The lab on Cinnabar Island revives it.
+#142 You get the Old Amber at the Pewter City museum. The lab on Cinnabar Island turns it into Aerodactyl.
+#143 Two Snorlax sleep on Route 12 and Route 16, both at level 30. Wake them with the Poké Flute and save first.
+#144 Articuno waits deep in the Seafoam Islands at level 50.
+#145 Zapdos waits in the Power Plant at level 50. Two of the items there are really Electrode at level 34.
+#146 In FireRed and LeafGreen Moltres sits on the summit of Mt. Ember (One Island), at level 50.
+#147 Catch Dratini with the Super Rod in the Safari Zone or buy it at the Game Corner.
+#150 After the League Mewtwo waits at the very bottom of Cerulean Cave at level 70.
+#175 Togepi hatches from an Egg from the Water Labyrinth (Five Island). Your lead Pokémon must trust you completely.
+#201 Unown live in the seven chambers of the Tanoby Ruins on Seven Island, each chamber with other forms.
+#243 Raikou roams Kanto if you chose Squirtle. It flees at once: Mean Look or sleep help.
+#244 Entei roams Kanto if you chose Bulbasaur. It flees at once: Mean Look or sleep help.
+#245 Suicune roams Kanto if you chose Charmander. It flees at once: Mean Look or sleep help.

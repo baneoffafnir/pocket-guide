@@ -315,3 +315,28 @@ At the same time one of the legendary dogs starts roaming Kanto: **Raikou** if y
 After Celio's network the guard opens the entrance to Cerulean Cave (north of Cerulean City, with Surf).
 The cave is a maze full of strong wild Pokémon. **Mewtwo** waits at the very bottom at level 70.
 > Tip: Save first. The Master Ball makes the catch certain. Otherwise sleep and Ultra Balls help.
+
+## Move Tutors
+@maps TWO_ISLAND_CAPE_BRINK, TWO_ISLAND_HOUSE
+Tutors in Kanto and on the Sevii Islands teach your Pokémon moves. Each tutor does it **only once**, so choose carefully who gets the move.
+- Route 4 (outside Mt. Moon): **Mega Punch** and **Mega Kick**
+- Pewter City, Museum: **Seismic Toss**
+- Rock Tunnel, B1F: **Rock Slide**
+- Viridian City: **Dream Eater**
+- Celadon City: **Softboiled**; in the Dept. Store, 3F: **Counter**
+- Saffron City, Copycat's house: **Mimic** for a Poké Doll
+- Silph Co., 2F: **Thunder Wave**
+- Fuchsia City: **Substitute**
+- Cinnabar Island, Pokémon Lab: **Metronome**
+- Victory Road, 2F: **Double-Edge**
+- Mt. Ember: **Explosion**
+- Four Island: **Body Slam**
+- Seven Island: **Swords Dance**
+At Cape Brink on Two Island an old woman teaches the strongest starter moves: **Frenzy Plant** for Venusaur, **Blast Burn** for Charizard, **Hydro Cannon** for Blastoise.
+> Tip: For Cape Brink your starter must be fully evolved, lead your party and trust you completely.
+
+## Event islands: Navel Rock and Birth Island
+@maps NAVEL_ROCK_EXTERIOR, BIRTH_ISLAND_EXTERIOR, NAVEL_ROCK_SUMMIT, NAVEL_ROCK_BASE
+Two islands can only be reached with tickets Nintendo handed out at events back then. With the **MysticTicket** the ferry from Vermilion's harbour takes you to **Navel Rock**: **Ho-Oh** waits at the top, **Lugia** at the very bottom, both at level 70.
+With the **AuroraTicket** you sail to **Birth Island**. There you solve a puzzle with a triangle and meet **Deoxys** at level 30.
+> Tip: The distributions ended long ago. Without a ticket both islands stay out of reach; the rest of the game does not need them.
