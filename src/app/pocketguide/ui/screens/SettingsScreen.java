@@ -42,6 +42,28 @@ public final class SettingsScreen extends Screen {
         {"Y:Music_YellowIntro", "Intro mit Pikachu", "Intro with Pikachu"}, {"Y:Music_MeetJessieJames", "Jessie und James", "Jessie and James"},
         {"Y:Music_SurfingPikachu", "Surfendes Pikachu", "Surfing Pikachu"}, {"Y:Music_YellowUnusedSong", "Unbenutztes Stück", "Unused track"}};
 
+    /** FireRed and LeafGreen: songs of the Game Boy Advance driver ("mus_..."). */
+    private static final String[][] FRLG = {
+        {"mus_title", "Titelbild", "Title screen"}, {"mus_new_game_intro", "Prof. Eichs Begrüßung", "Professor Oak's welcome"},
+        {"mus_pallet", "Alabastia", "Pallet Town"}, {"mus_oak", "Professor Eich", "Professor Oak"}, {"mus_oak_lab", "Eichs Labor", "Oak's Lab"},
+        {"mus_encounter_rival", "Der Rivale", "The rival"}, {"mus_route1", "Route 1", "Route 1"}, {"mus_poke_center", "Pokémon-Center", "Pokémon Center"},
+        {"mus_viridian_forest", "Vertania-Wald", "Viridian Forest"}, {"mus_pewter", "Marmoria City", "Pewter City"}, {"mus_gym", "Arena", "Gym"},
+        {"mus_route3", "Route 3", "Route 3"}, {"mus_mt_moon", "Mondberg", "Mt. Moon"}, {"mus_route24", "Route 24", "Route 24"},
+        {"mus_vermillion", "Orania City", "Vermilion City"}, {"mus_ss_anne", "M.S. Anne", "S.S. Anne"}, {"mus_route11", "Route 11", "Route 11"},
+        {"mus_lavender", "Lavandia", "Lavender Town"}, {"mus_poke_tower", "Pokémon-Turm", "Pokémon Tower"}, {"mus_celadon", "Prismania City", "Celadon City"},
+        {"mus_game_corner", "Spielhalle", "Game Corner"}, {"mus_rocket_hideout", "Rocket-Versteck", "Rocket Hideout"}, {"mus_cycling", "Fahrrad", "Bicycle"},
+        {"mus_fuchsia", "Fuchsania City", "Fuchsia City"}, {"mus_silph", "Silph Co.", "Silph Co."}, {"mus_surf", "Surfen", "Surfing"},
+        {"mus_cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"mus_poke_mansion", "Pokémon-Villa", "Pokémon Mansion"},
+        {"mus_victory_road", "Siegesstraße", "Victory Road"}, {"mus_sevii_123", "Eiland Eins bis Drei", "One to Three Island"},
+        {"mus_sevii_45", "Eiland Vier und Fünf", "Four and Five Island"}, {"mus_sevii_67", "Eiland Sechs und Sieben", "Six and Seven Island"},
+        {"mus_sevii_route", "Routen der Sevii-Inseln", "Sevii Islands routes"}, {"mus_sevii_cave", "Höhlen der Sevii-Inseln", "Sevii Islands caves"},
+        {"mus_trainer_tower", "Trainerturm", "Trainer Tower"}, {"mus_net_center", "Netzwerk-Center", "Network Center"},
+        {"mus_vs_wild", "Kampf: Wild", "Wild battle"}, {"mus_vs_trainer", "Kampf: Trainer", "Trainer battle"},
+        {"mus_vs_gym_leader", "Kampf: Arenaleiter", "Gym Leader battle"}, {"mus_vs_legend", "Kampf: Legendäre", "Legendary battle"},
+        {"mus_vs_mewtwo", "Kampf: Mewtu", "Mewtwo battle"}, {"mus_vs_champion", "Kampf: Champ", "Champion battle"},
+        {"mus_victory_trainer", "Sieg über Trainer", "Victory over a trainer"}, {"mus_victory_gym_leader", "Sieg über Arenaleiter", "Victory over a Gym Leader"},
+        {"mus_hall_of_fame", "Ruhmeshalle", "Hall of Fame"}, {"mus_credits", "Abspann", "Credits"}};
+
     private TextView content;
     private String playing;
 
@@ -77,11 +99,12 @@ public final class SettingsScreen extends Screen {
         col.addView(disp);
 
         LinearLayout box = card(L.t("Musikbox", "Jukebox"));
-        box.addView(Ui.body(a, L.t("Alle Stücke laufen live über die nachgebaute Sound-Engine des Game Boy.",
-            "Every track plays live through the recreated Game Boy sound engine.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(6)));
+        box.addView(Ui.body(a, L.t("Alle Stücke laufen live über die nachgebauten Sound-Engines von Game Boy und Game Boy Advance.",
+            "Every track plays live through the recreated Game Boy and Game Boy Advance sound engines.")), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(6)));
         tracks.clear();
         edition(box, L.t("Rot und Blau", "Red and Blue"), 0xFFE3350D, RED_BLUE);
         if (Sound.get().yellowReady()) edition(box, L.t("Gelb", "Yellow"), 0xFFFFCB05, YELLOW);
+        if (Sound.get().gbaReady()) edition(box, L.t("Feuerrot und Blattgrün", "FireRed and LeafGreen"), 0xFFE8541C, FRLG);
         col.addView(box);
 
         LinearLayout data = card(L.t("Spieldaten", "Game data"));

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds PockétGuide without Gradle. ./build.sh [data|test|install|release|prerelease]
 #   data:    rebuilds assets/data (gen1.*.json, frlg.*.json, types.json, world.json) from pret and PokeAPI
-#   test:    assembles all music and sound effects and renders a few to WAV (.build/wav)
+#   test:    assembles all music and sound effects (Red/Blue/Yellow and FireRed/LeafGreen) and renders a few to WAV (.build/wav)
 #   install: builds and installs with adb
 #   release: builds and publishes out/pocket-guide.apk as GitHub release v$(cat VERSION); Obtainium picks it up
 #   prerelease: a dev build of the next version: v$(cat VERSION)-dev.N (N counts up), published as a GitHub
@@ -33,14 +33,17 @@ if [ "${1:-}" = data ] || [ ! -s assets/data/gen1.de.json ] || [ ! -s assets/dat
 fi
 
 rm -rf $B/t && mkdir -p $B/t
-javac -nowarn --release 8 -Xlint:-options -encoding UTF-8 -d $B/t $(find src/app/pocketguide/core -name '*.java') test/AudioCheck.java
+javac -nowarn --release 8 -Xlint:-options -encoding UTF-8 -d $B/t $(find src/app/pocketguide/core -name '*.java') test/AudioCheck.java test/GbaCheck.java
 PRET_RB="$(ls $B/cache/pokered-*.tar.gz 2>/dev/null | head -1 || true)"
+PRET_FR="$(ls $B/cache/pokefirered-*.tar.gz 2>/dev/null | head -1 || true)"
 if [ "${1:-}" = test ]; then
-  [ -n "$PRET_RB" ] || python3 -I tools/gen1.py $B/cache .
-  PRET_RB="$(ls $B/cache/pokered-*.tar.gz | head -1)"; mkdir -p $B/wav
-  exec java -cp $B/t AudioCheck "$PRET_RB" $B/wav
+  [ -n "$PRET_RB" ] && [ -n "$PRET_FR" ] || { python3 -I tools/gen1.py $B/cache . && python3 -I tools/frlg.py $B/cache .; }
+  PRET_RB="$(ls $B/cache/pokered-*.tar.gz | head -1)"; PRET_FR="$(ls $B/cache/pokefirered-*.tar.gz | head -1)"; mkdir -p $B/wav
+  java -cp $B/t AudioCheck "$PRET_RB" $B/wav
+  exec java -cp $B/t GbaCheck "$PRET_FR" $B/wav
 fi
 [ -n "$PRET_RB" ] && java -cp $B/t AudioCheck "$PRET_RB"
+[ -n "$PRET_FR" ] && java -cp $B/t GbaCheck "$PRET_FR"
 
 rm -rf $B/apk && mkdir -p $B/apk/{gen,classes,dex}
 "$BT/aapt2" compile --dir res -o $B/apk/res.zip

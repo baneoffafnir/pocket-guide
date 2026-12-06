@@ -268,7 +268,7 @@ public final class MainActivity extends Activity {
     public void push(final Screen s, Anim anim) {
         if (busy && anim != Anim.FADE && anim != Anim.NONE) return;
         s.a = this;
-        Data.get().use(s.game());   // the pages of a game read its data pack
+        focus(s);
         s.view = s.create();
         final Screen below = top();
         screens.add(s);
@@ -324,6 +324,12 @@ public final class MainActivity extends Activity {
         s.shown();
     }
 
+    /** A page comes to the front: its game's data pack, and FireRed/LeafGreen sound on their pages. */
+    private void focus(Screen s) {
+        Data.get().use(s.game());
+        Sound.get().gba(s.game() != null && Data.gba(s.game()));
+    }
+
     /** Closes the top page. */
     public boolean back() {
         if (sheetClose != null) { sheetClose.run(); return true; }
@@ -343,8 +349,8 @@ public final class MainActivity extends Activity {
                     busy = false;
                 }
             }).start();
+        focus(below);
         resumeMusic();
-        Data.get().use(below.game());
         chrome();
         below.shown();
         return true;
@@ -398,7 +404,7 @@ public final class MainActivity extends Activity {
     public void dismiss(final Screen s) {
         screens.remove(s);
         Screen below = top();
-        if (below != null) { Data.get().use(below.game()); below.view.setVisibility(View.VISIBLE); below.view.setAlpha(1f); below.view.setTranslationX(0); below.shown(); }
+        if (below != null) { focus(below); below.view.setVisibility(View.VISIBLE); below.view.setAlpha(1f); below.view.setTranslationX(0); below.shown(); }
         s.view.animate().alpha(0f).scaleX(1.04f).scaleY(1.04f).setDuration(Ui.ms(320)).withEndAction(new Runnable() {
             @Override public void run() { stack.removeView(s.view); }
         }).start();
