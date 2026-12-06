@@ -20,7 +20,10 @@ PRET = {"rb": ("pokered", "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7"),
         "y": ("pokeyellow", "b452f2ab07185075140061c5084ab866d5e4a794")}
 POKEAPI = "5787c890a4d0650e4c624bf1d17e5e7286b4500c"
 CSVS = ["pokemon_species_names", "pokemon_species_flavor_text", "pokemon", "moves", "move_names", "move_flavor_text",
-        "items", "item_names"]
+        "items", "item_names", "item_flavor_text"]
+# The item pictures the app loads (same pinned commit as its Pokémon pictures): the smooth Dream World artwork where
+# there is one, else the small bag icon.
+SPRITES = "0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1"
 DE, EN = "6", "9"
 
 CACHE, ROOT = sys.argv[1], sys.argv[2]
@@ -690,6 +693,131 @@ def build():
     gifts = json.load(open(os.path.join(ROOT, "content/gen1/gifts.json"), encoding="utf-8"))
     gifts = {v: gifts[g] if isinstance(g, str) else g for v, g in gifts.items()}
 
+    # ---------------------------------------------------------------- items: everything a game hands out
+    def item_sources(tree, version, maps):
+        """{item const: [{"how", "map", ...}]} for one version: item balls, hidden items, marts, gifts (scripts and
+        Oak's aides), Game Corner prizes, the vending machines and the Safari Zone's balls."""
+        src = {}
+        const_of = {mp["label"]: c for c, mp in maps.items()}
+        def add(c, how, mp, **kw):
+            if (c in items or c.startswith(("TM_", "HM_"))) and not mp.startswith("UNUSED"):
+                e = {"how": how, "map": mp} | kw
+                if e not in src.setdefault(c, []):
+                    src[c].append(e)
+        for const, mp in maps.items():
+            otext = ifdef_filter(tree.get(f"data/maps/objects/{mp['label']}.asm", ""), version)
+            for l in lines(otext):
+                a = args(l)
+                if l.strip().startswith("object_event") and len(a) == 7:
+                    add(a[6], "ball", const)
+        cur = None
+        for l in lines(tree["data/events/hidden_events.asm"]):
+            m = re.match(r"\s*hidden_events_for\s+(\w+)", l)
+            if m:
+                cur = m.group(1); continue
+            a = args(l)
+            if cur and l.strip().startswith("hidden_event ") and len(a) >= 4 and a[2] == "HiddenItems":
+                add(a[3], "hidden", cur)
+        price = {}
+        plist = [args(l)[0] for l in lines(tree["data/items/prices.asm"]) if l.strip().startswith("bcd3")]
+        for c, pr in zip(item_consts[1:], plist):
+            price[c] = num(pr)
+        tmp = [num(args(l)[0]) * 1000 for l in lines(tree["data/items/tm_prices.asm"]) if l.strip().startswith("nybble ")]
+        for i, mv in enumerate(tms):
+            if i < len(tmp):
+                price["TM_" + mv] = tmp[i]
+        for m in re.finditer(r"^(\w+?)Clerk\d?Text::\s*\n\s*script_mart\s+([^\n]+)", ifdef_filter(tree["data/items/marts.asm"], version), re.M):
+            mp = const_of.get(m.group(1))
+            if mp:
+                for c in [x.strip() for x in m.group(2).split(";")[0].split(",")]:
+                    add(c, "mart", mp, price=price.get(c, 0))
+        for path, text in tree.items():
+            if not path.startswith("scripts/"):
+                continue
+            mp = const_of.get(re.sub(r"_\d+$", "", path[8:-4]))   # Yellow splits some scripts: Museum1F_2.asm
+            if not mp:
+                continue
+            text = ifdef_filter(text, version)
+            for m in re.finditer(r"lb bc,\s*(\w+),\s*\d+\s*\n\s*call GiveItem", text):
+                add(m.group(1), "gift", mp)
+            for m in re.finditer(r"ld a,\s*(\w+)\s*\n\s*ldh \[hOaksAideRewardItem\]", text):
+                add(m.group(1), "gift", mp)
+        ptext = ifdef_filter(tree["data/events/prizes.asm"], version)
+        tm_prizes = [a[0] for l in lines(ptext.split("PrizeMenuTMsEntries:", 1)[1].split('db "@"', 1)[0]) for a in [args(l)] if a]
+        tm_costs = [num(args(l)[0]) for l in lines(ptext.split("PrizeMenuTMsCost:", 1)[1].split('db "@"', 1)[0]) if l.strip().startswith("bcd2")]
+        for c, coins in zip(tm_prizes, tm_costs):
+            add(c, "prize", "GAME_CORNER_PRIZE_ROOM", coins=coins)
+        for m in re.finditer(r"vend_item\s+(\w+),\s*(\d+)", tree["data/items/vending_prices.asm"]):
+            add(m.group(1), "vending", "CELADON_MART_ROOF", price=int(m.group(2)))
+        add("SAFARI_BALL", "safari", "SAFARI_ZONE_GATE", price=500)
+        return src, price
+
+    src_rb, price_rb = item_sources(rb, "RED", maps_rb)
+    src_bl, _ = item_sources(rb, "BLUE", maps_of(rb, "BLUE"))
+    src_y, _ = item_sources(ye, "YELLOW", maps_y)
+    item_src = {"red": src_rb, "blue": src_bl, "yellow": src_y}
+    key_flags = [a[0] == "TRUE" for a in (args(l) for l in lines(rb["data/items/key_items.asm"]) if l.strip().startswith("dbit"))]
+    is_key = {c: f for c, f in zip(item_consts[1:], key_flags)}
+    api_items = {r["id"]: r for r in api["items"]}
+    item_txt = {}
+    for r in api["item_flavor_text"]:
+        if r["language_id"] == L:
+            vg = int(r["version_group_id"])
+            rank = 0 if vg == 7 else vg   # FireRed/LeafGreen first: the same items in the same world
+            prev = item_txt.get(r["item_id"])
+            if prev is None or rank < prev[0]:
+                item_txt[r["item_id"]] = (rank, r["flavor_text"])
+    hd = {t["path"][:-4] for t in json.load(open(fetch(f"https://api.github.com/repos/PokeAPI/sprites/git/trees/{SPRITES}:sprites/items/dream-world",
+                                                        f"{CACHE}/sprites-{SPRITES[:8]}-dream-world.json"), encoding="utf-8"))["tree"]}
+    ITEM_SLUG = {"PARLYZ_HEAL": "paralyze-heal", "X_DEFEND": "x-defense", "X_SPECIAL": "x-sp-atk", "EXP_ALL": "exp-share",
+                 "S_S_TICKET": "ss-ticket", "ELIXER": "elixir", "MAX_ELIXER": "max-elixir", "ITEMFINDER": "dowsing-machine", "POKE_FLUTE": "poke-flute",
+                 "OAKS_PARCEL": "oaks-parcel", "BIKE_VOUCHER": "bike-voucher", "GOLD_TEETH": "gold-teeth",
+                 "COIN_CASE": "coin-case", "CARD_KEY": "card-key", "LIFT_KEY": "lift-key", "SECRET_KEY": "secret-key",
+                 "SILPH_SCOPE": "silph-scope", "TOWN_MAP": "town-map", "GUARD_SPEC": "guard-spec", "POKE_DOLL": "poke-doll"}
+    slug_id = {r["identifier"]: r["id"] for r in api["items"]}
+    CATS = [("ball", ("POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "MASTER_BALL", "SAFARI_BALL")),
+            ("med", ("POTION", "SUPER_POTION", "HYPER_POTION", "MAX_POTION", "FULL_RESTORE", "ANTIDOTE", "BURN_HEAL", "ICE_HEAL",
+                     "AWAKENING", "PARLYZ_HEAL", "FULL_HEAL", "REVIVE", "MAX_REVIVE", "ETHER", "MAX_ETHER", "ELIXER", "MAX_ELIXER",
+                     "FRESH_WATER", "SODA_POP", "LEMONADE")),
+            ("battle", ("X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL", "X_ACCURACY", "GUARD_SPEC", "DIRE_HIT", "POKE_DOLL")),
+            ("boost", ("HP_UP", "PROTEIN", "IRON", "CARBOS", "CALCIUM", "RARE_CANDY", "PP_UP")),
+            ("evo", ("MOON_STONE", "FIRE_STONE", "THUNDER_STONE", "WATER_STONE", "LEAF_STONE")),
+            ("field", ("ESCAPE_ROPE", "REPEL", "SUPER_REPEL", "MAX_REPEL", "NUGGET", "EXP_ALL"))]
+    cat_of = {c: k for k, cs in CATS for c in cs}
+    item_list = []
+    every = [c for c in item_consts[1:]] + ["HM_" + c for c in hms] + ["TM_" + c for c in tms]
+    for c in every:
+        where = {v: item_src[v].get(c, []) for v in item_src}
+        if not any(where.values()):
+            continue   # not in the game without glitches
+        if c.startswith(("TM_", "HM_")):
+            mv = move_by_const[c[3:]]
+            cat = "hm" if c.startswith("HM_") else "tm"
+            e = {"c": c, "cat": cat, "tm": tm_of_move[c[3:]], "name": mv["name"], "move": mv["id"], "type": mv["type"], "text": mv["text"]}
+        else:
+            cat = "key" if is_key.get(c) else cat_of.get(c)
+            if cat is None:
+                raise SystemExit("Item ohne Kategorie: " + c)
+            iid = item_en.get(norm_en(item_names_en[item_consts.index(c) - 1]))
+            own = c.lower().replace("_", "-")
+            slug = ITEM_SLUG.get(c) or (own if own in slug_id else api_items[iid]["identifier"] if iid else own)
+            iid = iid or slug_id.get(slug)
+            text = ITEM_TEXT[c][0 if LANG == "de" else 1] if c in ITEM_TEXT else clean(item_txt.get(iid, (0, ""))[1])
+            text = re.sub(r"\b([A-ZÄÖÜ]{3,})(?=[a-zäöüß])", lambda m: m.group(1)[0] + m.group(1)[1:].lower(), text).replace("’S ", "’s ")   # WÄRTERs, ZONE’S
+            e = {"c": c, "cat": cat, "name": item_name(c), "img": slug, "hd": slug in hd, "text": text}
+            if not e["text"]:
+                print("  Item ohne Beschreibung:", c)
+        pr = price_rb.get(c, 0)
+        if pr:
+            e["price"] = pr
+        e["where"] = {v: w for v, w in where.items() if w}
+        item_list.append(e)
+    order_cat = ["ball", "med", "battle", "boost", "evo", "field", "key", "hm", "tm"]
+    item_list.sort(key=lambda e: order_cat.index(e["cat"]))
+    for e in item_list:
+        if not e.get("hd") and e["cat"] not in ("tm", "hm"):
+            print("  Item ohne HD-Bild:", e["c"], e.get("img"))
+
     # ---------------------------------------------------------------- Pokémon entries
     names_de = {i + 1: (sp_de if LANG == "de" else sp_en)[str(i + 1)]["name"] for i in range(151)}
     pokemon = []
@@ -843,18 +971,28 @@ def build():
         "games": games,
         "region": {"rb": region(rb), "y": region(ye), "gyms": gyms_data()},
         "guide": guide,
+        "items": item_list,
         "pret": {k: {"repo": v[0], "sha": v[1]} for k, v in PRET.items()},
     }
     os.makedirs(os.path.join(ROOT, "assets/data"), exist_ok=True)
     out = os.path.join(ROOT, f"assets/data/gen1.{LANG}.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"gen1.{LANG}.json: {len(pokemon)} Pokémon, {len(moves)} Attacken, {len(guide)} Kapitel, "
+    print(f"gen1.{LANG}.json: {len(pokemon)} Pokémon, {len(moves)} Attacken, {len(guide)} Kapitel, {len(item_list)} Items, "
           f"{len(data['maps']['rb'])}+{len(data['maps']['y'])} Karten, {os.path.getsize(out) // 1024} KB")
 
 
 # Later games retired some moves and replaced their texts with this note; the text of an earlier game is kept.
 UNUSABLE = re.compile(r"kann nicht eingesetzt werden|can.t be used|cannot be used", re.I)
+
+# Items whose PokeAPI text is missing or describes a later game.
+ITEM_TEXT = {
+    "EXP_ALL": ("Teilt die Erfahrungspunkte eines Kampfes auf alle Pokémon im Team auf.",
+                "Shares the experience points of a battle among every Pokémon in the party."),
+    "ITEMFINDER": ("Zeigt an, ob in der Nähe ein Item versteckt ist.", "Tells you whether an item is hidden nearby."),
+    "COIN_CASE": ("Bewahrt bis zu 9999 Münzen für die Spielhalle auf.", "Holds up to 9,999 coins for the Game Corner."),
+    "BICYCLE": ("Ein faltbares Fahrrad: doppelt so schnell wie zu Fuß.", "A folding bicycle: twice as fast as walking."),
+}
 
 
 GYMS = [("PEWTER_CITY", "PEWTER_GYM", "BROCK:1", "rock", "Felsorden", "Boulder Badge"),
