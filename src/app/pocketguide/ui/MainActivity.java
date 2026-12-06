@@ -269,6 +269,7 @@ public final class MainActivity extends Activity {
         if (busy && anim != Anim.FADE && anim != Anim.NONE) return;
         s.a = this;
         focus(s);
+        hideKeyboard();   // e.g. an entry opened from the Pokédex search: the keyboard has nothing to do on the new page
         s.view = s.create();
         final Screen below = top();
         screens.add(s);
@@ -322,6 +323,11 @@ public final class MainActivity extends Activity {
                 done.run();
         }
         s.shown();
+    }
+
+    private void hideKeyboard() {
+        android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (im != null && stack != null) im.hideSoftInputFromWindow(stack.getWindowToken(), 0);
     }
 
     /** A page comes to the front: its game's data pack, and FireRed/LeafGreen sound on their pages. */

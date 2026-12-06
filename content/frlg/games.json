@@ -1,21 +1,136 @@
 {
-  "gen": 3,
-  "region": "Kanto",
-  "games": [
-    {"id": "firered", "cover": {"de": "gba:Pokemon - Feuerrote Edition (Germany)", "en": "gba:Pokemon - FireRed Version (USA, Europe)"},
-     "name": {"de": "Pokémon Feuerrote Edition", "en": "Pokémon FireRed Version"}, "short": {"de": "Feuerrot", "en": "FireRed"}, "guide": "frlg",
-     "color": "#E8541C", "dark": "#7A2208", "mascot": 6, "year": 2004,
-     "release": {"de": "1. Oktober 2004 (Deutschland)", "en": "September 2004 (North America), October 2004 (Europe)"},
-     "platform": "Game Boy Advance",
-     "tagline": {"de": "Rot neu erzählt, mit Glurak auf dem Cover und den Sevii Eilanden als neuem Abenteuer nach der Liga.",
-                 "en": "Red retold, with Charizard on the cover and the Sevii Islands as a new adventure after the League."}},
-    {"id": "leafgreen", "cover": {"de": "gba:Pokemon - Blattgruene Edition (Germany)", "en": "gba:Pokemon - LeafGreen Version (USA, Europe)"},
-     "name": {"de": "Pokémon Blattgrüne Edition", "en": "Pokémon LeafGreen Version"}, "short": {"de": "Blattgrün", "en": "LeafGreen"}, "guide": "frlg",
-     "color": "#3E9C35", "dark": "#173F12", "mascot": 3, "year": 2004,
-     "release": {"de": "1. Oktober 2004 (Deutschland)", "en": "September 2004 (North America), October 2004 (Europe)"},
-     "platform": "Game Boy Advance",
-     "tagline": {"de": "Grün neu erzählt, mit Bisaflor auf dem Cover. Dieselbe Reise, andere Pokémon.",
-                 "en": "Green retold, with Venusaur on the cover. The same journey, different Pokémon."}}
-  ],
-  "differences": []
+ "gen": 3,
+ "region": "Kanto",
+ "games": [
+  {
+   "id": "firered",
+   "cover": {
+    "de": "gba:Pokemon - Feuerrote Edition (Germany)",
+    "en": "gba:Pokemon - FireRed Version (USA, Europe)"
+   },
+   "name": {
+    "de": "Pokémon Feuerrote Edition",
+    "en": "Pokémon FireRed Version"
+   },
+   "short": {
+    "de": "Feuerrot",
+    "en": "FireRed"
+   },
+   "guide": "frlg",
+   "color": "#E8541C",
+   "dark": "#7A2208",
+   "mascot": 6,
+   "year": 2004,
+   "release": {
+    "de": "1. Oktober 2004 (Deutschland)",
+    "en": "September 2004 (North America), October 2004 (Europe)"
+   },
+   "platform": "Game Boy Advance",
+   "tagline": {
+    "de": "Rot neu erzählt, mit Glurak auf dem Cover und den Sevii Eilanden als neuem Abenteuer nach der Liga.",
+    "en": "Red retold, with Charizard on the cover and the Sevii Islands as a new adventure after the League."
+   }
+  },
+  {
+   "id": "leafgreen",
+   "cover": {
+    "de": "gba:Pokemon - Blattgruene Edition (Germany)",
+    "en": "gba:Pokemon - LeafGreen Version (USA, Europe)"
+   },
+   "name": {
+    "de": "Pokémon Blattgrüne Edition",
+    "en": "Pokémon LeafGreen Version"
+   },
+   "short": {
+    "de": "Blattgrün",
+    "en": "LeafGreen"
+   },
+   "guide": "frlg",
+   "color": "#3E9C35",
+   "dark": "#173F12",
+   "mascot": 3,
+   "year": 2004,
+   "release": {
+    "de": "1. Oktober 2004 (Deutschland)",
+    "en": "September 2004 (North America), October 2004 (Europe)"
+   },
+   "platform": "Game Boy Advance",
+   "tagline": {
+    "de": "Grün neu erzählt, mit Bisaflor auf dem Cover. Dieselbe Reise, andere Pokémon.",
+    "en": "Green retold, with Venusaur on the cover. The same journey, different Pokémon."
+   }
+  }
+ ],
+ "differences": [
+  {
+   "title": {
+    "de": "Neu gegenüber Rot und Blau",
+    "en": "New compared to Red and Blue"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Fähigkeiten, Wesen, getragene Items und Doppelkämpfe. Physisch oder speziell hängt am Typ der Attacke, Spezial ist in Sp. Angriff und Sp. Verteidigung geteilt. Dazu kommen die Typen Unlicht und Stahl.",
+    "en": "Abilities, natures, held items and double battles. Physical or special depends on a move's type, Special is split into Sp. Atk and Sp. Def. The Dark and Steel types join in."
+   }
+  },
+  {
+   "title": {
+    "de": "Die Sevii Eilande",
+    "en": "The Sevii Islands"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Sieben Inseln südlich von Kanto mit eigener Geschichte, Johto-Pokémon wie Wiesor, Ledyba oder Larvitar und den Tanibo-Ruinen mit Icognito. Den Großteil erkundest du nach der Liga.",
+    "en": "Seven islands south of Kanto with their own story, Johto Pokémon such as Sentret, Ledyba or Larvitar, and the Tanoby Ruins with Unown. Most of them open up after the League."
+   }
+  },
+  {
+   "title": {
+    "de": "Hilfen unterwegs",
+    "en": "Help along the way"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Turbotreter ab Marmoria City, der Kampffahnder für Revanchen, der Lehrkanal mit Lektionen und die Ruhmesdatei. Mit dem Wireless-Adapter tauschst du kabellos.",
+    "en": "Running Shoes from Pewter City on, the VS Seeker for rematches, the Teachy TV with lessons and the Fame Checker. The Wireless Adapter trades without a cable."
+   }
+  },
+  {
+   "title": {
+    "de": "Nationaler Pokédex und Hoenn",
+    "en": "National Pokédex and Hoenn"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Nach der Liga und 60 gefangenen Arten wird der Pokédex national. Nach Celios Netzwerk tauschst du mit Rubin, Saphir und Smaragd, und ein legendärer Hund streift durch Kanto.",
+    "en": "After the League and 60 caught species the Pokédex goes national. After Celio's network you can trade with Ruby, Sapphire and Emerald, and a legendary dog roams Kanto."
+   }
+  },
+  {
+   "title": {
+    "de": "Feuerrot und Blattgrün im Vergleich",
+    "en": "FireRed and LeafGreen compared"
+   },
+   "games": [
+    "firered",
+    "leafgreen"
+   ],
+   "text": {
+    "de": "Feuerrot hat z. B. Rettan, Fukano, Sichlor, Elektek und Kramurx, Blattgrün Sandan, Vulpix, Pinsir, Magmar und Sniebel. Auch die Pokédex-Texte und einige Preise in der Spielhalle unterscheiden sich.",
+    "en": "FireRed has e.g. Ekans, Growlithe, Scyther, Electabuzz and Murkrow, LeafGreen Sandshrew, Vulpix, Pinsir, Magmar and Sneasel. The Pokédex texts and some Game Corner prices differ too."
+   }
+  }
+ ]
 }
