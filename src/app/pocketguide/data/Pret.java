@@ -14,7 +14,8 @@ import org.json.JSONObject;
 
 /**
  * The game's own graphics and sound sources, from the pret disassemblies on GitHub (pinned commits). They are not
- * part of the app: it downloads the source archive once (about 1 MB each) and keeps only what it shows or plays.
+ * part of the app: it downloads the source archive once (about 1 MB each for Red/Blue and Yellow, 8.6 MB for
+ * FireRed/LeafGreen) and keeps only what it shows or plays.
  */
 public final class Pret {
     public interface Progress { void update(String what, float done); }
@@ -42,7 +43,7 @@ public final class Pret {
         catch (IOException e) { return false; }
     }
 
-    public static boolean allReady(Context c) { return ready(c, "rb") && ready(c, "y"); }
+    public static boolean allReady(Context c) { return ready(c, "rb") && ready(c, "y") && ready(c, "frlg"); }
 
     public static boolean want(String p) {
         return (p.startsWith("audio/") && p.endsWith(".asm"))
@@ -52,7 +53,15 @@ public final class Pret {
             || (p.startsWith("gfx/sprites/") && p.endsWith(".png"))
             || (p.startsWith("gfx/pokemon/front/") && p.endsWith(".png"))
             || (p.startsWith("gfx/trainers/") && p.endsWith(".png"))
-            || (p.startsWith("gfx/town_map/") && (p.endsWith(".png") || p.endsWith(".rle")));
+            || (p.startsWith("gfx/town_map/") && (p.endsWith(".png") || p.endsWith(".rle")))
+            // FireRed/LeafGreen: music and cries, tilesets and map layouts, Pokémon, trainers, people, the town map
+            || (p.startsWith("sound/") && (p.endsWith(".mid") || p.endsWith(".wav") || p.endsWith(".pcm") || p.endsWith(".inc") || p.endsWith(".cfg")))
+            || (p.startsWith("data/tilesets/") && (p.endsWith(".png") || p.endsWith(".pal") || p.endsWith(".bin")))
+            || (p.startsWith("data/layouts/") && p.endsWith(".bin"))
+            || (p.startsWith("graphics/pokemon/") && (p.endsWith("/front.png") || p.endsWith("/front_def.png") || p.endsWith(".pal")))
+            || (p.startsWith("graphics/trainers/") && (p.endsWith("_front_pic.png") || p.endsWith(".pal")))
+            || (p.startsWith("graphics/object_events/") && (p.endsWith(".png") || p.endsWith(".pal")))
+            || (p.startsWith("graphics/region_map/") && (p.endsWith(".png") || p.endsWith(".pal") || p.endsWith(".bin")));
     }
 
     /** Downloads and unpacks one archive. Blocks. */
@@ -66,7 +75,7 @@ public final class Pret {
         h.setConnectTimeout(15000);
         h.setReadTimeout(30000);
         h.setRequestProperty("User-Agent", "PocketGuide");
-        final long total = Math.max(1, h.getContentLengthLong() > 0 ? h.getContentLengthLong() : 1_300_000);
+        final long total = Math.max(1, h.getContentLengthLong() > 0 ? h.getContentLengthLong() : "frlg".equals(side) ? 8_600_000 : 1_300_000);
         final long[] got = {0};
         try (InputStream raw = h.getInputStream()) {
             InputStream counting = new java.io.FilterInputStream(raw) {

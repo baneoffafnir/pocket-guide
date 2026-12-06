@@ -263,7 +263,8 @@ def build():
     for r in api["ability_flavor_text"]:
         if r["language_id"] == L:
             vg = int(r["version_group_id"])
-            rank = 0 if vg == 7 else vg
+            # the Gen 4 texts (Platinum, HeartGold) first: the same abilities, written out instead of "Erhöht PFL.-Att. i. d. Not."
+            rank = {10: 0, 9: 1, 8: 2, 7: 3}.get(vg, 10 + vg)
             prev = ab_txt.get(r["ability_id"])
             if prev is None or rank < prev[0]:
                 ab_txt[r["ability_id"]] = (rank, r["flavor_text"])
@@ -639,6 +640,17 @@ def build():
     events = {no for v in VERSIONS for no, l in locs[v].items() if all(e["how"] == "event" for e in l)}
     dex = sorted(set(range(1, 152)) | have["firered"] | have["leafgreen"] | events)
 
+    # ---------------------------------------------------------------- pictures and cries in the pret archive
+    incbin = dict(re.findall(r"(\w+)\[\] = INCBIN_U\d+\(\"([^\"]+)\"\)", tree["src/data/graphics/pokemon.h"]))
+    def png(sym, ext):
+        return re.sub(r"\.(4bpp|gbapal)(\.lz)?$", ext, incbin[sym])
+    front = dict(re.findall(r"SPECIES_SPRITE\((\w+), (\w+)\)", tree["src/data/pokemon_graphics/front_pic_table.h"]))
+    pal = dict(re.findall(r"SPECIES_PAL\((\w+), (\w+)\)", tree["src/data/pokemon_graphics/palette_table.h"]))
+    shiny = dict(re.findall(r"SPECIES_SHINY_PAL\((\w+), (\w+)\)", tree["src/data/pokemon_graphics/shiny_palette_table.h"]))
+    # the cry table is in the game's cry order (Hoenn shuffled); its labels name the species: Cry_NidoranF
+    cry_file = {key(l[4:]): f.replace(".bin", ".wav") for l, f in re.findall(r"^(Cry_\w+)::\s*\n\s*\.incbin \"([^\"]+)\"", tree["sound/direct_sound_data.inc"], re.M)}
+    cry_of = {c: cry_file[key(c)] for c in const_no if key(c) in cry_file}
+
     # ---------------------------------------------------------------- Pokémon entries
     names = {int(k): r["name"] for k, r in sp_names.items()}
     pokemon = []
@@ -668,7 +680,8 @@ def build():
              "height": int(sz["height"]) / 10, "weight": int(sz["weight"]) / 10,
              "dex": {v: g1.clean(flavor.get((str(no), v), "")) for v in VERSIONS},
              "learn": {"frlg": learn["firered"][c]}, "tm": {"frlg": [tm_label(x) for x in tmhm.get(c, [])]},
-             "tutor": tutor.get(c, []), "egg": egg.get(c, []), "evo": evo_list(c), "cry": ident_of[no]}
+             "tutor": tutor.get(c, []), "egg": egg.get(c, []), "evo": evo_list(c), "cry": cry_of[c],
+             "gfx": [png(front[c], ".png"), png(pal[c], ".pal"), png(shiny[c], ".pal")]}
         if learn["leafgreen"][c] != learn["firered"][c]:
             p["learn"]["lg"] = learn["leafgreen"][c]
         for it in ("itemCommon", "itemRare"):

@@ -60,14 +60,15 @@ public final class SetupScreen extends Screen {
     private void go() {
         retry.setVisibility(View.GONE);
         skip.setVisibility(View.GONE);
-        status.setText(L.t("Musik, Karten und Sprites aus den Original-Spieldaten werden geladen (einmalig etwa 2,5 MB).",
-            "Loading music, maps and sprites from the original game data (about 2.5 MB, once)."));
+        status.setText(L.t("Musik, Karten und Sprites aus den Original-Spieldaten werden geladen (einmalig etwa 11 MB).",
+            "Loading music, maps and sprites from the original game data (about 11 MB, once)."));
         ball.wobble = true;
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    Pret.fetch(a, "rb", new Pret.Progress() { @Override public void update(String w, float d) { progress = d * 0.5f; } });
-                    Pret.fetch(a, "y", new Pret.Progress() { @Override public void update(String w, float d) { progress = 0.5f + d * 0.5f; } });
+                    Pret.fetch(a, "rb", new Pret.Progress() { @Override public void update(String w, float d) { progress = d * 0.11f; } });
+                    Pret.fetch(a, "y", new Pret.Progress() { @Override public void update(String w, float d) { progress = 0.11f + d * 0.11f; } });
+                    Pret.fetch(a, "frlg", new Pret.Progress() { @Override public void update(String w, float d) { progress = 0.22f + d * 0.78f; } });
                     Sound.get().load();
                     a.main.post(new Runnable() { @Override public void run() { caught(); } });
                 } catch (final Exception e) {

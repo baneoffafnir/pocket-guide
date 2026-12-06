@@ -353,7 +353,7 @@ public final class DexScreen extends Screen {
         c.addView(Ui.heading(a, L.t("Nach Typ filtern", "Filter by type"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
         Flow f = new Flow(a, dp(8));
         f.addView(typeChoice(null));
-        for (String t : Data.get().typeIds(Data.get().era("1"))) f.addView(typeChoice(t));
+        for (String t : Data.get().typeIds(Data.get().era(Data.get().eraId()))) f.addView(typeChoice(t));
         c.addView(f);
         Sheet.show(a, c);
     }
@@ -363,7 +363,7 @@ public final class DexScreen extends Screen {
         c.addView(Ui.heading(a, L.t("Nach Kategorie filtern", "Filter by category"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
         Flow f = new Flow(a, dp(8));
         f.addView(catChoice(null));
-        for (String k : Data.ITEM_CATS) f.addView(catChoice(k));
+        for (String k : Data.get().itemCats()) f.addView(catChoice(k));
         c.addView(f);
         Sheet.show(a, c);
     }

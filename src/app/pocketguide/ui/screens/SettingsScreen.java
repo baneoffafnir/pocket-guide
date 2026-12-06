@@ -98,6 +98,7 @@ public final class SettingsScreen extends Screen {
             @Override public void run() {
                 Pret.deleteTree(Pret.dir(a, "rb"));
                 Pret.deleteTree(Pret.dir(a, "y"));
+                Pret.deleteTree(Pret.dir(a, "frlg"));
                 Pret.deleteTree(new java.io.File(a.getCacheDir(), "maps"));
                 a.push(new SetupScreen(), MainActivity.Anim.FADE);
             }
@@ -267,8 +268,7 @@ public final class SettingsScreen extends Screen {
     }
 
     private void refresh() {
-        boolean rb = Pret.ready(a, "rb"), y = Pret.ready(a, "y");
-        content.setText(L.t("Musik, Karten, Original-Sprites: ", "Music, maps, original sprites: ") + (rb && y ? L.t("geladen", "loaded") : L.t("fehlen noch", "missing")) + "\n"
+        content.setText(L.t("Musik, Karten, Original-Sprites: ", "Music, maps, original sprites: ") + (Pret.allReady(a) ? L.t("geladen", "loaded") : L.t("fehlen noch", "missing")) + "\n"
             + L.t("Animierte Pokémon offline: ", "Animated Pokémon offline: ") + Sprites.cached(Data.get().allNos()) + " / " + Data.get().allNos().length);
     }
 

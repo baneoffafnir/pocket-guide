@@ -244,6 +244,9 @@ public final class Data {
 
     public JSONArray guide() { return cur.json.optJSONArray("guide"); }
 
+    /** The walkthrough of a game's pack. */
+    public JSONArray guide(String game) { return pack(game).optJSONArray("guide"); }
+
     /** Chapter indices that show a map, for links from the map to the walkthrough. */
     public int chapterOf(String game, String map) {
         JSONArray g = guide();

@@ -16,13 +16,13 @@ import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** A sheet for one Pokémon of the Pokédex: which types hit it hard and good counters from this edition (Gen 1 chart). */
+/** A sheet for one Pokémon of the Pokédex: which types hit it hard and good counters from this edition (its era's chart). */
 final class Counters {
     private Counters() {}
 
     static void show(MainActivity a, String game, int mon) {
         Data d = Data.get();
-        JSONObject era = d.era("1");
+        JSONObject era = d.era(d.eraId());
         JSONArray def = d.monTypes(mon);
         LinearLayout c = Ui.col(a);
         c.addView(Ui.label(a, L.t("KONTER", "COUNTERS"), 8, Ui.HI));
@@ -42,7 +42,8 @@ final class Counters {
             for (int i = 0; i < def.length(); i++) take = Math.max(take, d.eff(era, def.optString(i), mt));
             if (off < 2 || take > 1) continue;
             JSONObject s = d.mon(n).optJSONObject("stats");
-            int total = s.optInt("hp") + s.optInt("atk") + s.optInt("def") + s.optInt("spd") + s.optInt("spc");
+            int total = s.optInt("hp") + s.optInt("atk") + s.optInt("def") + s.optInt("spd") + s.optInt("spc") + s.optInt("spa") + s.optInt("spd2");
+            if (s.has("spa")) total = total * 5 / 6;   // six stats from Gen 2 on: scale to five like Gen 1
             scored.add(new int[]{n, (int) (off * 100 + (1 - take) * 60 + total / 4)});
         }
         Collections.sort(scored, new Comparator<int[]>() { @Override public int compare(int[] x, int[] y) { return y[1] - x[1]; } });

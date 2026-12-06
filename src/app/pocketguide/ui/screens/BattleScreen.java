@@ -23,7 +23,7 @@ import org.json.JSONObject;
 public final class BattleScreen extends Screen {
     private final String game;
     private final int mon;
-    private String eraId = "1";
+    private String eraId;
     private LinearLayout eraRow, detail;
     private TypeWheel wheel;
     private Buddy buddy;
@@ -47,6 +47,7 @@ public final class BattleScreen extends Screen {
     private JSONObject era() { return Data.get().era(eraId); }
 
     @Override protected View create() {
+        if (eraId == null) eraId = Data.get().eraId();   // the chart of the game's generation first
         Page p = new Page(a, 0xFFFF7A1A);
         LinearLayout col = p.col;
         col.addView(Ui.heading(a, L.t("Welcher Typ schlägt welchen?", "Which type beats which?"), 22));

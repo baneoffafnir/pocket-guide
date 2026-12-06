@@ -309,16 +309,51 @@ public final class MonScreen extends Screen {
         r2.addView(fact(String.valueOf(m.optInt("exp")), L.t("BASIS-EP", "BASE EXP")), Ui.lp(0, Ui.WRAP, 1));
         r2.addView(fact(m.optString("growth"), L.t("WACHSTUM", "GROWTH")), Ui.lp(0, Ui.WRAP, 2));
         facts.addView(r2, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
+        if (m.has("female")) {   // Gen 3: gender, eggs
+            double f = m.optDouble("female");
+            String g = f < 0 ? L.t("Keins", "None") : f == 0 ? "♂ 100 %" : f >= 100 ? "♀ 100 %"
+                : "♂ " + pct(100 - f) + " % · ♀ " + pct(f) + " %";
+            LinearLayout r3 = Ui.row(a);
+            r3.addView(fact(g, L.t("GESCHLECHT", "GENDER")), Ui.lp(0, Ui.WRAP, 1));
+            JSONArray eg = m.optJSONArray("eggGroups");
+            StringBuilder e = new StringBuilder();
+            for (int i = 0; eg != null && i < eg.length(); i++) e.append(i == 0 ? "" : ", ").append(eggGroup(eg.optString(i)));
+            r3.addView(fact(e.toString(), L.t("EI-GRUPPE", "EGG GROUP")), Ui.lp(0, Ui.WRAP, 1));
+            facts.addView(r3, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
+            JSONArray held = m.optJSONArray("held");
+            if (held != null && held.length() > 0) {
+                StringBuilder h = new StringBuilder();
+                for (int i = 0; i < held.length(); i++) h.append(i == 0 ? "" : ", ").append(held.optString(i));
+                facts.addView(fact(h.toString(), L.t("TRÄGT MANCHMAL", "SOMETIMES HOLDS")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
+            }
+        }
         tabBox.addView(facts);
+
+        JSONArray abil = m.optJSONArray("abilities");
+        if (abil != null && abil.length() > 0) {
+            LinearLayout ab = card(abil.length() > 1 ? L.t("Fähigkeiten", "Abilities") : L.t("Fähigkeit", "Ability"));
+            for (int i = 0; i < abil.length(); i++) {
+                JSONObject x = abil.optJSONObject(i);
+                ab.addView(Ui.text(a, x.optString("name"), 16, Ui.TEXT, Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, i == 0 ? 0 : dp(12), 0, dp(3)));
+                ab.addView(Ui.body(a, x.optString("text")));
+            }
+            if (abil.length() > 1)
+                ab.addView(Ui.text(a, L.t("Welche es hat, entscheidet der Zufall beim Fangen.", "Which one it has is decided at random when you catch it."), 12, Ui.FAINT, Ui.REGULAR),
+                    Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+            tabBox.addView(ab);
+        }
 
         LinearLayout st = card(L.t("Basiswerte", "Base stats"));
         JSONObject stats = "yellow".equals(game) && m.has("yellow") ? m.optJSONObject("yellow").optJSONObject("stats") : m.optJSONObject("stats");
-        String[][] keys = {{"hp", L.t("KP", "HP")}, {"atk", L.t("ANG", "ATK")}, {"def", L.t("VER", "DEF")}, {"spd", L.t("INI", "SPD")}, {"spc", L.t("SPZ", "SPC")}};
+        boolean split = stats.has("spa");   // from Gen 2 on: Special Attack and Special Defense
+        String[][] keys = split
+            ? new String[][]{{"hp", L.t("KP", "HP")}, {"atk", L.t("ANG", "ATK")}, {"def", L.t("VER", "DEF")}, {"spa", L.t("SP.ANG", "SP.ATK")}, {"spd2", L.t("SP.VER", "SP.DEF")}, {"spd", L.t("INI", "SPD")}}
+            : new String[][]{{"hp", L.t("KP", "HP")}, {"atk", L.t("ANG", "ATK")}, {"def", L.t("VER", "DEF")}, {"spd", L.t("INI", "SPD")}, {"spc", L.t("SPZ", "SPC")}};
         int total = 0;
         for (int i = 0; i < keys.length; i++) {
             int v = stats.optInt(keys[i][0]);
             total += v;
-            st.addView(statBar(keys[i][1], v, i));
+            st.addView(statBar(keys[i][1], v, i, split ? 58 : 40));
         }
         LinearLayout tr = Ui.row(a);
         tr.addView(Ui.label(a, L.t("SUMME", "TOTAL"), 7, Ui.DIM), Ui.lp(dp(64), Ui.WRAP));
@@ -326,13 +361,16 @@ public final class MonScreen extends Screen {
         Ui.countUp(tv, total, 150, "");
         tr.addView(tv);
         st.addView(tr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
-        st.addView(Ui.text(a, L.t("Gen 1 kennt nur einen Spezial-Wert: für spezielle Angriffe und deren Abwehr.",
-            "Gen 1 has a single Special stat: for special attacks and defending against them."), 12, Ui.FAINT, Ui.REGULAR), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+        st.addView(Ui.text(a, split
+            ? L.t("In Gen 3 entscheidet der Typ einer Attacke, ob sie physisch (Angriff) oder speziell (Sp. Ang.) ist.",
+                "In Gen 3 a move's type decides whether it is physical (Attack) or special (Sp. Atk).")
+            : L.t("Gen 1 kennt nur einen Spezial-Wert: für spezielle Angriffe und deren Abwehr.",
+                "Gen 1 has a single Special stat: for special attacks and defending against them."), 12, Ui.FAINT, Ui.REGULAR), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         tabBox.addView(st);
 
-        LinearLayout eff = card(L.t("Schwächen (Gen 1)", "Weaknesses (Gen 1)"));
+        LinearLayout eff = card(L.t("Schwächen (Gen ", "Weaknesses (Gen ") + d.gen() + ")");
         JSONArray ts = m.optJSONArray("types");
-        JSONObject era = d.era("1");
+        JSONObject era = d.era(d.eraId());
         addEff(eff, L.t("Sehr effektiv gegen ", "Super effective against ") + m.optString("name"), era, ts, 2, 99);
         addEff(eff, L.t("Nicht sehr effektiv", "Not very effective"), era, ts, 0.01, 0.99);
         addEff(eff, L.t("Keine Wirkung", "No effect"), era, ts, -1, 0.001);
@@ -340,10 +378,39 @@ public final class MonScreen extends Screen {
 
         LinearLayout orig = card(L.t("Original-Sprites", "Original sprites"));
         LinearLayout r = Ui.row(a);
-        r.addView(gbSprite(L.t("Rot / Blau", "Red / Blue"), Sprites.Kind.GB_RB), Ui.lp(0, Ui.WRAP, 1));
-        r.addView(gbSprite(L.t("Gelb", "Yellow"), Sprites.Kind.GB_Y), Ui.lp(0, Ui.WRAP, 1));
+        if (Data.gba(game)) {
+            r.addView(gbSprite(L.t("Normal", "Normal"), Sprites.Kind.GBA), Ui.lp(0, Ui.WRAP, 1));
+            r.addView(gbSprite(L.t("Schillernd", "Shiny"), Sprites.Kind.GBA_SHINY), Ui.lp(0, Ui.WRAP, 1));
+        } else {
+            r.addView(gbSprite(L.t("Rot / Blau", "Red / Blue"), Sprites.Kind.GB_RB), Ui.lp(0, Ui.WRAP, 1));
+            r.addView(gbSprite(L.t("Gelb", "Yellow"), Sprites.Kind.GB_Y), Ui.lp(0, Ui.WRAP, 1));
+        }
         orig.addView(r);
         tabBox.addView(orig);
+    }
+
+    private static String pct(double v) { return v == Math.rint(v) ? String.valueOf((int) v) : String.format(L.de() ? Locale.GERMAN : Locale.ENGLISH, "%.1f", v); }
+
+    /** The egg groups of Gen 3 in German and English. */
+    private static String eggGroup(String g) {
+        switch (g) {
+            case "Monster": return "Monster";
+            case "Water 1": return L.t("Wasser 1", "Water 1");
+            case "Water 2": return L.t("Wasser 2", "Water 2");
+            case "Water 3": return L.t("Wasser 3", "Water 3");
+            case "Bug": return L.t("Käfer", "Bug");
+            case "Flying": return L.t("Flug", "Flying");
+            case "Field": return L.t("Feld", "Field");
+            case "Fairy": return L.t("Fee", "Fairy");
+            case "Grass": return L.t("Pflanze", "Grass");
+            case "Human Like": return L.t("Humanotyp", "Human-Like");
+            case "Mineral": return "Mineral";
+            case "Amorphous": return L.t("Amorph", "Amorphous");
+            case "Ditto": return "Ditto";
+            case "Dragon": return L.t("Drache", "Dragon");
+            case "Undiscovered": return L.t("Unbekannt", "Undiscovered");
+            default: return g;
+        }
     }
 
     private void typewriter(final TextView t, final String s) {
@@ -366,10 +433,10 @@ public final class MonScreen extends Screen {
     }
 
     /** A stat as a row of lit segments, like a level meter. */
-    private View statBar(String label, int v, int i) {
+    private View statBar(String label, int v, int i, int labelDp) {
         LinearLayout r = Ui.row(a);
         r.setPadding(0, dp(5), 0, dp(5));
-        r.addView(Ui.label(a, label, 7, Ui.DIM), Ui.lp(dp(40), Ui.WRAP));
+        r.addView(Ui.label(a, label, 7, Ui.DIM), Ui.lp(dp(labelDp), Ui.WRAP));
         TextView n = Ui.text(a, "0", 15, Ui.TEXT, Ui.BLACK);
         Ui.countUp(n, v, 120 + i * 50, "");
         r.addView(n, Ui.lp(dp(40), Ui.WRAP));
@@ -439,7 +506,9 @@ public final class MonScreen extends Screen {
 
     private void moves() {
         Data d = Data.get();
-        LinearLayout lv = card(L.t("Level-Aufstieg · ", "Level up · ") + ("yellow".equals(game) ? L.t("Gelb", "Yellow") : L.t("Rot/Blau", "Red/Blue")));
+        LinearLayout lv = card(L.t("Level-Aufstieg · ", "Level up · ") + ("yellow".equals(game) ? L.t("Gelb", "Yellow")
+            : Data.gba(game) ? (d.mon(no).optJSONObject("learn").has("lg") ? d.game(game).optString("short") : L.t("Feuerrot/Blattgrün", "FireRed/LeafGreen"))
+            : L.t("Rot/Blau", "Red/Blue")));
         JSONArray l = d.learn(no, game);
         for (int i = 0; i < l.length(); i++) {
             JSONArray e = l.optJSONArray(i);
@@ -454,6 +523,19 @@ public final class MonScreen extends Screen {
         }
         if (t.length() == 0) tm.addView(Ui.body(a, L.t("Kann keine TM oder VM lernen.", "Can't learn any TM or HM.")));
         tabBox.addView(tm);
+        movesCard(L.t("Attacken-Lehrer", "Move tutors"), d.mon(no).optJSONArray("tutor"), L.t("LEHRER", "TUTOR"));
+        movesCard(L.t("Ei-Attacken", "Egg moves"), d.mon(no).optJSONArray("egg"), L.t("EI", "EGG"));
+    }
+
+    /** A list of move ids as a card (tutor moves, egg moves); nothing if the list is empty. */
+    private void movesCard(String title, JSONArray ids, String left) {
+        if (ids == null || ids.length() == 0) return;
+        LinearLayout c = card(title);
+        for (int i = 0; i < ids.length(); i++) {
+            JSONObject mv = Data.get().move(ids.optInt(i));
+            if (mv != null) c.addView(moveRow(left, mv));
+        }
+        tabBox.addView(c);
     }
 
     private View moveRow(String left, final JSONObject mv) {
@@ -506,12 +588,37 @@ public final class MonScreen extends Screen {
         JSONArray evo = d.mon(n).optJSONArray("evo");
         for (int i = 0; i < evo.length(); i++) {
             JSONObject e = evo.optJSONObject(i);
-            String how = "level".equals(e.optString("how")) ? L.t("ab Level ", "at level ") + e.optInt("lv")
-                : "item".equals(e.optString("how")) ? L.t("mit ", "with ") + e.optString("item") : L.t("durch Tausch", "by trade");
+            String how = evoHow(e);
             TextView arrow = Ui.label(a, "▼ " + how.toUpperCase(Locale.ROOT), 7, Ui.HI);
             arrow.setPadding(dp(depth * 22 + 26), dp(8), 0, dp(8));
             into.addView(arrow);
             chain(into, e.optInt("to"), depth + (evo.length() > 1 ? 1 : 0));
+        }
+    }
+
+    /** How an evolution happens, in a few words: "ab Level 16", "mit Feuerstein", "Tausch mit King-Stein". */
+    private static String evoHow(JSONObject e) {
+        String cond = e.optString("cond");
+        switch (e.optString("how")) {
+            case "level": {
+                String s = L.t("ab Level ", "at level ") + e.optInt("lv");
+                if (cond.equals("atk>def")) s += L.t(", Angriff > Verteidigung", ", Attack > Defense");
+                else if (cond.equals("atk<def")) s += L.t(", Angriff < Verteidigung", ", Attack < Defense");
+                else if (cond.equals("atk=def")) s += L.t(", Angriff = Verteidigung", ", Attack = Defense");
+                else if (cond.equals("random")) s += L.t(", per Zufall", ", at random");
+                else if (cond.equals("shedinja")) s += L.t(", mit freiem Platz im Team", ", with a free party slot");
+                return s;
+            }
+            case "item": return L.t("mit ", "with ") + e.optString("item");
+            case "friend": {
+                String w = e.optString("when");
+                return L.t("bei großer Freundschaft", "with high friendship")
+                    + (w.equals("day") ? L.t(", tagsüber (nicht in Feuerrot/Blattgrün)", ", by day (not in FireRed/LeafGreen)")
+                    : w.equals("night") ? L.t(", nachts (nicht in Feuerrot/Blattgrün)", ", at night (not in FireRed/LeafGreen)") : "");
+            }
+            case "beauty": return L.t("bei hoher Schönheit", "with high Beauty");
+            case "trade": return e.has("item") ? L.t("Tausch mit ", "trade holding ") + e.optString("item") : L.t("durch Tausch", "by trade");
+            default: return e.optString("how");
         }
     }
 

@@ -54,8 +54,10 @@ public final class GenScreen extends Screen {
         hero.addView(t, Ui.lp(0, Ui.WRAP, 1));
         if (ready) {
             LinearLayout stats = Ui.col(a);
-            stats.addView(stat(Data.get().count(), "POKÉMON"));
-            stats.addView(stat(Data.get().guide().length(), L.t("KAPITEL", "CHAPTERS")));
+            int chapters = 0;
+            for (JSONObject gm : playable()) chapters = Math.max(chapters, Data.get().guide(gm.optString("id")).length());
+            stats.addView(stat(Data.get().allNos().length, "POKÉMON"));
+            stats.addView(stat(chapters, L.t("KAPITEL", "CHAPTERS")));
             hero.addView(stats);
         } else {
             ImageView art = new ImageView(a);
@@ -71,11 +73,10 @@ public final class GenScreen extends Screen {
         if (ready) {
             col.addView(Page.section(a, L.t("Wähle dein Spiel", "Choose your game"), color));
             List<View> carts = new ArrayList<View>();
-            JSONArray gs = Data.get().games();
-            for (int i = 0; i < gs.length(); i++) carts.add(gameCart(gs.optJSONObject(i)));
+            for (JSONObject gm : playable()) carts.add(gameCart(gm));
             Page.grid(a, col, carts, 3, 12);
             col.addView(Page.section(a, L.t("Deine Abenteuer", "Your adventures"), color));
-            for (int i = 0; i < gs.length(); i++) col.addView(adventure(gs.optJSONObject(i)), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+            for (JSONObject gm : playable()) col.addView(adventure(gm), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
         }
         // Games set in this region that the app does not cover yet, remakes of later generations included.
         List<View> soon = new ArrayList<View>();
@@ -91,6 +92,17 @@ public final class GenScreen extends Screen {
         Ui.stagger(col, 60, 60);
         p.reveal();
         return p.scroll;
+    }
+
+    /** The games of this region the app covers, in the order of generations.json (Red, Blue, Yellow, FireRed, ...). */
+    private List<JSONObject> playable() {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        JSONArray all = g.optJSONArray("games");
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject gm = Data.get().game(all.optJSONObject(i).optString("id"));
+            if (gm != null) out.add(gm);
+        }
+        return out;
     }
 
     private View stat(int n, String label) {
@@ -112,7 +124,7 @@ public final class GenScreen extends Screen {
         LinearLayout box = Ui.col(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Cartridge cart = new Cartridge(a, c, dk);
-        cart.aspect(1.16f);
+        cart.aspect(1.16f).gba(Data.gba(gm.optString("id")));
         int[] in = Cartridge.labelInsets(a);
         cart.setPadding(in[0], in[1], in[2], in[3]);
         FrameLayout label = new FrameLayout(a);
@@ -140,7 +152,7 @@ public final class GenScreen extends Screen {
         final TextView count = Ui.label(a, "", 6, Ui.FAINT);
         box.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
         Runnable paint = new Runnable() {
-            @Override public void run() { count.setText((Prefs.chapter(a, gm.optString("id")) + 1) + "/" + Data.get().guide().length()); }
+            @Override public void run() { count.setText((Prefs.chapter(a, gm.optString("id")) + 1) + "/" + Data.get().guide(gm.optString("id")).length()); }
         };
         paint.run();
         progress.add(paint);
@@ -177,14 +189,14 @@ public final class GenScreen extends Screen {
             private int shown = -1;
 
             @Override public void run() {
-                Data d = Data.get();
-                int total = d.guide().length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
+                JSONArray guide = Data.get().guide(gm.optString("id"));
+                int total = guide.length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
                 if (done == shown) return;
                 long delay = shown < 0 ? Ui.ms(300) : 0;
                 shown = done;
-                for (int i = 0; i < done && i < total; i++) if (!d.guide().optJSONObject(i).optString("badge").isEmpty()) badges++;
+                for (int i = 0; i < done && i < total; i++) if (!guide.optJSONObject(i).optString("badge").isEmpty()) badges++;
                 st.setText(done == 0 ? L.t("Noch nicht begonnen", "Not started yet") : done >= total ? L.t("Durchgespielt!", "Finished!")
-                    : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + d.guide().optJSONObject(Math.min(total - 1, done)).optString("title"));
+                    : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + guide.optJSONObject(Math.min(total - 1, done)).optString("title"));
                 fill.animate().scaleX(Math.max(0.02f, done / (float) Math.max(1, total))).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
                 sum.setText(done + "/" + total + L.t(" KAPITEL  ·  ", " CHAPTERS  ·  ") + badges + L.t("/8 ORDEN", "/8 BADGES"));
             }
@@ -208,7 +220,7 @@ public final class GenScreen extends Screen {
         LinearLayout box = Ui.col(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Cartridge cart = new Cartridge(a, color, Ui.darker(color, 0.5f));
-        cart.active(false).aspect(1.16f);
+        cart.active(false).aspect(1.16f).gba(gn == 3);
         TextView t = Ui.text(a, name, 13, 0xFFFFFFFF, Ui.BLACK);
         t.setGravity(Gravity.CENTER);
         cart.addView(t, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER));

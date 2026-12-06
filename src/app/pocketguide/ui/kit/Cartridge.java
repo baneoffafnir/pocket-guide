@@ -16,7 +16,8 @@ import app.pocketguide.data.Sound;
 
 /**
  * A Game Boy cartridge: gray shell with ridges and a cut corner, and a label in the game's color. Its children sit
- * on the label. Pressing pushes it in like into the slot.
+ * on the label. Pressing pushes it in like into the slot. {@link #gba(boolean)} draws a Game Boy Advance module
+ * instead: both top corners rounded off, a grip band across the top, a darker shell.
  */
 public final class Cartridge extends FrameLayout {
     private final Paint shell = new Paint(Paint.ANTI_ALIAS_FLAG), label = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG),
@@ -24,7 +25,7 @@ public final class Cartridge extends FrameLayout {
     private final Path path = new Path();
     private final RectF r = new RectF();
     private int color, dark;
-    private boolean active = true, chosen;
+    private boolean active = true, chosen, gba;
     private float aspect;
     private Runnable tap;
 
@@ -70,6 +71,9 @@ public final class Cartridge extends FrameLayout {
     /** The label area inside the shell, in pixels from the edges: left, top, right, bottom. */
     public static int[] labelInsets(Context c) { return new int[]{Ui.dp(c, 9), Ui.dp(c, 24), Ui.dp(c, 9), Ui.dp(c, 12)}; }
 
+    /** Drawn as a Game Boy Advance module (FireRed, LeafGreen). */
+    public Cartridge gba(boolean g) { gba = g; invalidate(); return this; }
+
     /** Greyed out: a generation that is not there yet. */
     public Cartridge active(boolean a) { active = a; invalidate(); return this; }
 
@@ -97,6 +101,7 @@ public final class Cartridge extends FrameLayout {
     }
 
     @Override protected void onDraw(Canvas c) {
+        if (gba) { drawGba(c); return; }
         float w = getWidth(), h = getHeight(), rad = Ui.dp(getContext(), 8), cut = Ui.dp(getContext(), 18);
         path.reset();
         path.moveTo(rad, 0);
@@ -125,6 +130,46 @@ public final class Cartridge extends FrameLayout {
         c.drawRoundRect(r, Ui.dp(getContext(), 6), Ui.dp(getContext(), 6), label);
         line.setColor(Ui.alpha(0xFF000000, 0.35f));
         c.drawRoundRect(r, Ui.dp(getContext(), 6), Ui.dp(getContext(), 6), line);
+        if (chosen || isFocused()) c.drawPath(path, ring);
+    }
+
+    /** The Game Boy Advance module: a slightly darker shell, rounded shoulders, a ribbed grip band at the top. */
+    private void drawGba(Canvas c) {
+        Context ctx = getContext();
+        float w = getWidth(), h = getHeight(), rad = Ui.dp(ctx, 7), sh = Ui.dp(ctx, 14), band = Ui.dp(ctx, 18);
+        path.reset();
+        path.moveTo(sh, 0);
+        path.lineTo(w - sh, 0);
+        path.quadTo(w, 0, w, sh);
+        path.lineTo(w, h - rad);
+        path.quadTo(w, h, w - rad, h);
+        path.lineTo(rad, h);
+        path.quadTo(0, h, 0, h - rad);
+        path.lineTo(0, sh);
+        path.quadTo(0, 0, sh, 0);
+        int body = active ? 0xFFB9BDC6 : 0xFF6D727C;
+        shell.setShader(new LinearGradient(0, 0, w, h, Ui.lighter(body, 0.2f), Ui.darker(body, 0.25f), Shader.TileMode.CLAMP));
+        c.drawPath(path, shell);
+        line.setColor(Ui.darker(body, 0.35f));
+        c.drawPath(path, line);
+        // the grip band: a raised strip with short ribs on both sides, the middle left free like on the module
+        r.set(Ui.dp(ctx, 6), Ui.dp(ctx, 4), w - Ui.dp(ctx, 6), band);
+        shell.setShader(new LinearGradient(0, r.top, 0, r.bottom, Ui.lighter(body, 0.3f), Ui.darker(body, 0.1f), Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), shell);
+        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), line);
+        float step = Ui.dp(ctx, 4), y0 = r.top + Ui.dp(ctx, 3), y1 = r.bottom - Ui.dp(ctx, 3);
+        for (int i = 0; i < 5; i++) {
+            float x = r.left + Ui.dp(ctx, 8) + i * step;
+            c.drawLine(x, y0, x, y1, line);
+            c.drawLine(w - x, y0, w - x, y1, line);
+        }
+        int[] in = labelInsets(ctx);
+        r.set(in[0], in[1], w - in[2], h - in[3]);
+        int lc = active ? color : Ui.mix(color, 0xFF3C4048, 0.65f), ld = active ? dark : Ui.mix(dark, 0xFF22252B, 0.65f);
+        label.setShader(new LinearGradient(0, r.top, r.right, r.bottom, Ui.lighter(lc, 0.12f), ld, Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), label);
+        line.setColor(Ui.alpha(0xFF000000, 0.35f));
+        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), line);
         if (chosen || isFocused()) c.drawPath(path, ring);
     }
 

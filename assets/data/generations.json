@@ -1,7 +1,7 @@
 [
   {"gen": 1, "region": "Kanto", "ready": true, "color": "#E3350D", "mascot": 150,
    "games": [{"de": "Rot", "en": "Red", "gen": 1, "id": "red"}, {"de": "Blau", "en": "Blue", "gen": 1, "id": "blue"}, {"de": "Gelb", "en": "Yellow", "gen": 1, "id": "yellow"},
-             {"de": "Feuerrot", "en": "FireRed", "gen": 3}, {"de": "Blattgrün", "en": "LeafGreen", "gen": 3},
+             {"de": "Feuerrot", "en": "FireRed", "gen": 3, "id": "firered"}, {"de": "Blattgrün", "en": "LeafGreen", "gen": 3, "id": "leafgreen"},
              {"de": "Let's Go, Pikachu!", "en": "Let's Go, Pikachu!", "gen": 7}, {"de": "Let's Go, Evoli!", "en": "Let's Go, Eevee!", "gen": 7}],
    "blurb": {"de": "Wo alles begann: 151 Pokémon, acht Orden, Team Rocket.", "en": "Where it all began: 151 Pokémon, eight badges, Team Rocket."}},
   {"gen": 2, "region": "Johto", "ready": false, "color": "#C9A227", "mascot": 250,

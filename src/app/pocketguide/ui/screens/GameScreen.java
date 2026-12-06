@@ -33,7 +33,7 @@ public final class GameScreen extends Screen {
     @Override protected void shown() { if (fill != null) progress(0); }
 
     private void progress(long delay) {
-        int done = Prefs.chapter(a, game) + 1, total = Data.get().guide().length();
+        int done = Prefs.chapter(a, game) + 1, total = Math.max(1, Data.get().guide().length());
         if (done == shownDone) return;
         shownDone = done;
         fill.animate().scaleX(Math.max(0.02f, done / (float) total)).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();

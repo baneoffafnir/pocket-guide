@@ -11,6 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
 import android.widget.ImageView;
+import app.pocketguide.core.io.Png;
 import app.pocketguide.ui.kit.Ui;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -23,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import org.json.JSONArray;
 
 /**
  * Pokémon pictures. Animated and static ones (Black/White style) and the official artwork come from the PokeAPI
@@ -33,13 +35,15 @@ public final class Sprites {
      * HD: smooth 512 px renders (Pokémon HOME), the Pokédex entry; THUMB: the same render at 256 px for lists and
      * tiles, so every picture of a Pokémon looks alike; ANIM and STATIC: Black/White pixel sprites (fallbacks).
      */
-    public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y }
+    public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y, GBA, GBA_SHINY }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
     /** Item pictures, same commit: smooth Dream World artwork where there is one, else the small bag icon. */
     private static final String ITEMS = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/items/";
     /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
     private static final String COVERS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/";
+    /** The same for Game Boy Advance games, named with a "gba:" prefix in games.json. */
+    private static final String COVERS_GBA = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/23b8665408e767fd3220bfb83fd5ad8dfe1a9aa1/Named_Boxarts/";
     private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(64L << 20, Runtime.getRuntime().maxMemory() / 5)) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
@@ -138,6 +142,12 @@ public final class Sprites {
                 MEM.put(key, b);
                 return new BitmapDrawable(c.getResources(), b);
             }
+            if (kind == Kind.GBA || kind == Kind.GBA_SHINY) {
+                Bitmap b = gba(c, no, kind == Kind.GBA_SHINY, 3);
+                if (b == null) return null;
+                MEM.put(key, b);
+                return new BitmapDrawable(c.getResources(), b);
+            }
             File f = fetch(kind, no);
             if (f == null) return null;
             if (kind == Kind.ANIM) {
@@ -164,6 +174,21 @@ public final class Sprites {
     public static String stem(int no) {
         String en = Data.get().mon(no).optString("en").toLowerCase(java.util.Locale.ROOT).replace("♀", "f").replace("♂", "m");
         return en.replaceAll("[^a-z0-9]", "");
+    }
+
+    /** A FireRed/LeafGreen front sprite from the pret archive in its normal or shiny palette, scaled up crisply. */
+    public static Bitmap gba(Context c, int no, boolean shiny, int scale) throws IOException {
+        JSONArray g = Data.get().mon(no) == null ? null : Data.get().mon(no).optJSONArray("gfx");
+        if (g == null) return null;
+        File f = Pret.file(c, "frlg", g.optString(0)), p = Pret.file(c, "frlg", g.optString(shiny ? 2 : 1));
+        if (!f.exists() || !p.exists()) return null;
+        Png png = Png.read(java.nio.file.Files.readAllBytes(f.toPath()));
+        int[] pal = Png.pal(java.nio.file.Files.readAllBytes(p.toPath()));
+        int h = Math.min(png.h, png.w);   // Deoxys and others keep their animation frames below each other: the first one
+        int[] px = png.argb(pal, true);
+        Bitmap out = Bitmap.createBitmap(px, png.w, png.h, Bitmap.Config.ARGB_8888);
+        if (h < png.h) out = Bitmap.createBitmap(out, 0, 0, png.w, h);
+        return scale > 1 ? Bitmap.createScaledBitmap(out, out.getWidth() * scale, out.getHeight() * scale, false) : out;
     }
 
     /** Four shades of a color: light background, two tones, near-black ink. */
@@ -237,7 +262,7 @@ public final class Sprites {
         }
     }
 
-    /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)"). */
+    /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)", "gba:..."). */
     public static void cover(final ImageView v, final String name) {
         final String key = "C:" + name;
         v.setTag(key);
@@ -250,7 +275,9 @@ public final class Sprites {
                 try {
                     File d = new File(app.getFilesDir(), "covers");
                     d.mkdirs();
-                    File f = download(COVERS + java.net.URLEncoder.encode(name + ".png", "UTF-8").replace("+", "%20"),
+                    boolean gba = name.startsWith("gba:");
+                    String n = gba ? name.substring(4) : name;
+                    File f = download((gba ? COVERS_GBA : COVERS) + java.net.URLEncoder.encode(n + ".png", "UTF-8").replace("+", "%20"),
                         new File(d, name.replaceAll("[^A-Za-z0-9]+", "_") + ".png"));
                     if (f != null) b = BitmapFactory.decodeFile(f.getPath());
                 } catch (IOException | RuntimeException ignored) {
