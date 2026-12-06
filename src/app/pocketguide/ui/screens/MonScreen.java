@@ -248,6 +248,7 @@ public final class MonScreen extends Screen {
     }
 
     private void cry() {
+        if (Sound.get().criesOn()) Sound.get().holdMusic();
         Sound.get().cry(no);
         a.pulse();
         if (sprite != null && Ui.motion >= 0.5f) {

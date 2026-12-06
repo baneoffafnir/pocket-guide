@@ -62,7 +62,7 @@ public final class Sound {
     private void applyGains() {
         GbEngine e = engine, f = effects, y = yellow;
         if (e == null || f == null) return;
-        e.apu.musicGain = musicOn() ? musicVolume() * gain : 0f;
+        e.apu.musicGain = musicOn() ? musicVolume() * gain * duck : 0f;
         if (y != null) y.apu.musicGain = e.apu.musicGain;
         f.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
     }
@@ -126,6 +126,22 @@ public final class Sound {
     }
 
     public String currentMusic() { return wanted; }
+
+    /** Until when (uptime ms) the music holds at least; while it holds, it also waits for the effect to end. */
+    private volatile long holdUntil;
+    private volatile boolean holding;
+    /** The music's level while it makes room for a cry or a jingle: 1 normal, 0 silent and paused. */
+    private float duck = 1f;
+
+    /**
+     * Pauses the music for the cry or jingle that is about to play (a Pokédex or item entry opens): it fades out
+     * quickly, stops where it is, and picks up from the same spot once the effect has ended.
+     */
+    public void holdMusic() {
+        if (!sfxOn()) return;
+        holdUntil = android.os.SystemClock.uptimeMillis() + 250;   // the effect starts within the next chunks
+        holding = true;
+    }
 
     public void sfx(final String label) {
         if (!sfxOn() || effects == null) return;
@@ -193,8 +209,14 @@ public final class Sound {
                 } else if (gain < 1) {
                     gain = Math.min(1, gain + 0.04f);
                 }
+                long now = android.os.SystemClock.uptimeMillis();
+                if (holding && f.sfxPlaying()) holdUntil = Math.max(holdUntil, now + 120);   // a short breath after it
+                boolean held = holding && now < holdUntil;
+                if (!held) holding = false;
+                duck = held ? Math.max(0f, duck - 0.34f) : Math.min(1f, duck + 0.05f);   // ~30 ms out, ~200 ms back in
                 applyGains();
-                current.render(buf, frames);
+                if (held && duck == 0f) java.util.Arrays.fill(buf, (short) 0);   // paused: the song keeps its place
+                else current.render(buf, frames);
                 f.render(fx, frames);
             }
             for (int i = 0; i < buf.length; i++) buf[i] = (short) Math.max(-32767, Math.min(32767, buf[i] + fx[i]));

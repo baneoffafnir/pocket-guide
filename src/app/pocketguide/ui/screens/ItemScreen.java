@@ -136,6 +136,7 @@ public final class ItemScreen extends Screen {
     /** The jingle the games play when you receive it: key items and machines get their own. */
     private void jingle() {
         String cat = it().optString("cat");
+        Sound.get().holdMusic();
         Sound.get().sfx(cat.equals("key") ? "SFX_Get_Key_Item_1" : cat.equals("tm") || cat.equals("hm") ? "SFX_Get_Item2_1" : "SFX_Get_Item1_1");
         a.pulse();
         if (pic != null && Ui.motion >= 0.5f) {
