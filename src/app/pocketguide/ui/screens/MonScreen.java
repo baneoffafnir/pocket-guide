@@ -62,7 +62,12 @@ public final class MonScreen extends Screen {
 
     /** Opens an entry; the picture flies from where it was tapped into the display. */
     public static void open(MainActivity a, String game, int no, ImageView from, List<Integer> order) {
-        MonScreen s = new MonScreen(game, no, order);
+        fly(a, from);
+        a.push(new MonScreen(game, no, order), MainActivity.Anim.ZOOM);
+    }
+
+    /** A copy of the tapped picture flies into the display, where the entry's picture will be. */
+    static void fly(MainActivity a, ImageView from) {
         Drawable d = from == null ? null : from.getDrawable();
         if (d != null && Ui.motion >= 0.5f && from.isAttachedToWindow()) {
             int[] at = new int[2], st = new int[2];
@@ -90,7 +95,6 @@ public final class MonScreen extends Screen {
                     }
                 }).start();
         }
-        a.push(s, MainActivity.Anim.ZOOM);
     }
 
     @Override protected String title() { return "Nr." + Ui.no(no) + " " + Data.get().name(no); }
@@ -145,6 +149,7 @@ public final class MonScreen extends Screen {
                 }
             }).start();
         } else fill();
+        a.retitle();
     }
 
     private int dpx(float v) { return dp(v); }

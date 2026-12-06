@@ -229,6 +229,9 @@ public final class MainActivity extends Activity {
         layoutFrame();
     }
 
+    /** Shows the top page's title again, e.g. after an entry swiped to the next one. */
+    public void retitle() { chrome(); }
+
     /** Updates lid and keys for the page on top. */
     private void chrome() {
         Screen s = top();
