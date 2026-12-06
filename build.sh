@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds PockétGuide without Gradle. ./build.sh [data|test|install|release|prerelease]
-#   data:    rebuilds assets/data (gen1.de.json, gen1.en.json, types.json) from pret and PokeAPI
+#   data:    rebuilds assets/data (gen1.*.json, frlg.*.json, types.json, world.json) from pret and PokeAPI
 #   test:    assembles all music and sound effects and renders a few to WAV (.build/wav)
 #   install: builds and installs with adb
 #   release: builds and publishes out/pocket-guide.apk as GitHub release v$(cat VERSION); Obtainium picks it up
@@ -27,8 +27,8 @@ if [ "$MODE" = prerelease ]; then
   VERSION="$VERSION-dev.$N"   # also the APK's version name, so Obtainium sees what is installed
 fi
 mkdir -p $B/cache
-if [ "${1:-}" = data ] || [ ! -s assets/data/gen1.de.json ]; then
-  python3 -I tools/gen1.py $B/cache . && python3 -I tools/types.py . && python3 -I tools/kanto.py $B/cache .
+if [ "${1:-}" = data ] || [ ! -s assets/data/gen1.de.json ] || [ ! -s assets/data/frlg.de.json ]; then
+  python3 -I tools/gen1.py $B/cache . && python3 -I tools/types.py . && python3 -I tools/kanto.py $B/cache . && python3 -I tools/frlg.py $B/cache .
   [ "${1:-}" = data ] && exit 0
 fi
 

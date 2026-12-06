@@ -1,0 +1,12 @@
+{
+ "both": [
+  {"no": 1, "map": "PALLET_TOWN_PROFESSOR_OAKS_LAB", "lv": 5, "note": "Starter: eines von dreien", "note_en": "Starter: one of three"},
+  {"no": 4, "map": "PALLET_TOWN_PROFESSOR_OAKS_LAB", "lv": 5, "note": "Starter: eines von dreien", "note_en": "Starter: one of three"},
+  {"no": 7, "map": "PALLET_TOWN_PROFESSOR_OAKS_LAB", "lv": 5, "note": "Starter: eines von dreien", "note_en": "Starter: one of three"},
+  {"no": 106, "map": "SAFFRON_CITY_DOJO", "lv": 25, "note": "Nach dem Sieg über den Karatemeister: Kicklee oder Nockchan", "note_en": "After beating the Karate Master: Hitmonlee or Hitmonchan"},
+  {"no": 107, "map": "SAFFRON_CITY_DOJO", "lv": 25, "note": "Nach dem Sieg über den Karatemeister: Kicklee oder Nockchan", "note_en": "After beating the Karate Master: Hitmonlee or Hitmonchan"},
+  {"no": 243, "map": "ROUTE1", "how": "roam", "lv": 50, "note": "Streift nach dem Netzwerk-Kapitel durch Kanto, wenn dein Starter Schiggy war", "note_en": "Roams Kanto after the Network Machine quest if you chose Squirtle"},
+  {"no": 244, "map": "ROUTE1", "how": "roam", "lv": 50, "note": "Streift nach dem Netzwerk-Kapitel durch Kanto, wenn dein Starter Bisasam war", "note_en": "Roams Kanto after the Network Machine quest if you chose Bulbasaur"},
+  {"no": 245, "map": "ROUTE1", "how": "roam", "lv": 50, "note": "Streift nach dem Netzwerk-Kapitel durch Kanto, wenn dein Starter Glumanda war", "note_en": "Roams Kanto after the Network Machine quest if you chose Charmander"}
+ ]
+}

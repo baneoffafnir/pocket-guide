@@ -1,0 +1,1 @@
+# Tips for single Pokémon in FireRed and LeafGreen. "#number text", one line per tip.

@@ -1,0 +1,21 @@
+{
+  "gen": 3,
+  "region": "Kanto",
+  "games": [
+    {"id": "firered", "cover": {"de": "gba:Pokemon - Feuerrote Edition (Germany)", "en": "gba:Pokemon - FireRed Version (USA, Europe)"},
+     "name": {"de": "Pokémon Feuerrote Edition", "en": "Pokémon FireRed Version"}, "short": {"de": "Feuerrot", "en": "FireRed"}, "guide": "frlg",
+     "color": "#E8541C", "dark": "#7A2208", "mascot": 6, "year": 2004,
+     "release": {"de": "1. Oktober 2004 (Deutschland)", "en": "September 2004 (North America), October 2004 (Europe)"},
+     "platform": "Game Boy Advance",
+     "tagline": {"de": "Rot neu erzählt, mit Glurak auf dem Cover und den Sevii-Inseln als neuem Abenteuer nach der Liga.",
+                 "en": "Red retold, with Charizard on the cover and the Sevii Islands as a new adventure after the League."}},
+    {"id": "leafgreen", "cover": {"de": "gba:Pokemon - Blattgruene Edition (Germany)", "en": "gba:Pokemon - LeafGreen Version (USA, Europe)"},
+     "name": {"de": "Pokémon Blattgrüne Edition", "en": "Pokémon LeafGreen Version"}, "short": {"de": "Blattgrün", "en": "LeafGreen"}, "guide": "frlg",
+     "color": "#3E9C35", "dark": "#173F12", "mascot": 3, "year": 2004,
+     "release": {"de": "1. Oktober 2004 (Deutschland)", "en": "September 2004 (North America), October 2004 (Europe)"},
+     "platform": "Game Boy Advance",
+     "tagline": {"de": "Grün neu erzählt, mit Bisaflor auf dem Cover. Dieselbe Reise, andere Pokémon.",
+                 "en": "Green retold, with Venusaur on the cover. The same journey, different Pokémon."}}
+  ],
+  "differences": []
+}
