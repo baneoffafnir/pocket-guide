@@ -72,9 +72,13 @@ public final class GenScreen extends Screen {
 
         if (ready) {
             col.addView(Page.section(a, L.t("Wähle dein Spiel", "Choose your game"), color));
-            List<View> carts = new ArrayList<View>();
-            for (JSONObject gm : playable()) carts.add(gameCart(gm));
-            Page.grid(a, col, carts, 3, 12);
+            List<View> carts = new ArrayList<View>(), gba = new ArrayList<View>();
+            for (JSONObject gm : playable()) (Data.gba(gm.optString("id")) ? gba : carts).add(gameCart(gm));
+            if (!carts.isEmpty()) Page.grid(a, col, carts, 3, 12);
+            if (!gba.isEmpty()) {   // Game Boy Advance modules lie on their side: two to a row
+                if (!carts.isEmpty()) col.addView(new View(a), Ui.lp(1, dp(14)));
+                Page.grid(a, col, gba, 2, 12);
+            }
             col.addView(Page.section(a, L.t("Deine Abenteuer", "Your adventures"), color));
             for (JSONObject gm : playable()) col.addView(adventure(gm), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
         }
@@ -124,14 +128,15 @@ public final class GenScreen extends Screen {
         LinearLayout box = Ui.col(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Cartridge cart = new Cartridge(a, c, dk);
-        cart.aspect(1.16f).gba(Data.gba(gm.optString("id")));
-        int[] in = Cartridge.labelInsets(a);
+        boolean gba = Data.gba(gm.optString("id"));
+        cart.aspect(gba ? 0.66f : 1.16f).gba(gba);
+        int[] in = gba ? Cartridge.gbaInsets(a) : Cartridge.labelInsets(a);
         cart.setPadding(in[0], in[1], in[2], in[3]);
         FrameLayout label = new FrameLayout(a);
         TextView name = Ui.text(a, gm.optString("short").toUpperCase(java.util.Locale.ROOT), 18, Ui.ink(c), Ui.BLACK);
         label.addView(name, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
-        ImageView cover = new ImageView(a);
-        cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ImageView cover = gba ? new TopCrop(a) : new ImageView(a);
+        if (!gba) cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         Sprites.cover(cover, gm.optString("cover"));
         label.addView(cover, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
         final int r = dp(6);
@@ -216,11 +221,31 @@ public final class GenScreen extends Screen {
         return card;
     }
 
+    /** A cover on a wide label: fills it, keeps the logo and the mascot in view and leaves out the box's side banner. */
+    private static final class TopCrop extends ImageView {
+        TopCrop(android.content.Context c) { super(c); setScaleType(ScaleType.MATRIX); }
+
+        @Override protected boolean setFrame(int l, int t, int r, int b) { boolean ch = super.setFrame(l, t, r, b); fit(); return ch; }
+
+        @Override public void setImageBitmap(android.graphics.Bitmap bm) { super.setImageBitmap(bm); fit(); }
+
+        private void fit() {
+            android.graphics.drawable.Drawable d = getDrawable();
+            if (d == null || getWidth() == 0) return;
+            float dw = d.getIntrinsicWidth(), dh = d.getIntrinsicHeight();
+            float s = Math.max(getWidth() / (dw * 0.82f), getHeight() / dh);   // the left 18 % of a GBA box is its side banner
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setScale(s, s);
+            m.postTranslate(getWidth() - dw * s, -(dh * s - getHeight()) * 0.18f);   // right-aligned, so the side banner stays out
+            setImageMatrix(m);
+        }
+    }
+
     private View teaserCart(String name, int gn, int color) {
         LinearLayout box = Ui.col(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Cartridge cart = new Cartridge(a, color, Ui.darker(color, 0.5f));
-        cart.active(false).aspect(1.16f).gba(gn == 3);
+        cart.active(false).aspect(1.16f);
         TextView t = Ui.text(a, name, 13, 0xFFFFFFFF, Ui.BLACK);
         t.setGravity(Gravity.CENTER);
         cart.addView(t, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER));

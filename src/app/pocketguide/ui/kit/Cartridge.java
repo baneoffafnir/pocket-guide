@@ -133,37 +133,29 @@ public final class Cartridge extends FrameLayout {
         if (chosen || isFocused()) c.drawPath(path, ring);
     }
 
-    /** The Game Boy Advance module: a slightly darker shell, rounded shoulders, a ribbed grip band at the top. */
+    /**
+     * The Game Boy Advance module, lying on its side like in the console: a grey shell with rounded corners, a raised
+     * grip with ribs along the top edge, and the label below it.
+     */
     private void drawGba(Canvas c) {
         Context ctx = getContext();
-        float w = getWidth(), h = getHeight(), rad = Ui.dp(ctx, 7), sh = Ui.dp(ctx, 14), band = Ui.dp(ctx, 18);
+        float w = getWidth(), h = getHeight(), rad = Ui.dp(ctx, 9), grip = Ui.dp(ctx, 16);
+        r.set(0, 0, w, h);
         path.reset();
-        path.moveTo(sh, 0);
-        path.lineTo(w - sh, 0);
-        path.quadTo(w, 0, w, sh);
-        path.lineTo(w, h - rad);
-        path.quadTo(w, h, w - rad, h);
-        path.lineTo(rad, h);
-        path.quadTo(0, h, 0, h - rad);
-        path.lineTo(0, sh);
-        path.quadTo(0, 0, sh, 0);
-        int body = active ? 0xFFB9BDC6 : 0xFF6D727C;
-        shell.setShader(new LinearGradient(0, 0, w, h, Ui.lighter(body, 0.2f), Ui.darker(body, 0.25f), Shader.TileMode.CLAMP));
+        path.addRoundRect(r, new float[]{rad * 1.6f, rad * 1.6f, rad * 1.6f, rad * 1.6f, rad, rad, rad, rad}, Path.Direction.CW);
+        int body = active ? 0xFFADB1BA : 0xFF6D727C;
+        shell.setShader(new LinearGradient(0, 0, 0, h, Ui.lighter(body, 0.22f), Ui.darker(body, 0.22f), Shader.TileMode.CLAMP));
         c.drawPath(path, shell);
-        line.setColor(Ui.darker(body, 0.35f));
+        line.setColor(Ui.darker(body, 0.38f));
         c.drawPath(path, line);
-        // the grip band: a raised strip with short ribs on both sides, the middle left free like on the module
-        r.set(Ui.dp(ctx, 6), Ui.dp(ctx, 4), w - Ui.dp(ctx, 6), band);
-        shell.setShader(new LinearGradient(0, r.top, 0, r.bottom, Ui.lighter(body, 0.3f), Ui.darker(body, 0.1f), Shader.TileMode.CLAMP));
-        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), shell);
-        c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), line);
-        float step = Ui.dp(ctx, 4), y0 = r.top + Ui.dp(ctx, 3), y1 = r.bottom - Ui.dp(ctx, 3);
-        for (int i = 0; i < 5; i++) {
-            float x = r.left + Ui.dp(ctx, 8) + i * step;
-            c.drawLine(x, y0, x, y1, line);
-            c.drawLine(w - x, y0, w - x, y1, line);
-        }
-        int[] in = labelInsets(ctx);
+        // the grip: a slightly raised band with fine ribs across the top
+        r.set(Ui.dp(ctx, 5), Ui.dp(ctx, 4), w - Ui.dp(ctx, 5), grip);
+        shell.setShader(new LinearGradient(0, r.top, 0, r.bottom, Ui.lighter(body, 0.32f), Ui.darker(body, 0.06f), Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, Ui.dp(ctx, 6), Ui.dp(ctx, 6), shell);
+        c.drawRoundRect(r, Ui.dp(ctx, 6), Ui.dp(ctx, 6), line);
+        line.setColor(Ui.alpha(Ui.darker(body, 0.4f), 0.55f));
+        for (float x = r.left + Ui.dp(ctx, 10); x < r.right - Ui.dp(ctx, 8); x += Ui.dp(ctx, 4)) c.drawLine(x, r.top + Ui.dp(ctx, 3), x, r.bottom - Ui.dp(ctx, 3), line);
+        int[] in = gbaInsets(ctx);
         r.set(in[0], in[1], w - in[2], h - in[3]);
         int lc = active ? color : Ui.mix(color, 0xFF3C4048, 0.65f), ld = active ? dark : Ui.mix(dark, 0xFF22252B, 0.65f);
         label.setShader(new LinearGradient(0, r.top, r.right, r.bottom, Ui.lighter(lc, 0.12f), ld, Shader.TileMode.CLAMP));
@@ -172,6 +164,9 @@ public final class Cartridge extends FrameLayout {
         c.drawRoundRect(r, Ui.dp(ctx, 5), Ui.dp(ctx, 5), line);
         if (chosen || isFocused()) c.drawPath(path, ring);
     }
+
+    /** The label area of the Game Boy Advance module: left, top, right, bottom. */
+    public static int[] gbaInsets(Context c) { return new int[]{Ui.dp(c, 10), Ui.dp(c, 22), Ui.dp(c, 10), Ui.dp(c, 9)}; }
 
     @Override protected void onFocusChanged(boolean f, int dir, android.graphics.Rect prev) {
         super.onFocusChanged(f, dir, prev);

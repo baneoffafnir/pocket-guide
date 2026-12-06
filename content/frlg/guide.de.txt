@@ -217,7 +217,7 @@ Belohnung: der **Vulkanorden** und **TM38 Feuersturm**.
 ## Eiland Eins und der Glühweg
 @maps ONE_ISLAND, ONE_ISLAND_POKEMON_CENTER_1F, ONE_ISLAND_KINDLE_ROAD, ONE_ISLAND_KINDLE_ROAD_EMBER_SPA, ONE_ISLAND_TREASURE_BEACH
 @music mus_sevii_123
-Nach dem Vulkanorden wartet Bill im Pokémon-Center und nimmt dich mit auf die **Sevii-Inseln**. Auf Eiland Eins arbeitet sein Freund Celio an einer Maschine, die Kanto mit fernen Regionen verbinden soll. Er braucht einen Edelstein dafür.
+Nach dem Vulkanorden wartet Bill im Pokémon-Center und nimmt dich mit auf die **Sevii Eilande**. Auf Eiland Eins arbeitet sein Freund Celio an einer Maschine, die Kanto mit fernen Regionen verbinden soll. Er braucht einen Edelstein dafür.
 Bill gibt dir einen **Meteorit** für einen Freund auf Eiland Zwei, Celio den **Tri-Pass** für die Fähre zu den Eilanden Eins bis Drei.
 - Auf dem Glühweg liegt das Glutbad. Dort schenkt dir ein Mann **VM06 Zertrümmerer**.
 - Am Schatzgestade findest du versteckte Items im Sand.
@@ -270,7 +270,7 @@ Die Top Vier kämpfen nacheinander, ohne Pause dazwischen. Zwischen den Kämpfen
 - **Agathe** (Geist/Gift): Psycho- und Boden-Attacken, Unlicht gegen die Geister.
 - **Siegfried** (Drachen): Eis-Attacken sind vierfach effektiv gegen Dragoran.
 Danach wartet der Champ: Blau. Sein Team kennt keine Schwäche, die alle teilen. Bring Abwechslung mit.
-> Tipp: Nach dem Sieg landest du in der Ruhmeshalle. Danach geht das Abenteuer auf den Sevii-Inseln weiter.
+> Tipp: Nach dem Sieg landest du in der Ruhmeshalle. Danach geht das Abenteuer auf den Sevii Eilanden weiter.
 
 ## Nach der Liga: Der Nationale Pokédex und der Bunt-Pass
 @maps PALLET_TOWN_PROFESSOR_OAKS_LAB, ONE_ISLAND_POKEMON_CENTER_1F

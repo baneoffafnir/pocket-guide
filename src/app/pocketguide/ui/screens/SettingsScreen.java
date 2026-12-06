@@ -56,7 +56,7 @@ public final class SettingsScreen extends Screen {
         {"mus_cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"mus_poke_mansion", "Pokémon-Villa", "Pokémon Mansion"},
         {"mus_victory_road", "Siegesstraße", "Victory Road"}, {"mus_sevii_123", "Eiland Eins bis Drei", "One to Three Island"},
         {"mus_sevii_45", "Eiland Vier und Fünf", "Four and Five Island"}, {"mus_sevii_67", "Eiland Sechs und Sieben", "Six and Seven Island"},
-        {"mus_sevii_route", "Routen der Sevii-Inseln", "Sevii Islands routes"}, {"mus_sevii_cave", "Höhlen der Sevii-Inseln", "Sevii Islands caves"},
+        {"mus_sevii_route", "Routen der Sevii Eilande", "Sevii Islands routes"}, {"mus_sevii_cave", "Höhlen der Sevii Eilande", "Sevii Islands caves"},
         {"mus_trainer_tower", "Trainerturm", "Trainer Tower"}, {"mus_net_center", "Netzwerk-Center", "Network Center"},
         {"mus_vs_wild", "Kampf: Wild", "Wild battle"}, {"mus_vs_trainer", "Kampf: Trainer", "Trainer battle"},
         {"mus_vs_gym_leader", "Kampf: Arenaleiter", "Gym Leader battle"}, {"mus_vs_legend", "Kampf: Legendäre", "Legendary battle"},
