@@ -520,12 +520,15 @@ def build():
             pname = pname.group(1).title() if pname else ""
             party = re.search(r"\((sParty_\w+)\)", body)
             team = parties[version].get(party.group(1), []) if party else []
-            boss = cls in ("LEADER", "ELITE_FOUR", "CHAMPION", "BOSS", "RIVAL_EARLY", "RIVAL_LATE")
+            boss = cls in ("LEADER", "ELITE_FOUR", "CHAMPION", "BOSS", "RIVAL_EARLY", "RIVAL_LATE") or "ROCKET_ADMIN" in t
             cn = CLASS.get(cls, (cls.title(), cls.title()))[0 if LANG == "de" else 1]
             up = pname.upper().replace(".", "").replace(" ", "_")
             if cls in ("LEADER", "ELITE_FOUR", "BOSS"):
-                nm = BOSS_NAME.get(t.split("_", 1)[1].replace("_2", ""), pname) if LANG == "de" else BOSS_EN.get(t.split("_", 1)[1].replace("_2", ""), pname)
+                who = re.sub(r"^(LEADER|ELITE_FOUR|BOSS)_|_2$", "", t)
+                nm = BOSS_NAME.get(who, pname) if LANG == "de" else BOSS_EN.get(who, pname)
                 name = f"{cn} {nm}"
+            elif "ROCKET_ADMIN" in t:
+                name = T("Rocket-Vorstand", "Rocket Admin")
             elif cls in ("RIVAL_EARLY", "RIVAL_LATE", "CHAMPION"):
                 name = T("Rivale Blau", "Rival Blue") if cls != "CHAMPION" else T("Champ Blau", "Champion Blue")
             else:
@@ -757,6 +760,18 @@ def build():
                     if re.search(r"(?:giveitem|additem)\s+" + var, text):
                         put(it, "gift", c)
         return src
+    # scripts of a map that live in the shared files (event_scripts.s, data/scripts/): "VermilionCity_PokemonCenter_1F_EventScript_VSSeekerWoman"
+    folder_map = {mj["folder"]: c for c, mj in maps_raw.items()}
+    shared = {}
+    for path, text in tree.items():
+        if path == "data/event_scripts.s" or (path.startswith("data/scripts/") and path.endswith(".inc") and "item_ball" not in path):
+            for label, body in re.findall(r"(?m)^(\w+)::\s*\n(.*?)(?=^\w+::|\Z)", text, re.S | re.M):
+                f = label.split("_EventScript_")[0] if "_EventScript_" in label else None
+                if f in folder_map:
+                    shared.setdefault(folder_map[f], []).append(body)
+    for v in VERSIONS:
+        for c, bodies in shared.items():
+            scripts[v][c] = scripts[v].get(c, "") + "\n" + "\n".join(cpp_filter(b, VERSIONS[v]) for b in bodies)
     item_src = {v: item_sources(v) for v in VERSIONS}
     hd = {t["path"][:-4] for t in json.load(open(g1.fetch(f"https://api.github.com/repos/PokeAPI/sprites/git/trees/{g1.SPRITES}:sprites/items/dream-world",
                                                            f"{CACHE}/sprites-{g1.SPRITES[:8]}-dream-world.json"), encoding="utf-8"))["tree"]}
