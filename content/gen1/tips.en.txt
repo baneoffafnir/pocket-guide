@@ -2,7 +2,7 @@
 #001 The easiest starter: Brock and Misty are a breeze with Vine Whip. Erika, Koga and Blaine are harder in return.
 #001 Venusaur learns Sleep Powder and Razor Leaf, which lands critical hits very often in Gen 1.
 #004 The hardest start: you need help against Brock and Misty (Nidoran♂ with Double Kick, Butterfree with Confusion, Pikachu).
-#006 Charizard learns no Flying move by itself; HM02 Fly and the Swords Dance TM make it more versatile.
+#006 Charizard learns no Flying move by itself. HM02 Fly and TM03 Swords Dance make it more versatile.
 #007 A solid all-rounder: Water moves are strong against Brock, Blaine and Giovanni. Blastoise learns Surf and Ice Beam.
 #010 Caterpie becomes Butterfree as early as level 10: early Confusion, Sleep Powder, Stun Spore and PoisonPowder.
 #016 A loyal flyer for HM02 Fly. Pidgey learns Wing Attack at level 28 and Agility at level 36.
@@ -15,7 +15,7 @@
 #035 Clefairy lives in Mt. Moon. With a Moon Stone it becomes Clefable, which can learn almost anything by TM.
 #039 Jigglypuff lives on Route 3. Sing puts foes to sleep, but misses often.
 #052 Meowth's Pay Day earns extra money after battle. Persian with Slash almost always lands a critical hit.
-#054 Psyduck learns Surf and Ice Beam by TM and Confusion at level 36. It lives in the Seafoam Islands.
+#054 Psyduck learns Surf by HM, Ice Beam by TM and Confusion at level 36. It lives in the Seafoam Islands.
 #056 In Yellow, Mankey lives on Route 22: with Karate Chop it is a strong helper against Brock.
 #063 Abra only knows Teleport. Switch it into battles so it gains experience. From level 16 Kadabra is a monster with Psychic moves.
 #064 Kadabra only evolves into Alakazam by trade. Even without it, it dominates with Psychic.

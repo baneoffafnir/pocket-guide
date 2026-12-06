@@ -241,7 +241,7 @@ Ganz unten wartet das legendäre Eis-Pokémon **Arktos** auf Level 50.
 ## Zinnoberinsel: Das Pokémon-Haus
 @maps CINNABAR_ISLAND, POKEMON_MANSION_1F, POKEMON_MANSION_2F, POKEMON_MANSION_3F, POKEMON_MANSION_B1F, CINNABAR_LAB_FOSSIL_ROOM
 @music Music_Cinnabar
-Die Arena der Zinnoberinsel ist verschlossen; der **Geheimschlüssel** liegt im verbrannten Pokémon-Haus. Statuen schalten Türen um, die Tagebucheinträge erzählen die Geschichte von Mewtu.
+Die Arena der Zinnoberinsel ist verschlossen; der **?-Öffner** liegt im verbrannten Pokémon-Haus. Statuen schalten Türen um, die Tagebucheinträge erzählen die Geschichte von Mewtu.
 Im Labor der Insel werden deine Fossilien wiederbelebt: aus dem Helixfossil wird Amonitas, aus dem Domfossil Kabuto, aus dem Altbernstein Aerodactyl.
 > Tipp: Im Pokémon-Haus liegen unter anderem **TM14 Blizzard** und **TM22 Solarstrahl**.
 

@@ -2,7 +2,7 @@
 #001 Der leichteste Starter: Rocko und Misty sind mit Rankenhieb fast geschenkt. Gegen Erika, Koga und Pyro wird es dafür zäh.
 #001 Bisaflor lernt Schlafpuder und Rasierblatt, das in Gen 1 sehr oft kritisch trifft.
 #004 Der schwerste Start: gegen Rocko und Misty brauchst du Hilfe (Nidoran♂ mit Doppelkick, Smettbo mit Konfusion, Pikachu).
-#006 Glurak lernt ab Level 36 kein Fliegen-Angriff von selbst; VM02 Fliegen und TM Schwerttanz machen es vielseitig.
+#006 Glurak lernt keine Flug-Attacke von selbst. Mit VM02 Fliegen und TM03 Schwerttanz wird es vielseitig.
 #007 Solider Allrounder: Wasser-Attacken sind gegen Rocko, Pyro und Giovanni stark. Turtok lernt Surfer und Eisstrahl.
 #010 Raupy wird schon auf Level 10 zu Smettbo: früh Konfusion, Schlafpuder, Stachelspore und Giftpuder.
 #016 Ein treuer Flieger für VM02 Fliegen. Taubsi lernt Flügelschlag auf Level 28 und Agilität auf Level 36.
@@ -15,7 +15,7 @@
 #035 Piepi gibt es im Mondberg. Mit Mondstein wird es zu Pixi, das per TM fast alles lernen kann.
 #039 Pummeluff findest du auf Route 3. Gesang schläfert Gegner ein, der Fehlschlag ist aber hoch.
 #052 Mauzi und Zahltag bringen nach dem Kampf extra Geld. Snobilikat mit Schlitzer trifft fast immer kritisch.
-#054 Enton lernt per TM Surfer und Eisstrahl und auf Level 36 Konfusion. Es lebt in den Seeschauminseln.
+#054 Enton lernt per VM Surfer, per TM Eisstrahl und auf Level 36 Konfusion. Es lebt in den Seeschauminseln.
 #056 Menki gibt es in Gelb auf Route 22: mit Karateschlag ein starker Helfer gegen Rocko.
 #063 Abra kennt nur Teleport. Wechsel es im Kampf ein, damit es Erfahrung bekommt. Ab Level 16 ist Kadabra mit Psycho-Attacken ein Monster.
 #064 Kadabra entwickelt sich nur durch Tausch zu Simsala. Auch ohne Tausch dominiert es mit Psychokinese.

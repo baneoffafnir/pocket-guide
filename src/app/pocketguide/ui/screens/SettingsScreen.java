@@ -31,7 +31,7 @@ public final class SettingsScreen extends Screen {
         {"Music_Dungeon1", "Felstunnel", "Rock Tunnel"}, {"Music_Lavender", "Lavandia", "Lavender Town"}, {"Music_PokemonTower", "Pokémon-Turm", "Pokémon Tower"},
         {"Music_Celadon", "Prismania City", "Celadon City"}, {"Music_GameCorner", "Spielhalle", "Game Corner"}, {"Music_BikeRiding", "Fahrrad", "Bicycle"},
         {"Music_SafariZone", "Safari-Zone", "Safari Zone"}, {"Music_SilphCo", "Silph Co.", "Silph Co."}, {"Music_Surfing", "Surfen", "Surfing"},
-        {"Music_Cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"Music_CinnabarMansion", "Pokémon-Villa", "Pokémon Mansion"},
+        {"Music_Cinnabar", "Zinnoberinsel", "Cinnabar Island"}, {"Music_CinnabarMansion", "Pokémon-Haus", "Pokémon Mansion"},
         {"Music_MuseumGuy", "Museum", "Museum"}, {"Music_JigglypuffSong", "Pummeluffs Lied", "Jigglypuff's song"},
         {"Music_MeetMaleTrainer", "Trainer in Sicht", "A trainer spots you"}, {"Music_MeetEvilTrainer", "Team Rocket in Sicht", "Team Rocket spots you"},
         {"Music_WildBattle", "Kampf: Wild", "Wild battle"}, {"Music_TrainerBattle", "Kampf: Trainer", "Trainer battle"},
