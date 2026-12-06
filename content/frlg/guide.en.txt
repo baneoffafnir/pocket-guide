@@ -88,7 +88,7 @@ In Vermilion City you get the **VS Seeker** in the Pokémon Center (trainers you
 @music mus_ss_anne
 With the S.S. Ticket you may board. Trainers and items wait in the cabins, Blue in the corridor upstairs.
 The captain is seasick. Rub his back and he gives you **HM01 Cut**. Then the ship sets sail.
-> Tip: Cut fells small trees but needs the Thunder Badge outside battle. Teach it to a Pokémon you do not need in every fight.
+> Tip: Cut fells small trees but needs the Cascade Badge outside battle. Teach it to a Pokémon you do not need in every fight.
 
 ## Vermilion City: Lt. Surge and the Thunder Badge
 @maps VERMILION_CITY_GYM
@@ -158,7 +158,7 @@ On Route 12 (south of Lavender Town) and Route 16 (west of Celadon City) a **Sno
 - The fishing house on Route 12 gives you the **Super Rod**.
 - In the house on Route 16 (behind a tree) a girl gives you **HM02 Fly**.
 - In the Route 16 gate an aide gives you the **Amulet Coin** for 40 species.
-> Tip: Fly takes you to every town you have visited. Outside battle you need the Rainbow Badge.
+> Tip: Fly takes you to every town you have visited. Outside battle you need the Thunder Badge.
 
 ## Cycling Road and Fuchsia City: Koga and the Soul Badge
 @maps ROUTE17, ROUTE18, FUCHSIA_CITY, FUCHSIA_CITY_GYM

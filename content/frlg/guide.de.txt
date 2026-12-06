@@ -88,7 +88,7 @@ In Orania City bekommst du im Pokémon-Center den **Kampffahnder** (Trainer, die
 @music mus_ss_anne
 Mit dem Bootsticket darfst du an Bord. In den Kabinen warten Trainer und Items, auf dem Gang im Obergeschoss Blau.
 Der Kapitän ist seekrank. Reib ihm den Rücken, dann schenkt er dir **VM01 Zerschneider**. Danach legt das Schiff ab.
-> Tipp: Zerschneider fällt kleine Bäume, braucht außerhalb von Kämpfen aber den Donnerorden. Bring es einem Pokémon bei, das du nicht ständig im Kampf brauchst.
+> Tipp: Zerschneider fällt kleine Bäume, braucht außerhalb von Kämpfen aber den Quellorden. Bring es einem Pokémon bei, das du nicht ständig im Kampf brauchst.
 
 ## Orania City: Major Bob und der Donnerorden
 @maps VERMILION_CITY_GYM
@@ -158,7 +158,7 @@ Auf Route 12 (südlich von Lavandia) und Route 16 (westlich von Prismania City) 
 - Im Haus des Anglers auf Route 12 gibt es die **Superangel**.
 - Im Haus auf Route 16 (hinter einem Baum) schenkt dir ein Mädchen **VM02 Fliegen**.
 - Im Tor von Route 16 gibt ein Assistent das **Münzamulett** ab 40 Arten.
-> Tipp: Fliegen bringt dich zu jeder Stadt, die du schon besucht hast. Außerhalb von Kämpfen brauchst du den Farborden.
+> Tipp: Fliegen bringt dich zu jeder Stadt, die du schon besucht hast. Außerhalb von Kämpfen brauchst du den Donnerorden.
 
 ## Radweg und Fuchsania City: Koga und der Seelenorden
 @maps ROUTE17, ROUTE18, FUCHSIA_CITY, FUCHSIA_CITY_GYM
