@@ -48,7 +48,7 @@ public final class GenScreen extends Screen {
         hero.setBackground(Ui.panel(a, color));
         hero.setPadding(dp(16), dp(14), dp(12), dp(14));
         LinearLayout t = Ui.col(a);
-        t.addView(Ui.label(a, "GEN " + HomeScreen.ROMAN[gen] + "  " + g.optString("years"), 8, Ui.HI));
+        t.addView(Ui.label(a, HomeScreen.gens(g), 8, Ui.HI));
         t.addView(Ui.heading(a, L.of(g, "region"), 34), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         t.addView(Ui.body(a, L.of(g, "blurb")));
         hero.addView(t, Ui.lp(0, Ui.WRAP, 1));
@@ -68,20 +68,25 @@ public final class GenScreen extends Screen {
         }
         col.addView(hero);
 
-        col.addView(Page.section(a, ready ? L.t("Wähle dein Spiel", "Choose your game") : L.t("Bald verfügbar", "Coming soon"), color));
-        List<View> carts = new ArrayList<View>();
         if (ready) {
+            col.addView(Page.section(a, L.t("Wähle dein Spiel", "Choose your game"), color));
+            List<View> carts = new ArrayList<View>();
             JSONArray gs = Data.get().games();
             for (int i = 0; i < gs.length(); i++) carts.add(gameCart(gs.optJSONObject(i)));
-        } else {
-            JSONArray gs = g.optJSONArray("games");
-            for (int i = 0; i < gs.length(); i++) carts.add(teaserCart(gs.optJSONObject(i).optString(L.lang()), color));
-        }
-        Page.grid(a, col, carts, 3, 12);
-        if (ready) {
+            Page.grid(a, col, carts, 3, 12);
             col.addView(Page.section(a, L.t("Deine Abenteuer", "Your adventures"), color));
-            JSONArray gs = Data.get().games();
             for (int i = 0; i < gs.length(); i++) col.addView(adventure(gs.optJSONObject(i)), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+        }
+        // Games set in this region that the app does not cover yet, remakes of later generations included.
+        List<View> soon = new ArrayList<View>();
+        JSONArray all = g.optJSONArray("games");
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject gm = all.optJSONObject(i);
+            if (!ready || gm.optString("id").isEmpty()) soon.add(teaserCart(gm.optString(L.lang()), gm.optInt("gen", gen), color));
+        }
+        if (!soon.isEmpty()) {
+            col.addView(Page.section(a, L.t("Bald verfügbar", "Coming soon"), color));
+            Page.grid(a, col, soon, 3, 12);
         }
         Ui.stagger(col, 60, 60);
         p.reveal();
@@ -199,7 +204,7 @@ public final class GenScreen extends Screen {
         return card;
     }
 
-    private View teaserCart(String name, int color) {
+    private View teaserCart(String name, int gn, int color) {
         LinearLayout box = Ui.col(a);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         Cartridge cart = new Cartridge(a, color, Ui.darker(color, 0.5f));
@@ -209,6 +214,7 @@ public final class GenScreen extends Screen {
         cart.addView(t, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER));
         cart.onTap(new Runnable() { @Override public void run() { a.toast(L.t("Kommt in einer späteren Version.", "Coming in a later version.")); } });
         box.addView(cart, Ui.lp(Ui.MATCH, Ui.WRAP));
+        box.addView(Ui.label(a, "GEN " + HomeScreen.ROMAN[gn], 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
         return box;
     }
 }

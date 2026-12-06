@@ -30,7 +30,7 @@ public final class HomeScreen extends Screen {
         Page p = new Page(a, Ui.SHELL);
         LinearLayout col = p.col;
         col.addView(Ui.label(a, "POCKÉTGUIDE", 9, Ui.HI));
-        col.addView(Ui.heading(a, L.t("Welche Generation spielst du?", "Which generation are you playing?"), 26), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, dp(6)));
+        col.addView(Ui.heading(a, L.t("Wo spielt dein Abenteuer?", "Where does your adventure take place?"), 26), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, dp(6)));
         col.addView(Ui.body(a, L.t("Pokédex, Komplettlösung, Karte und Kampf-Helfer für jede Edition.",
             "Pokédex, walkthrough, map and battle helper for every edition.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
         JSONArray gens = Data.get().generations;
@@ -38,6 +38,18 @@ public final class HomeScreen extends Screen {
         Ui.stagger(col, 60, 50);
         p.reveal();
         return p.scroll;
+    }
+
+    /** The generations whose games are set in this region, e.g. "GEN I · III · VII" for Kanto (remakes included). */
+    static String gens(JSONObject g) {
+        StringBuilder b = new StringBuilder("GEN ");
+        java.util.TreeSet<Integer> seen = new java.util.TreeSet<Integer>();
+        seen.add(g.optInt("gen"));
+        JSONArray gs = g.optJSONArray("games");
+        for (int i = 0; gs != null && i < gs.length(); i++) seen.add(gs.optJSONObject(i).optInt("gen", g.optInt("gen")));
+        String sep = "";
+        for (int n : seen) { b.append(sep).append(ROMAN[n]); sep = " · "; }
+        return b.toString();
     }
 
     private View tile(final JSONObject g) {
@@ -51,7 +63,7 @@ public final class HomeScreen extends Screen {
         k.setPadding(dp(18), dp(14), dp(10), dp(14) + dp(6));
         LinearLayout row = Ui.row(a);
         LinearLayout t = Ui.col(a);
-        t.addView(Ui.label(a, "GEN " + ROMAN[n] + "  ·  " + g.optString("years"), 7, Ui.alpha(ink, 0.8f)));
+        t.addView(Ui.label(a, gens(g), 7, Ui.alpha(ink, 0.8f)));
         TextView region = Ui.heading(a, L.of(g, "region"), 28);
         region.setTextColor(ink);
         t.addView(region, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
