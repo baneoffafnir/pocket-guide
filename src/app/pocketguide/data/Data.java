@@ -215,4 +215,118 @@ public final class Data {
             default: return how;
         }
     }
+
+    // ------------------------------------------------------------------------------------------------- items
+
+    /** The item categories in the order the item dial lists them. */
+    public static final String[] ITEM_CATS = {"ball", "med", "battle", "boost", "evo", "field", "key", "hm", "tm"};
+
+    /** All items of the generation (every one a game hands out), sorted by category. */
+    public JSONArray items() { return gen1.optJSONArray("items"); }
+
+    /** The items one game hands out. */
+    public List<JSONObject> items(String game) {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        JSONArray all = items();
+        for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optJSONObject("where").has(game)) out.add(all.optJSONObject(i));
+        return out;
+    }
+
+    public static String itemCat(String cat) {
+        switch (cat) {
+            case "ball": return L.t("Bälle", "Balls");
+            case "med": return L.t("Medizin", "Medicine");
+            case "battle": return L.t("Kampf-Items", "Battle items");
+            case "boost": return L.t("Stärkung", "Boosters");
+            case "evo": return L.t("Entwicklungssteine", "Evolution stones");
+            case "field": return L.t("Nützliches", "Useful");
+            case "key": return L.t("Basis-Items", "Key items");
+            case "hm": return L.t("Versteckmaschinen", "Hidden Machines");
+            case "tm": return L.t("Technische Maschinen", "Technical Machines");
+            default: return cat;
+        }
+    }
+
+    /** A category in a few letters, for the filter key: "TM", "VM", "Steine". */
+    public static String itemCatShort(String cat) {
+        switch (cat) {
+            case "tm": return "TM";
+            case "hm": return L.t("VM", "HM");
+            case "evo": return L.t("Steine", "Stones");
+            case "battle": return L.t("Kampf", "Battle");
+            case "key": return L.t("Basis", "Key items");
+            default: return itemCat(cat);
+        }
+    }
+
+    /** TMs and HMs in the colour of their move's type, the others in the colour of their category. */
+    public int itemColor(JSONObject it) {
+        String cat = it.optString("cat");
+        if (cat.equals("tm") || cat.equals("hm")) return typeColor(it.optString("type"));
+        return catColor(cat);
+    }
+
+    /** The colour of an item category (TMs and HMs in the grey-blue of the machines). */
+    public static int catColor(String cat) {
+        switch (cat) {
+            case "tm": case "hm": return 0xFF5A7BB5;
+            case "ball": return 0xFFE3350D;
+            case "med": return 0xFF3DBE6A;
+            case "battle": return 0xFFF08A24;
+            case "boost": return 0xFF9B59D0;
+            case "evo": return 0xFF2BA3A3;
+            case "field": return 0xFFB07A3C;
+            default: return 0xFFC9A227;
+        }
+    }
+
+    /** How an item is obtained ("ball", "mart", ...) as a short label. */
+    public static String itemHow(String how) {
+        switch (how) {
+            case "ball": return L.t("Fundstück", "Found");
+            case "hidden": return L.t("Versteckt", "Hidden");
+            case "mart": return L.t("Laden", "Shop");
+            case "gift": return L.t("Geschenk", "Gift");
+            case "prize": return L.t("Spielhalle", "Game Corner");
+            case "vending": return L.t("Automat", "Vending machine");
+            case "safari": return L.t("Safari-Zone", "Safari Zone");
+            default: return how;
+        }
+    }
+
+    /** One way of getting an item, as a comparable key: "mart:PEWTER_MART". */
+    private static String src(JSONObject e) { return e.optString("how") + ":" + e.optString("map"); }
+
+    /**
+     * The games (other than game) in which the item is missing or comes from other places; empty if it is the same
+     * everywhere. Red and Blue hand out the same items, Yellow moved some of them.
+     */
+    public List<String> itemDiffers(String game, JSONObject it) {
+        List<String> out = new ArrayList<String>();
+        JSONObject w = it.optJSONObject("where");
+        String mine = srcSet(w.optJSONArray(game));
+        JSONArray gs = games();
+        for (int i = 0; i < gs.length(); i++) {
+            String g = gs.optJSONObject(i).optString("id");
+            if (!g.equals(game) && !srcSet(w.optJSONArray(g)).equals(mine)) out.add(g);
+        }
+        return out;
+    }
+
+    private static String srcSet(JSONArray l) {
+        java.util.TreeSet<String> s = new java.util.TreeSet<String>();
+        for (int i = 0; l != null && i < l.length(); i++) s.add(src(l.optJSONObject(i)));
+        return s.toString();
+    }
+
+    /** True if this way of getting the item exists only in game (and its twin), not in the games listed in others. */
+    public boolean itemOnlyHere(JSONObject it, JSONObject e, List<String> others) {
+        JSONObject w = it.optJSONObject("where");
+        String k = src(e);
+        for (String g : others) {
+            JSONArray l = w.optJSONArray(g);
+            for (int i = 0; l != null && i < l.length(); i++) if (src(l.optJSONObject(i)).equals(k)) return false;
+        }
+        return !others.isEmpty();
+    }
 }

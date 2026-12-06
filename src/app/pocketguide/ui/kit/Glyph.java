@@ -7,7 +7,7 @@ import android.graphics.RectF;
 
 /** The app's icons, drawn as vectors on a 24×24 grid so they stay sharp at every size. */
 public enum Glyph {
-    BACK, HOME, DEX, GUIDE, MAP, BATTLE, TYPES, SETTINGS, SOUND, SEARCH, NEXT, PREV, STAR, BALL, CHECK, LOCK, PIN, CLOSE, ZOOM, BADGE, MUSIC, LANG, DOWNLOAD;
+    BACK, HOME, DEX, GUIDE, MAP, BATTLE, TYPES, SETTINGS, SOUND, SEARCH, NEXT, PREV, STAR, BALL, CHECK, LOCK, PIN, CLOSE, ZOOM, BADGE, MUSIC, LANG, DOWNLOAD, BAG;
 
     public void draw(Canvas c, float x, float y, float size, int color) {
         Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -58,6 +58,19 @@ public enum Glyph {
                 c.drawCircle(8.6f, 7, 1.6f, f);
                 c.drawRect(8.5f, 14.2f, 15.5f, 15.6f, f);
                 c.drawRect(8.5f, 16.4f, 12.5f, 17.4f, f);
+                break;
+            }
+            case BAG: {   // the bag: a strap, the body with its flap and buckle cut out
+                s.setStrokeWidth(2.2f);
+                Path strap = new Path();
+                strap.moveTo(8.2f, 8); strap.cubicTo(8.2f, 2.6f, 15.8f, 2.6f, 15.8f, 8);
+                c.drawPath(strap, s);
+                p.setFillType(Path.FillType.EVEN_ODD);
+                p.addRoundRect(new RectF(3, 7, 21, 21.5f), 4, 4, Path.Direction.CW);
+                p.addRect(3, 12, 21, 13.3f, Path.Direction.CW);
+                p.addRoundRect(new RectF(10, 10.6f, 14, 15), 1.2f, 1.2f, Path.Direction.CW);
+                c.drawPath(p, f);
+                c.drawRoundRect(new RectF(11.1f, 11.7f, 12.9f, 13.9f), 0.6f, 0.6f, f);
                 break;
             }
             case GUIDE: {   // a book with a Poké Ball on the cover

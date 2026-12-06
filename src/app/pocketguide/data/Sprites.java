@@ -36,6 +36,8 @@ public final class Sprites {
     public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
+    /** Item pictures, same commit: smooth Dream World artwork where there is one, else the small bag icon. */
+    private static final String ITEMS = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/items/";
     /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
     private static final String COVERS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/";
     private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(64L << 20, Runtime.getRuntime().maxMemory() / 5)) {
@@ -186,6 +188,53 @@ public final class Sprites {
         }
         Bitmap out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
         return scale > 1 ? Bitmap.createScaledBitmap(out, w * scale, h * scale, false) : out;
+    }
+
+    /**
+     * An item's picture by its PokeAPI name ("poke-ball"). hd: the smooth Dream World artwork (90 px); otherwise, or
+     * when that fails, the bag icon (30 px), scaled up without blurring.
+     */
+    public static void item(final ImageView v, final String slug, final boolean hd) {
+        final String key = "I:" + slug;
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null) { showItem(v, hit, PIXEL.contains(key), false); return; }
+        v.setImageDrawable(null);
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                final Bitmap b = itemBitmap(slug, hd, key);
+                if (b != null) MEM.put(key, b);
+                MAIN.post(new Runnable() {
+                    @Override public void run() { if (b != null && key.equals(v.getTag())) showItem(v, b, PIXEL.contains(key), true); }
+                });
+            }
+        });
+    }
+
+    /** Keys of item pictures that are pixel icons: drawn without smoothing. */
+    private static final java.util.Set<String> PIXEL = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    private static Bitmap itemBitmap(String slug, boolean hd, String key) {
+        File d = new File(app.getFilesDir(), "items");
+        d.mkdirs();
+        File f = hd ? download(ITEMS + "dream-world/" + slug + ".png", new File(d, "hd_" + slug + ".png")) : null;
+        Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
+        if (b != null) return b;
+        f = download(ITEMS + slug + ".png", new File(d, slug + ".png"));
+        b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
+        if (b == null) return null;
+        PIXEL.add(key);
+        return Bitmap.createScaledBitmap(b, b.getWidth() * 4, b.getHeight() * 4, false);
+    }
+
+    private static void showItem(ImageView v, Bitmap b, boolean pixel, boolean fade) {
+        BitmapDrawable d = new BitmapDrawable(v.getResources(), b);
+        d.setFilterBitmap(!pixel);
+        v.setImageDrawable(d);
+        if (fade) {
+            v.setAlpha(0f);
+            v.animate().alpha(1f).setDuration(Ui.ms(220)).start();
+        }
     }
 
     /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)"). */
