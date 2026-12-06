@@ -32,8 +32,9 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 - Work happens on a branch per release (`dev/<version>`, e.g. `dev/0.1.5`), not on `main`. Once a release is merged,
   its old dev branch is deleted on the remote (only `main` and the current dev branch stay).
 - Split changes into several small commits, each after it was tested. Each commit should build.
-- Commit messages: plain messages, no Co-Authored-By or other AI trailers. The repo's git identity is the GitHub
-  noreply address (local config); never commit with a private e-mail.
+- Commit messages: plain messages, no Co-Authored-By or other AI trailers. Git identity is global: the GitHub
+  noreply address; commits are signed with the SSH key `~/.ssh/id_ed25519_github` (`gpg.format ssh`). Never commit
+  with a private e-mail.
 - Push, merge, `./build.sh release` and `./build.sh prerelease` only when the owner says so.
 
 ## Layout
