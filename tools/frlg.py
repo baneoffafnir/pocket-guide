@@ -78,7 +78,7 @@ def blocks(text, pattern):
 
 
 def field(body, name, default=None):
-    m = re.search(r"\." + name + r"\s*=\s*([^,\n]+(?:\{[^}]*\})?)", body)
+    m = re.search(r"\." + name + r"\s*=\s*(\{[^}]*\}|[^,\n]+)", body)
     return m.group(1).strip().rstrip(",") if m else default
 
 

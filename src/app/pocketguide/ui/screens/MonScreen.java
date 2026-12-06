@@ -318,7 +318,7 @@ public final class MonScreen extends Screen {
             JSONArray eg = m.optJSONArray("eggGroups");
             StringBuilder e = new StringBuilder();
             for (int i = 0; eg != null && i < eg.length(); i++) e.append(i == 0 ? "" : ", ").append(eggGroup(eg.optString(i)));
-            r3.addView(fact(e.toString(), L.t("EI-GRUPPE", "EGG GROUP")), Ui.lp(0, Ui.WRAP, 1));
+            r3.addView(fact(e.toString(), eg != null && eg.length() > 1 ? L.t("EI-GRUPPEN", "EGG GROUPS") : L.t("EI-GRUPPE", "EGG GROUP")), Ui.lp(0, Ui.WRAP, 1));
             facts.addView(r3, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
             JSONArray held = m.optJSONArray("held");
             if (held != null && held.length() > 0) {
