@@ -552,7 +552,7 @@ public final class DexScreen extends Screen {
             lit = -1;
             JSONObject m = Data.get().mon(n);
             color = Data.get().primaryColor(n);
-            no.setText("NR." + Ui.no(n));
+            no.setText(L.t("NR.", "NO.") + Ui.no(n));
             name.setText(m.optString("name"));
             android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
             JSONArray ts = m.optJSONArray("types");

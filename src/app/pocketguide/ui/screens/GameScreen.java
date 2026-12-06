@@ -59,7 +59,11 @@ public final class GameScreen extends Screen {
         LinearLayout ht = Ui.col(a);
         ht.setPadding(dp(16), dp(14), dp(130), dp(16));
         ht.addView(Ui.label(a, "POKÉMON", 8, Ui.HI));
-        ht.addView(Ui.heading(a, g.optString("short").toUpperCase(java.util.Locale.ROOT), 40), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, dp(4)));
+        // one line: long names (BLATTGRÜN, LEAFGREEN) and large system fonts shrink to fit beside the mascot
+        TextView title = Ui.heading(a, g.optString("short").toUpperCase(java.util.Locale.ROOT), 40);
+        title.setMaxLines(1);
+        title.setAutoSizeTextTypeUniformWithConfiguration(20, 40, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        ht.addView(title, Ui.margins(Ui.lp(Ui.MATCH, dp(50)), 0, dp(6), 0, dp(4)));   // auto-size needs a fixed box
         ht.addView(Ui.body(a, g.optString("tagline")));
         LinearLayout prog = Ui.row(a);
         FrameLayout track = new FrameLayout(a);
@@ -91,11 +95,13 @@ public final class GameScreen extends Screen {
         col.addView(r2);
 
         // questions about this edition and how it differs, each one folds open
-        JSONArray diffs = Data.get().pack(game).optJSONObject("games").optJSONArray("differences");
+        JSONObject gamesJson = Data.get().pack(game).optJSONObject("games");
+        JSONArray diffs = gamesJson == null ? null : gamesJson.optJSONArray("differences");
         boolean faq = false;
         for (int i = 0; diffs != null && i < diffs.length(); i++) {
             JSONObject x = diffs.optJSONObject(i);
-            if (!x.optJSONArray("games").toString().contains("\"" + game + "\"")) continue;
+            JSONArray for_ = x == null ? null : x.optJSONArray("games");
+            if (for_ == null || !for_.toString().contains("\"" + game + "\"")) continue;
             if (!faq) { col.addView(Page.section(a, L.t("Unterschiede – FAQ", "Differences – FAQ"), color)); faq = true; }
             col.addView(question(x.optString("title"), x.optString("text")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
         }
