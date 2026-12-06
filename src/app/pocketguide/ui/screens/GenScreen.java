@@ -118,7 +118,7 @@ public final class GenScreen extends Screen {
         v.setMinWidth((int) Math.ceil(v.getPaint().measureText(String.valueOf(n))) + dp(2));   // room for the final number while it counts up
         Ui.countUp(v, n, 200, "");
         c.addView(v);
-        c.addView(Ui.label(a, label, 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, dp(8)));
+        c.addView(Ui.label(a, label, Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, dp(8)));
         return c;
     }
 
@@ -154,7 +154,7 @@ public final class GenScreen extends Screen {
         box.addView(cart, Ui.lp(Ui.MATCH, Ui.WRAP));
         TextView n = Ui.text(a, gm.optString("short"), 15, Ui.TEXT, Ui.BLACK);
         box.addView(n, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, 0));
-        final TextView count = Ui.label(a, "", 6, Ui.FAINT);
+        final TextView count = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
         box.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
         Runnable paint = new Runnable() {
             @Override public void run() { count.setText((Prefs.chapter(a, gm.optString("id")) + 1) + "/" + Data.get().guide(gm.optString("id")).length()); }
@@ -188,7 +188,7 @@ public final class GenScreen extends Screen {
         fill.setScaleX(0);
         track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
         t.addView(track, Ui.lp(Ui.MATCH, dp(8)));
-        final TextView sum = Ui.label(a, "", 6, Ui.FAINT);
+        final TextView sum = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
         t.addView(sum, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         Runnable r = new Runnable() {
             private int shown = -1;
@@ -231,7 +231,7 @@ public final class GenScreen extends Screen {
         cart.addView(t, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER));
         cart.onTap(new Runnable() { @Override public void run() { a.toast(L.t("Kommt in einer späteren Version.", "Coming in a later version.")); } });
         box.addView(cart, Ui.lp(Ui.MATCH, Ui.WRAP));
-        box.addView(Ui.label(a, "GEN " + HomeScreen.ROMAN[gn], 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
+        box.addView(Ui.label(a, "GEN " + HomeScreen.ROMAN[gn], Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
         return box;
     }
 }

@@ -190,7 +190,7 @@ public final class MonScreen extends Screen {
         Sprites.into(sprite, no, Sprites.Kind.HD);
         Ui.hover(sprite, 2200);
         center.addView(stage, Ui.lp(dp(240), dp(200)));
-        center.addView(Ui.label(a, "NR." + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
+        center.addView(Ui.label(a, L.t("NR.", "NO.") + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
         center.addView(Ui.heading(a, m.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         center.addView(Ui.text(a, m.optString("genus") + (L.de() && !m.optString("en").equals(m.optString("name")) ? "  ·  " + m.optString("en") : ""), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(Ui.WRAP, Ui.WRAP));
         LinearLayout types = Ui.row(a);
@@ -428,7 +428,7 @@ public final class MonScreen extends Screen {
     private View fact(String v, String label) {
         LinearLayout c = Ui.col(a);
         c.addView(Ui.text(a, v, 17, Ui.TEXT, Ui.BLACK));
-        c.addView(Ui.label(a, label, 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        c.addView(Ui.label(a, label, Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         return c;
     }
 
@@ -500,7 +500,7 @@ public final class MonScreen extends Screen {
         i.setPadding(dp(8), dp(8), dp(8), dp(8));
         Sprites.into(i, no, k);
         c.addView(i, Ui.lp(dp(120), dp(120)));
-        c.addView(Ui.label(a, label.toUpperCase(Locale.ROOT), 6, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
+        c.addView(Ui.label(a, label.toUpperCase(Locale.ROOT), Ui.LABEL, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
         return c;
     }
 

@@ -25,7 +25,7 @@ public final class Ui {
     public static final int SHELL = 0xFFDC0A2D, SHELL_DARK = 0xFF8E0718, SHELL_LIGHT = 0xFFFF4D5E;
     public static final int BEZEL = 0xFFE9EDF2, BEZEL_DARK = 0xFFB9C1CC;
     public static final int SCREEN = 0xFFF3F5F8, SCREEN2 = 0xFFFFFFFF, PANEL = 0xFFFFFFFF, PANEL2 = 0xFFF1F4F8, LINE = 0xFFDDE3EA;
-    public static final int TEXT = 0xFF161B24, DIM = 0xFF4D5868, FAINT = 0xFF8792A2;
+    public static final int TEXT = 0xFF161B24, DIM = 0xFF4D5868, FAINT = 0xFF667080;
     public static final int GOLD = 0xFFFFCB05, CYAN = 0xFF5CE1E6, GREEN = 0xFF3DDC84, BLUE = 0xFF2A75FF, INK = 0xFF0A0F16;
     /** Readable on white: gold and teal for small labels, the light gray of neutral keys. */
     public static final int HI = 0xFFB4560A, TEAL = 0xFF0B7F8A, KEY = 0xFFF1F3F7;
@@ -70,9 +70,12 @@ public final class Ui {
         return t;
     }
 
-    /** A small label in the pixel font, e.g. "NR.025" or "KP". */
+    /** Pixel font sizes: TAG for chips and small tags (the smallest the font is still readable at), LABEL for section labels. */
+    public static final float TAG = 7, LABEL = 8;
+
+    /** A small label in the pixel font, e.g. "NR.025" or "KP"; never smaller than TAG. */
     public static TextView label(Context c, CharSequence s, float sp, int color) {
-        TextView t = text(c, s, sp, color, pixel(c));
+        TextView t = text(c, s, Math.max(sp, TAG), color, pixel(c));
         t.setLineSpacing(0, 1.3f);
         return t;
     }

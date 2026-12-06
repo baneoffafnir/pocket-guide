@@ -94,7 +94,7 @@ public final class SettingsScreen extends Screen {
         LinearLayout disp = card(L.t("Anzeige", "Display"));
         disp.addView(toggle(L.t("Hohe Bildrate", "High frame rate"), L.t("Bis zu 120 Hz für flüssiges Scrollen und Animationen; braucht etwas mehr Akku",
             "Up to 120 Hz for smooth scrolling and animations; uses a little more battery"), app.pocketguide.data.Prefs.highFps(a), "highFps"));
-        TextView hz = Ui.label(a, L.t("BILDSCHIRM: ", "DISPLAY: ") + rates(), 6, Ui.FAINT);
+        TextView hz = Ui.label(a, L.t("BILDSCHIRM: ", "DISPLAY: ") + rates(), Ui.LABEL, Ui.FAINT);
         disp.addView(hz, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         col.addView(disp);
 
@@ -172,7 +172,7 @@ public final class SettingsScreen extends Screen {
         h.addView(bar, Ui.margins(Ui.lp(dp(5), dp(22)), 0, 0, dp(10), 0));
         TextView nm = Ui.text(a, name, 16, Ui.TEXT, Ui.BLACK);
         h.addView(nm, Ui.lp(0, Ui.WRAP, 1));
-        h.addView(Ui.label(a, songs.length + L.t(" STÜCKE", " TRACKS"), 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(10), 0));
+        h.addView(Ui.label(a, songs.length + L.t(" STÜCKE", " TRACKS"), Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(10), 0));
         final app.pocketguide.ui.kit.GlyphView chev = new app.pocketguide.ui.kit.GlyphView(a, Glyph.NEXT, Ui.DIM);
         h.addView(chev, Ui.lp(dp(20), dp(20)));
         head.addView(h, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));

@@ -79,7 +79,7 @@ public final class MapScreen extends Screen {
         View d = new View(a);
         d.setBackground(Ui.outline(Ui.alpha(color, 0.35f), color, dp(1.5f), dp(8)));
         r.addView(d, Ui.margins(Ui.lp(dp(12), dp(12)), 0, 0, dp(6), 0));
-        r.addView(Ui.label(a, label.toUpperCase(java.util.Locale.ROOT), 6, Ui.TEXT));
+        r.addView(Ui.label(a, label.toUpperCase(java.util.Locale.ROOT), Ui.LABEL, Ui.TEXT));
         r.setPadding(dp(6), 0, dp(6), 0);
         return r;
     }

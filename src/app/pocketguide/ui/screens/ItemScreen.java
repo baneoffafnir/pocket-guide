@@ -296,7 +296,7 @@ public final class ItemScreen extends Screen {
     private View fact(String v, String label) {
         LinearLayout c = Ui.col(a);
         c.addView(Ui.text(a, v, 17, Ui.TEXT, Ui.BLACK));
-        c.addView(Ui.label(a, label, 6, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        c.addView(Ui.label(a, label, Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         return c;
     }
 

@@ -163,7 +163,7 @@ public final class Sheet {
         head.addView(TypeTag.of(a, mv.optString("type"), false));
         c.addView(head);
         String sub = (L.de() ? "engl. " + mv.optString("en") : "") + (mv.optString("tm").isEmpty() ? "" : (L.de() ? "  ·  " : "") + mv.optString("tm"));
-        if (!sub.isEmpty()) c.addView(Ui.label(a, sub.trim(), 8, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 8), 0, 0));
+        if (!sub.isEmpty()) c.addView(Ui.label(a, sub.trim(), Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 8), 0, 0));
         LinearLayout r = Ui.row(a);
         int p = mv.optInt("power");
         r.addView(stat(a, p <= 1 ? "–" : String.valueOf(p), L.t("STÄRKE", "POWER")), Ui.lp(0, Ui.WRAP, 1));
@@ -188,7 +188,7 @@ public final class Sheet {
         c.setBackground(Ui.panel(a));
         c.setPadding(0, Ui.dp(a, 10), 0, Ui.dp(a, 10));
         c.addView(Ui.heading(a, v, 22));
-        c.addView(Ui.label(a, label, 7, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 6), 0, 0));
+        c.addView(Ui.label(a, label, Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, Ui.dp(a, 6), 0, 0));
         ((LinearLayout.LayoutParams) Ui.lp(0, Ui.WRAP, 1)).setMargins(Ui.dp(a, 3), 0, Ui.dp(a, 3), 0);
         c.setLayoutParams(Ui.margins(Ui.lp(0, Ui.WRAP, 1), Ui.dp(a, 3), 0, Ui.dp(a, 3), 0));
         return c;
