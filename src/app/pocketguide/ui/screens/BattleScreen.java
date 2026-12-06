@@ -126,6 +126,27 @@ public final class BattleScreen extends Screen {
         row(card, L.t("Immun gegen", "Immune to"), t, false, -1, 0.001, TypeWheel.NONE);
         detail.addView(card, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         if (animate) Ui.enter(card, 0);
+        all(t);
+    }
+
+    /** Every Pokémon of the type in this edition, in a row to swipe through sideways; a tile opens its entry. */
+    private void all(String t) {
+        Data d = Data.get();
+        java.util.List<Integer> mons = new java.util.ArrayList<Integer>();
+        for (int n : d.nos()) {
+            JSONArray ts = d.monTypes(n);
+            for (int i = 0; i < ts.length(); i++) if (ts.optString(i).equals(t)) { mons.add(n); break; }
+        }
+        if (mons.isEmpty()) return;
+        detail.addView(Page.section(a, L.t("Alle Pokémon vom Typ ", "All Pokémon of type ") + d.typeName(t) + " (" + mons.size() + ")", d.typeColor(t)));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(a);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout row = Ui.row(a);
+        row.setPadding(0, dp(2), dp(8), dp(6));
+        for (int n : mons) row.addView(Page.mon(a, n, game, 86, null));
+        hs.addView(row);
+        detail.addView(hs, Ui.lp(Ui.MATCH, Ui.WRAP));
     }
 
     /** A random Pokémon of type t that this edition has; the box hides for types Gen 1 does not know. */
@@ -143,7 +164,7 @@ public final class BattleScreen extends Screen {
         if (pool.isEmpty()) { buddyBox.setVisibility(View.GONE); return; }
         int n = pool.get(new java.util.Random().nextInt(pool.size()));
         buddyBox.setVisibility(View.VISIBLE);
-        buddyName.setText((d.name(n) + L.t(" · ANTIPPEN FÜR DEN EINTRAG", " · TAP FOR ITS ENTRY")).toUpperCase(Locale.ROOT));
+        buddyName.setText(L.t("ANKLICKEN FÜR POKÉDEX", "TAP FOR THE POKÉDEX"));
         buddy.show(n, true);
     }
 
