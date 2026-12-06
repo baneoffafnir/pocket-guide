@@ -131,11 +131,11 @@ public final class DexScreen extends Screen {
         FrameLayout dial = new FrameLayout(a) {
             /** The picture in the middle sits on the display's centre line: the rows start half a picture left of it. */
             @Override protected void onMeasure(int ws, int hs) {
-                int pad = Math.max(dp(34), MeasureSpec.getSize(ws) / 2 - dp(46));
+                int pad = Math.max(dp(34), MeasureSpec.getSize(ws) / 2 - dp(MID));
                 if (pad != wheel.getPaddingLeft()) {
                     wheel.setPadding(pad, 0, dp(14), 0);
                     FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) halo.getLayoutParams();
-                    hp.leftMargin = pad + dp(46 - BEZEL);
+                    hp.leftMargin = pad + dp(MID - BEZEL);
                 }
                 super.onMeasure(ws, hs);
             }
@@ -147,7 +147,7 @@ public final class DexScreen extends Screen {
         hg.setColors(new int[]{0, 0});
         halo.setBackground(hg);
         FrameLayout.LayoutParams hl = Ui.flp(dp(2 * BEZEL), dp(2 * BEZEL), Gravity.START | Gravity.CENTER_VERTICAL);
-        hl.leftMargin = dp(34 + 6 + 40 - BEZEL);
+        hl.leftMargin = dp(34 + MID - BEZEL);
         ring = new Ring(color);
         dial.addView(ring, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         dial.addView(halo, hl);
@@ -200,7 +200,7 @@ public final class DexScreen extends Screen {
         }
     }
 
-    private static final int ROW = 92;
+    private static final int ROW = 112;
 
     /** Measured while the wheel lays out its rows, when the wheel's own height is already known. */
     private final class Spacer extends View {
@@ -230,7 +230,7 @@ public final class DexScreen extends Screen {
             float ady = Math.min(Math.abs(dy), r * 0.98f);
             float k = Math.min(1f, Math.abs(dy) / mid);   // 0 in the middle, 1 at the top or bottom edge
             // the picture sits on a true circle: the rows keep their height and slide along the ring, text stays level
-            c.setPivotX(dp(46));
+            c.setPivotX(dp(MID));
             c.setPivotY(c.getHeight() / 2f);
             c.setTranslationY(0);
             c.setTranslationX((float) (Math.sqrt(r * r - ady * ady) - r));
@@ -256,7 +256,10 @@ public final class DexScreen extends Screen {
     private float dialRadius() { return wheel.getHeight() * 0.62f; }
 
     /** Half the width of the bezel: the band of the dial the pictures sit in, centred on the circle through them. */
-    private static final int BEZEL = 44;
+    private static final int BEZEL = 54;
+
+    /** The pictures in the dial, and the distance from a row's left edge to the middle of its picture. */
+    private static final int PIC = 100, MID = PIC / 2 + 6;
 
     /**
      * The bezel the pictures run in, like the ring of a watch: a softly tinted band between two circles, centred on
@@ -270,7 +273,7 @@ public final class DexScreen extends Screen {
 
         @Override protected void onDraw(android.graphics.Canvas c) {
             if (wheel == null || wheel.getHeight() == 0) return;
-            float r = dialRadius(), cx = wheel.getPaddingLeft() + dp(46) - r, cy = getHeight() / 2f, b = dp(BEZEL);
+            float r = dialRadius(), cx = wheel.getPaddingLeft() + dp(MID) - r, cy = getHeight() / 2f, b = dp(BEZEL);
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(2 * b);
             p.setColor(Ui.alpha(Ui.mix(Ui.LINE, tint, 0.18f), 0.32f));
@@ -484,7 +487,7 @@ public final class DexScreen extends Screen {
             card.setPadding(dp(6), 0, dp(10), 0);
             root.addView(card, Ui.flp(Ui.MATCH, dp(ROW - 6), Gravity.CENTER_VERTICAL));
             img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.addView(img, Ui.lp(dp(80), dp(80)));
+            card.addView(img, Ui.lp(dp(PIC), dp(PIC)));
             LinearLayout t = Ui.col(a);
             LinearLayout line = Ui.row(a);   // number, and the trade or event tag right after it
             line.addView(no);

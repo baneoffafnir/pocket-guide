@@ -75,7 +75,7 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   requests the display's fastest mode when `Prefs.highFps` is on (Settings, "Hohe Bildrate").
 - `Splash`: lid halves sized in `onMeasure`; `open(prepare, after)` builds the home page right before the lid opens.
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
-  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`; `gba(true)` draws a GBA module lying on its side), `Lens`, `Disc` (TM/HM), `Grid` (display
+  HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`; `gba(true)` draws a GBA module; `squareLabel()` sizes the cart so the square box art shows whole), `Lens`, `Disc` (TM/HM), `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
   sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
@@ -91,8 +91,8 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   type key filters by category and the tag shows "≠ <editions>" when other editions hand the item out elsewhere
   (`Data.itemDiffers`). `SettingsScreen` holds the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
-- `BattleScreen` is only the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
-  matchups as type keys; no notes). Counters for one Pokémon are a sheet from the entry's "Konter" key.
+- `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
+  matchups as type keys; no notes) and below it all Pokémon of the type in a sideways row. Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
   type's Pokémon in `BattleScreen` and the edition mascots on the adventure cards in `GenScreen`.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
@@ -126,8 +126,8 @@ The owner writes German. Code and comments are English; user-facing text is Germ
   `HI` (gold-brown) and `TEAL` for small pixel labels on white (never `GOLD`/`CYAN` as text), `KEY` for neutral keys.
   `Ui.panel(c, tint)` gives a tinted card. Dark colors only on the shell (lid, deck, settings key).
 - No sideways scrolling anywhere: no `HorizontalScrollView`. Wrap with `Flow`, `Page.grid`/`rows`, a fitted row of
-  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) is the only
-  exception.
+  equal keys (auto-size text), or move choices into a `Sheet`. Map panning (`PanView`, `WorldView`) and the owner's
+  explicit wish of a sideways row of all Pokémon of a type in `BattleScreen` are the only exceptions.
 - Modern and consistent: flat surfaces, soft shadows, rounded corners, white search fields. No retro LCD boxes on
   the display (the LCD title in the lid is the one exception).
 - One-pager feel: pages scroll vertically; new tiles enter with `Ui.stagger` and `Page.reveal()`.
