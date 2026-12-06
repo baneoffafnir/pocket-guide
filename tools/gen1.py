@@ -315,7 +315,7 @@ def build():
     move_en_name = {r["move_id"]: r["name"] for r in api["move_names"] if r["local_language_id"] == EN}
     move_txt = {}
     for r in api["move_flavor_text"]:
-        if r["language_id"] == L:
+        if r["language_id"] == L and not UNUSABLE.search(r["flavor_text"]):
             prev = move_txt.get(r["move_id"])
             if prev is None or int(r["version_group_id"]) > prev[0]:
                 move_txt[r["move_id"]] = (int(r["version_group_id"]), r["flavor_text"])
@@ -851,6 +851,10 @@ def build():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"gen1.{LANG}.json: {len(pokemon)} Pokémon, {len(moves)} Attacken, {len(guide)} Kapitel, "
           f"{len(data['maps']['rb'])}+{len(data['maps']['y'])} Karten, {os.path.getsize(out) // 1024} KB")
+
+
+# Later games retired some moves and replaced their texts with this note; the text of an earlier game is kept.
+UNUSABLE = re.compile(r"kann nicht eingesetzt werden|can.t be used|cannot be used", re.I)
 
 
 GYMS = [("PEWTER_CITY", "PEWTER_GYM", "BROCK:1", "rock", "Felsorden", "Boulder Badge"),
