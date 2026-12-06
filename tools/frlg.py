@@ -861,6 +861,7 @@ def build():
         g["only"] = sorted(n for n in have[v] - have[o] if n in by_no)
         g["missing"] = sorted(n for n in have[o] - have[v] if n in by_no)
 
+    songs = set(re.findall(r"song (\w+),", tree["sound/song_table.inc"]))
     used = set(loc_maps)
     for ch in guide:
         used.update(ch["maps"])
@@ -870,6 +871,8 @@ def build():
         for c in ch["maps"]:
             if c not in maps_raw:
                 raise SystemExit(f"Kapitel {ch['title']}: unbekannte Karte {c}")
+        if ch["music"] and ch["music"] not in songs:
+            raise SystemExit(f"Kapitel {ch['title']}: unbekannte Musik {ch['music']}")
     for t in tr["firered"].values():
         used.update(t["maps"])
 

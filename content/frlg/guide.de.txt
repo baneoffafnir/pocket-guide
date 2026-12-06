@@ -61,7 +61,6 @@ Ganz unten stellt sich dir Team Rocket in den Weg. Danach darfst du eines der be
 @maps ROUTE4, CERULEAN_CITY, CERULEAN_CITY_GYM
 @boss RIVAL_CERULEAN_SQUIRTLE, RIVAL_CERULEAN_BULBASAUR, RIVAL_CERULEAN_CHARMANDER, LEADER_MISTY
 @badge Quellorden
-@music mus_cerulean
 Am Nordausgang von Azuria City fordert dich Blau heraus. Danach schenkt er dir die **Ruhmesdatei**: Sie sammelt, was die Leute über bekannte Trainer erzählen.
 Misty kämpft mit Sterndu und Starmie. Starmie ist schnell und trifft hart.
 - Pflanzen- und Elektro-Attacken sind sehr effektiv.
@@ -111,7 +110,6 @@ Assistenten von Prof. Eich verteilen Belohnungen, wenn du genug Pokémon gefange
 
 ## Route 9 und 10: Der Felstunnel
 @maps ROUTE9, ROUTE10, ROUTE10_POKEMON_CENTER_1F, ROCK_TUNNEL_1F, ROCK_TUNNEL_B1F
-@music mus_sevii_cave
 Von Azuria City geht es mit Zerschneider nach Osten über Route 9 zum Pokémon-Center an Route 10. Dort gibt ein Assistent den **Ewigstein** ab 20 Arten.
 Der Felstunnel ist ohne Blitz stockdunkel. Er ist voller Wanderer und Pokémaniacs, wilde Onix und Kleinstein leben hier.
 > Tipp: Im Kraftwerk an Route 10 (erst mit Surfer) wartet später **Zapdos** auf Level 50.
@@ -175,7 +173,6 @@ Belohnung: der **Seelenorden** und **TM06 Toxin**.
 
 ## Die Safari-Zone
 @maps FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, SAFARI_ZONE_CENTER, SAFARI_ZONE_EAST, SAFARI_ZONE_NORTH, SAFARI_ZONE_WEST, SAFARI_ZONE_SECRET_HOUSE, FUCHSIA_CITY_WARDENS_HOUSE
-@music mus_cycling
 Für 500 ¥ bekommst du 30 Safaribälle und 600 Schritte. Du kämpfst nicht, du wirfst Köder, Steine oder Bälle.
 - Im Geheimhaus ganz im Westen bekommst du **VM03 Surfer**.
 - In der Westzone liegt das **Goldene Gebiss** des Wärters. Bring es ihm zurück, dann schenkt er dir **VM04 Stärke**.
@@ -199,7 +196,7 @@ Im Haus von Mr. Psycho bekommst du **TM29 Psychokinese**, im Dojo nach dem Sieg 
 @music mus_gym
 In Sabrinas Arena verbinden Teleportfelder die Räume. Sabrina kämpft mit Kadabra, Pantimos, Omot und Simsala.
 - Psycho-Pokémon sind in Gen 3 nicht mehr so übermächtig: Käfer-, Geist- und Unlicht-Attacken sind sehr effektiv.
-- Ein Snobilikat, Gengar oder Pinsir mit starken physischen Attacken macht kurzen Prozess.
+- Ein Snobilikat oder Arkani mit Biss, ein Sichlor (Feuerrot) oder Pinsir (Blattgrün) mit Käfer-Attacken macht kurzen Prozess. Gift- und Kampf-Pokémon meidest du besser.
 Belohnung: der **Sumpforden** und **TM04 Gedankengut**.
 
 ## Zinnoberinsel: Pokémon-Villa und Pyro
@@ -217,17 +214,10 @@ Belohnung: der **Vulkanorden** und **TM38 Feuersturm**.
 ## Eiland Eins und der Glühweg
 @maps ONE_ISLAND, ONE_ISLAND_POKEMON_CENTER_1F, ONE_ISLAND_KINDLE_ROAD, ONE_ISLAND_KINDLE_ROAD_EMBER_SPA, ONE_ISLAND_TREASURE_BEACH
 @music mus_sevii_123
-Nach dem Vulkanorden wartet Bill im Pokémon-Center und nimmt dich mit auf die **Sevii Eilande**. Auf Eiland Eins arbeitet sein Freund Celio an einer Maschine, die Kanto mit fernen Regionen verbinden soll. Er braucht einen Edelstein dafür.
+Nach dem Vulkanorden wartet Bill im Pokémon-Center und nimmt dich mit auf die **Sevii Eilande**. Auf Eiland Eins arbeitet sein Freund Celio an einer Maschine, die Kanto mit fernen Regionen verbinden soll. Noch funktioniert sie nicht; nach der Liga brauchst du dafür zwei Edelsteine.
 Bill gibt dir einen **Meteorit** für einen Freund auf Eiland Zwei, Celio den **Tri-Pass** für die Fähre zu den Eilanden Eins bis Drei.
 - Auf dem Glühweg liegt das Glutbad. Dort schenkt dir ein Mann **VM06 Zertrümmerer**.
 - Am Schatzgestade findest du versteckte Items im Sand.
-
-## Der Glutberg und der Rubin
-@maps MT_EMBER_EXTERIOR, MT_EMBER_RUBY_PATH_1F, MT_EMBER_RUBY_PATH_B3F, MT_EMBER_SUMMIT
-@music mus_sevii_dungeon
-Am Fuß des Glutbergs stehen zwei Rocket-Rüpel und reden über einen Schatz im Berg. Besiege sie.
-Mit Zertrümmerer und Stärke kommst du durch den Rubinpfad bis nach unten. Dort liegt der **Rubin**. Bring ihn zu Celio.
-Auf dem Gipfel (über den Pfad im Freien) wartet **Lavados** auf Level 50.
 
 ## Eiland Zwei und Drei: Lostelle und die Biker
 @maps TWO_ISLAND, TWO_ISLAND_JOYFUL_GAME_CORNER, THREE_ISLAND, THREE_ISLAND_BOND_BRIDGE, THREE_ISLAND_BERRY_FOREST
@@ -263,7 +253,6 @@ In der Siegesstraße schiebst du Felsen mit Stärke auf Schalter. Erst dann öff
 ## Die Pokémon-Liga
 @maps INDIGO_PLATEAU_EXTERIOR, POKEMON_LEAGUE_LORELEIS_ROOM, POKEMON_LEAGUE_BRUNOS_ROOM, POKEMON_LEAGUE_AGATHAS_ROOM, POKEMON_LEAGUE_LANCES_ROOM, POKEMON_LEAGUE_CHAMPIONS_ROOM
 @boss ELITE_FOUR_LORELEI, ELITE_FOUR_BRUNO, ELITE_FOUR_AGATHA, ELITE_FOUR_LANCE, CHAMPION_FIRST_SQUIRTLE, CHAMPION_FIRST_BULBASAUR, CHAMPION_FIRST_CHARMANDER
-@music mus_victory_road
 Die Top Vier kämpfen nacheinander, ohne Pause dazwischen. Zwischen den Kämpfen kannst du nur Items benutzen.
 - **Lorelei** (Eis/Wasser): Elektro-, Kampf- und Gestein-Attacken.
 - **Bruno** (Kampf/Gestein): Psycho-, Flug- und Wasser-Attacken.
@@ -272,11 +261,18 @@ Die Top Vier kämpfen nacheinander, ohne Pause dazwischen. Zwischen den Kämpfen
 Danach wartet der Champ: Blau. Sein Team kennt keine Schwäche, die alle teilen. Bring Abwechslung mit.
 > Tipp: Nach dem Sieg landest du in der Ruhmeshalle. Danach geht das Abenteuer auf den Sevii Eilanden weiter.
 
-## Nach der Liga: Der Nationale Pokédex und der Bunt-Pass
+## Nach der Liga: Der Nationale Pokédex und Celios Bitte
 @maps PALLET_TOWN_PROFESSOR_OAKS_LAB, ONE_ISLAND_POKEMON_CENTER_1F
 @music mus_oak_lab
 Hast du nach der Ruhmeshalle mindestens 60 Arten gefangen und warst schon auf Eiland Eins, erweitert Prof. Eich deinen Pokédex zum **Nationalen Pokédex**. Jetzt entwickeln sich auch Pokémon zu Arten anderer Regionen (z. B. Golbat zu Iksbat).
-Bring den Rubin zu Celio: Er tauscht deinen Tri-Pass gegen den **Bunt-Pass**. Die Fähre fährt jetzt zu allen sieben Eilanden. Celio braucht noch einen zweiten Edelstein, den **Saphir**.
+Mit dem Nationalen Pokédex in der Tasche bittet dich Celio auf Eiland Eins um Hilfe: Seine Maschine braucht zwei Edelsteine, um Kanto mit Hoenn zu verbinden. Der erste ist der **Rubin** im Glutberg.
+
+## Der Glutberg und der Rubin
+@maps MT_EMBER_EXTERIOR, MT_EMBER_RUBY_PATH_1F, MT_EMBER_RUBY_PATH_B3F, MT_EMBER_SUMMIT
+@music mus_sevii_dungeon
+Celio braucht für seine Maschine den **Rubin**. Am Fuß des Glutbergs (über den Glühweg von Eiland Eins) stehen zwei Rocket-Rüpel und reden über einen Schatz im Berg. Besiege sie.
+Mit Zertrümmerer und Stärke kommst du durch den Rubinpfad bis nach unten. Dort liegt der **Rubin**. Bring ihn zu Celio: Er tauscht deinen Tri-Pass gegen den **Bunt-Pass**. Die Fähre fährt jetzt zu allen sieben Eilanden. Als Nächstes braucht Celio einen zweiten Edelstein, den **Saphir**.
+Auf dem Gipfel (über den Pfad im Freien, mit Stärke und Zertrümmerer) wartet **Lavados** auf Level 50.
 
 ## Eiland Vier: Die Eiskaskadenhöhle
 @maps FOUR_ISLAND, FOUR_ISLAND_LORELEIS_HOUSE, FOUR_ISLAND_ICEFALL_CAVE_ENTRANCE, FOUR_ISLAND_ICEFALL_CAVE_1F, FOUR_ISLAND_ICEFALL_CAVE_B1F, FOUR_ISLAND_ICEFALL_CAVE_BACK
@@ -289,7 +285,7 @@ In der Eiskaskadenhöhle findest du **VM07 Kaskade**. Ganz hinten stiehlt Team R
 @boss TEAM_ROCKET_ADMIN, TEAM_ROCKET_ADMIN_2
 @music mus_sevii_45
 Auf der Eiland-5-Weide steht das Rocket-Lagerhaus. Die Passwörter hörst du von Rüpeln auf den Eilanden. Drinnen warten zwei Rocket-Vorstände.
-- Im Wasserirrgarten schenkt dir ein Mann ein **Ei**, aus dem ein **Togepi** schlüpft, wenn ein Pokémon mit großer Freundschaft in deinem Team ist.
+- Im Wasserirrgarten schenkt dir ein Mann ein **Ei**, wenn das erste Pokémon in deinem Team dir voll vertraut. Daraus schlüpft ein **Togepi**.
 - An der Gedenksäule bekommst du für eine Limonade **TM42 Fassade**.
 - In der Verlorenen Höhle (Ferienparadies) hat sich die reiche Selphy verirrt. Führ sie zurück.
 
@@ -312,11 +308,10 @@ In den Tanibo-Ruinen liegen sieben Kammern. In jeder leben **Icognito** in ander
 @music mus_net_center
 Bring den Saphir zu Celio. Die Maschine verbindet Kanto jetzt mit Hoenn: Du kannst mit Rubin, Saphir und Smaragd tauschen.
 Gleichzeitig beginnt eines der legendären Hunde-Pokémon durch Kanto zu streifen: **Raikou**, wenn dein Starter Schiggy war, **Entei** bei Bisasam, **Suicune** bei Glumanda. Es flieht sofort und taucht auf zufälligen Routen auf.
-> Tipp: Halte ein Pokémon mit Schlaf oder Paralyse und Attacken wie Horrorblick oder Rückenwind bereit, sobald du ihm begegnest.
+> Tipp: Halte ein Pokémon mit Schlaf oder Paralyse und einer Attacke wie Horrorblick (verhindert die Flucht) bereit, sobald du ihm begegnest.
 
 ## Azuria-Höhle: Mewtu
 @maps CERULEAN_CAVE_1F, CERULEAN_CAVE_2F, CERULEAN_CAVE_B1F
-@music mus_sevii_cave
 Nach Celios Netzwerk gibt der Wächter den Eingang zur Azuria-Höhle frei (nördlich von Azuria City, mit Surfer).
 Die Höhle ist ein Labyrinth voller starker wilder Pokémon. Ganz unten wartet **Mewtu** auf Level 70.
 > Tipp: Speichere vorher. Mit dem Meisterball ist der Fang sicher. Sonst helfen Schlaf und Hyperbälle.
