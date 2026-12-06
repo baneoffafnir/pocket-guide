@@ -42,7 +42,10 @@ The owner writes German. Code and comments are English; user-facing text is Germ
 - `core/audio`: `GbAsm` assembles pret's audio macros into the bytes the game reads; `GbEngine` ports pokered's
   `audio/engine_1.asm` (8 channels, music, sfx, cries, its quirks); `GbApu` emulates the sound hardware.
   `Sound` runs separate engines for music (Red/Blue, and Yellow for `"Y:"` labels) and for effects/cries and mixes
-  them, so an effect never takes a channel from the music (`./build.sh test` checks this).
+  them, so an effect never takes a channel from the music (`./build.sh test` checks this). The effects engine is
+  `effectsOnly`: a channel is cut when its effect ends (no music takes it back), and `GbApu` honours NR30, so no
+  note hangs on (`./build.sh test` checks every effect and cry ends silent). `Sound.holdMusic()` pauses the music
+  in place while an entry's cry or jingle plays (MonScreen, ItemScreen).
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and

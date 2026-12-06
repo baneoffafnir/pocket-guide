@@ -34,12 +34,14 @@
 
 - **Items in the Pokédex:** a switch at the top of the dial changes between Pokémon and items. It lists all 125 items Red, Blue and Yellow hand out: balls, medicine, battle items, stones, key items, every HM and TM. Filter by category, search by name or TM number. Every item has its own page with picture, the game's jingle, description, price and every place to get it in the edition (on the ground, hidden, in a shop, as a gift, at the Game Corner, from a vending machine). TMs show their move and every Pokémon that learns it, stones the Pokémon they evolve.
 - **Edition differences for items:** "≠ Yellow" or "≠ Red/Blue" marks items the other edition hands out elsewhere. On the item page, places only your edition has are marked, and below is what the other editions have instead.
+- **Music makes room:** opening a Pokédex or item entry pauses the music briefly so the cry or jingle is clear, then it carries on from the same spot.
 - **Regions instead of release years:** the start page groups the games by their region. FireRed, LeafGreen and Let's Go, Pikachu!/Eevee! now sit with Kanto, HeartGold/SoulSilver with Johto, Omega Ruby/Alpha Sapphire with Hoenn, Brilliant Diamond/Shining Pearl and Legends: Arceus with Sinnoh, Legends: Z-A with Kalos. Every tile shows the generations of its games (e.g. "Gen I · III · VII"); the years are gone.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
+- **0.1.5:** some jingles (e.g. for TMs and key items) left a continuous beep behind.
 - **0.1.5:** 22 moves (e.g. Rage, Egg Bomb, Bide) showed the later games' note "This move can't be used" in the Pokédex instead of their description.
 - **0.1.5:** swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
 - **0.1.5:** FireRed and LeafGreen were listed under Hoenn and Let's Go under Alola although all are set in Kanto; the same went for the other remakes.

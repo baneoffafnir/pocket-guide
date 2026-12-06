@@ -35,12 +35,14 @@
 
 - **Items im Pokédex:** Ein Schalter oben in der Lünette wechselt zwischen Pokémon und Items. Dort stehen alle 125 Items, die Rot, Blau und Gelb hergeben: Bälle, Medizin, Kampf-Items, Steine, Basis-Items, alle VM und TM. Gefiltert wird nach Kategorie, gesucht nach Name oder TM-Nummer. Jedes Item hat eine eigene Seite mit Bild, Fanfare aus dem Spiel, Beschreibung, Preis und allen Fundorten der Edition (herumliegend, versteckt, im Laden, als Geschenk, in der Spielhalle, am Automaten). Bei TMs stehen Attacke und alle Pokémon, die sie lernen, bei Steinen die Pokémon, die sich damit entwickeln.
 - **Editions-Unterschiede bei Items:** „≠ Gelb“ bzw. „≠ Rot/Blau“ markiert Items, die die andere Edition woanders hergibt. Auf der Item-Seite sind Fundorte, die es nur in deiner Edition gibt, markiert, darunter steht, was die anderen Editionen stattdessen haben.
+- **Musik macht Platz:** Öffnest du einen Pokédex- oder Item-Eintrag, hält die Musik kurz an, damit Ruf oder Fanfare gut zu hören sind, und läuft danach an derselben Stelle weiter.
 - **Regionen statt Erscheinungsjahre:** Die Startseite sortiert die Spiele nach ihrer Region. Feuerrot, Blattgrün und Let's Go, Pikachu!/Evoli! stehen jetzt bei Kanto, HeartGold/SoulSilver bei Johto, Omega Rubin/Alpha Saphir bei Hoenn, Strahlender Diamant/Leuchtende Perle und Legenden: Arceus bei Sinnoh, Legenden: Z-A bei Kalos. Jede Kachel zeigt die Generationen ihrer Spiele (z. B. „Gen I · III · VII“), die Jahreszahlen sind weg.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
+- **0.1.5:** Nach manchen Fanfaren (z. B. bei TMs und Basis-Items) blieb ein Dauerpiepen hängen.
 - **0.1.5:** 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten im Pokédex statt ihrer Beschreibung den Hinweis neuerer Spiele „Diese Attacke kann nicht eingesetzt werden“.
 - **0.1.5:** Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
 - **0.1.5:** Feuerrot und Blattgrün standen bei Hoenn, Let's Go bei Alola, obwohl alle in Kanto spielen; ebenso die anderen Neuauflagen.
