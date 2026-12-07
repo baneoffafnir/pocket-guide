@@ -135,6 +135,11 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - One-pager feel: pages scroll vertically; new tiles enter with `Ui.stagger` and `Page.reveal()`.
 - Every button is a `Key` (or `Cartridge`): click sound, haptics, press animation, gold focus ring for controllers.
   A = confirm, B = back, Start = overview, L1/R1 = previous/next where it makes sense.
+- Landscape (`Ui.land`): the shell has two side columns of `SIDE_DP` (lid left, keys right); the LCD wraps between
+  words, shrinks to fit the longest word and hyphenates. Turning the device calls `Screen.rebuild()` on every page
+  (state lives in fields; override to skip sounds, see MonScreen/DexScreen). Pages use the width: `Page.Entry` (header
+  left, details right), `Page.cards` (two columns), `Page.Tiles` (columns from the real width, also in sheets and
+  half columns), the battle wheel beside the matchups. Test both orientations and a turn on each changed page.
 - Keep it snappy: transitions around 200 to 400 ms, honour `Ui.motion` (system animation scale) via `Ui.ms`.
 
 ## Content rules

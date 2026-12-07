@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Kanto%20done-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[New in 0.1.5](#whats-new-in-015) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
+[New in 0.1.6](#whats-new-in-016) · [Features](#features) · [Installation](#installation) · [Building](#building-it-yourself) · [Legal](#legal)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-wechseln-555E6B?style=for-the-badge)](README.de.md)
 [![English](https://img.shields.io/badge/English-active-DC0A2D?style=for-the-badge)](README.md)
@@ -30,28 +30,15 @@
 
 ---
 
-## What's new in 0.1.5?
+## What's new in 0.1.6?
 
-- **FireRed and LeafGreen:** both GBA editions are fully in: 227 Pokémon with abilities, Gen 3 stats and egg groups, 196 items, a 39-chapter walkthrough including the Sevii Islands, move tutors and event islands, 474 trainers and a region map built from the GBA maps.
-- **GBA sound:** music, effects and cries through a recreated Game Boy Advance sound driver, with its own jukebox list.
-- **Items in the Pokédex:** switch between Pokémon and items. Every item with picture, jingle, price and every place to get it per edition; TMs list who learns them.
-- **Differences FAQ:** each game page answers the typical questions about its edition in folding cards.
-- **Battle helper:** all Pokémon of the chosen type of your edition as a grid below the type map.
-- **Music makes room:** opening an entry pauses the music for the cry or jingle, then it carries on.
-- **Regions instead of years:** the start page groups games by region, remakes sit with their original region.
-- **English first:** a new install starts in English; the language you pick in Settings is kept across updates.
+- **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
-- 22 moves (e.g. Rage, Egg Bomb, Bide) showed a later games' note instead of their description.
-- Swiping to the next Pokédex entry kept the first Pokémon's name in the LCD title.
-- Opening an entry from the Pokédex search left the keyboard open.
-- Remakes were listed under the wrong region (FireRed/LeafGreen under Hoenn, Let's Go under Alola).
-- Red/Blue/Yellow walkthrough and tips: Thunder and Soul Badge boosts were swapped, Double Kick at level 12 is Yellow only, Misty's Starmie has no Recover, Surf is an HM, several locations are now per edition.
-- Small labels were tiny and too faint; they are larger with more contrast now.
-- German categories like "Raupe" now read "Raupe-Pokémon".
+- In landscape the LCD title broke words in the middle, and the side columns had different widths.
 
 ## Features
 

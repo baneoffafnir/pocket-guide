@@ -11,7 +11,7 @@
 ![Status](https://img.shields.io/badge/Status-Kanto%20fertig-FFCB05)
 
 [**Download**](https://github.com/baneoffafnir/pocket-guide/releases/latest) ·
-[Neu in 0.1.5](#was-ist-neu-in-015) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
+[Neu in 0.1.6](#was-ist-neu-in-016) · [Funktionen](#funktionen) · [Installation](#installation) · [Bauen](#selbst-bauen) · [Rechtliches](#rechtliches)
 
 [![Deutsch](https://img.shields.io/badge/Deutsch-aktiv-DC0A2D?style=for-the-badge)](README.de.md)
 [![English](https://img.shields.io/badge/English-switch-555E6B?style=for-the-badge)](README.md)
@@ -31,28 +31,15 @@
 
 ---
 
-## Was ist neu in 0.1.5?
+## Was ist neu in 0.1.6?
 
-- **Feuerrot und Blattgrün:** Beide GBA-Editionen sind komplett dabei: 227 Pokémon mit Fähigkeiten, Gen-3-Werten und Ei-Gruppen, 196 Items, 39 Kapitel Komplettlösung inklusive Sevii Eilande, Attacken-Lehrer und Event-Inseln, 474 Trainer und eine Regionskarte aus den GBA-Karten.
-- **GBA-Sound:** Musik, Effekte und Rufe über einen nachgebauten Game-Boy-Advance-Soundtreiber, mit eigener Musikbox-Liste.
-- **Items im Pokédex:** Umschalten zwischen Pokémon und Items. Jedes Item mit Bild, Fanfare, Preis und allen Fundorten je Edition; TMs zeigen, wer sie lernt.
-- **Unterschiede-FAQ:** Jede Spielseite beantwortet die typischen Fragen zu ihrer Edition in aufklappbaren Karten.
-- **Kampf-Helfer:** Alle Pokémon des gewählten Typs deiner Edition als Raster unter der Typen-Karte.
-- **Musik macht Platz:** Beim Öffnen eines Eintrags pausiert die Musik für Ruf oder Fanfare und läuft dann weiter.
-- **Regionen statt Jahreszahlen:** Die Startseite sortiert die Spiele nach Region, Neuauflagen stehen bei ihrer Region.
-- **Englisch zuerst:** Eine neue Installation startet auf Englisch; die Sprache aus den Einstellungen bleibt über Updates hinweg erhalten.
+- **Querformat:** Gedreht nutzt jede Seite die Breite. Einträge zeigen links das Bild und rechts die Infos, der Kampf-Helfer das Typ-Rad neben den Stärken. Regionen, Kapitel und Abenteuer stehen in zwei Spalten, alle Module einer Region in einer Reihe. Beim Drehen bleibt die Seite offen, wo sie war.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
 ## Fixes
 
-- 22 Attacken (z. B. Raserei, Eierbombe, Geduld) zeigten statt ihrer Beschreibung einen Hinweis neuerer Spiele.
-- Beim Wischen zum nächsten Pokédex-Eintrag blieb im LCD-Display der Name des ersten Pokémon stehen.
-- Öffnete man aus der Pokédex-Suche einen Eintrag, blieb die Tastatur offen.
-- Neuauflagen standen bei der falschen Region (Feuerrot/Blattgrün bei Hoenn, Let's Go bei Alola).
-- Komplettlösung und Tipps Rot/Blau/Gelb: Donner- und Seelenorden-Bonus waren vertauscht, Doppelkick auf Level 12 gibt es nur in Gelb, Mistys Starmie kennt keine Genesung, Surfer ist eine VM, einige Fundorte stehen jetzt je Edition.
-- Kleine Beschriftungen waren teils winzig und zu blass; sie sind jetzt größer und kontrastreicher.
-- Deutsche Kategorien wie „Raupe“ heißen jetzt „Raupe-Pokémon“.
+- Im Querformat brach der Titel im LCD-Display mitten im Wort um („ÜBERSI/CHT“), und die Seitenleisten waren unterschiedlich breit.
 
 ## Funktionen
 
