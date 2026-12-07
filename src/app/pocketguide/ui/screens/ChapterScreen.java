@@ -279,12 +279,20 @@ public final class ChapterScreen extends Screen {
             }
         }
         JSONArray hid = m.optJSONArray("hidden");
-        if (!items.isEmpty() || (hid != null && hid.length() > 0)) {
+        // gifts: what people on this map hand over (Oak's Poké Balls, the Bicycle, HMs ...), from the item data
+        List<String> gifts = new ArrayList<String>();
+        for (JSONObject it : Data.get().items(game)) {
+            JSONArray w = it.optJSONObject("where").optJSONArray(game);
+            for (int i = 0; w != null && i < w.length(); i++)
+                if (w.optJSONObject(i).optString("how").equals("gift") && w.optJSONObject(i).optString("map").equals(mapId)) gifts.add(it.optString("name"));
+        }
+        if (!items.isEmpty() || !gifts.isEmpty() || (hid != null && hid.length() > 0)) {
             box.addView(sub("Items"));
             Flow fl = new Flow(a, dp(6));
             java.util.Map<String, Integer> copies = new java.util.HashMap<String, Integer>();   // the same item twice on a map
-            for (String it : items) fl.addView(itemChip(it, false, mapId, copy(copies, "b" + it)));
-            for (int i = 0; hid != null && i < hid.length(); i++) fl.addView(itemChip(hid.optJSONArray(i).optString(2), true, mapId, copy(copies, "h" + hid.optJSONArray(i).optString(2))));
+            for (String it : items) fl.addView(itemChip(it, "ball", mapId, copy(copies, "b" + it)));
+            for (int i = 0; hid != null && i < hid.length(); i++) fl.addView(itemChip(hid.optJSONArray(i).optString(2), "hidden", mapId, copy(copies, "h" + hid.optJSONArray(i).optString(2))));
+            for (String it : gifts) fl.addView(itemChip(it, "gift", mapId, 0));
             box.addView(fl);
         }
         if (!trainers.isEmpty()) {
@@ -300,7 +308,6 @@ public final class ChapterScreen extends Screen {
         return t;
     }
 
-    /** An item on the map; a tap ticks it off as picked up (or back), when the item data knows the place. */
     /** 0 for the first of an item on this map, 1 for the second ... */
     private static int copy(java.util.Map<String, Integer> seen, String k) {
         Integer n = seen.get(k);
@@ -308,23 +315,26 @@ public final class ChapterScreen extends Screen {
         return n == null ? 0 : n;
     }
 
-    private View itemChip(String name, final boolean hidden, String mapId, final int copy) {
+    /** An item on the map (how: ball, hidden or gift); a tap ticks it off as picked up (or back), when the item data knows the place. */
+    private View itemChip(String name, String how, String mapId, final int copy) {
+        final boolean hidden = how.equals("hidden"), gift = how.equals("gift");
+        final Glyph icon = hidden ? Glyph.STAR : gift ? Glyph.BAG : Glyph.BALL;
         final LinearLayout c = Ui.row(a);
         c.setPadding(dp(8), dp(6), dp(10), dp(6));
-        final GlyphView g = new GlyphView(a, hidden ? Glyph.STAR : Glyph.BALL, Ui.HI);
+        final GlyphView g = new GlyphView(a, icon, Ui.HI);
         c.addView(g, Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
-        final TextView t = Ui.text(a, name + (hidden ? L.t(" (versteckt)", " (hidden)") : ""), 13, Ui.TEXT, Ui.MEDIUM);
+        final TextView t = Ui.text(a, name + (hidden ? L.t(" (versteckt)", " (hidden)") : gift ? L.t(" (Geschenk)", " (gift)") : ""), 13, Ui.TEXT, Ui.MEDIUM);
         c.addView(t);
-        JSONObject[] f = Progress.find(Data.get().items(game), game, name, hidden ? "hidden" : "ball", mapId);
+        JSONObject[] f = Progress.find(Data.get().items(game), game, name, how, mapId);
         // Yellow moved a few items between a ball and a hidden spot on the same map: either one is the place
-        if (f == null) f = Progress.find(Data.get().items(game), game, name, hidden ? "ball" : "hidden", mapId);
+        if (f == null && !gift) f = Progress.find(Data.get().items(game), game, name, hidden ? "ball" : "hidden", mapId);
         final JSONObject[] at = f;
         final Runnable paint = new Runnable() {
             @Override public void run() {
                 boolean got = at != null && Progress.got(a, game, at[0], at[1], copy);
                 c.setBackground(got ? Ui.outline(Ui.alpha(Ui.GREEN, 0.14f), Ui.alpha(Ui.GREEN, 0.7f), dp(1.5f), dp(8))
                     : hidden ? Ui.outline(0, Ui.alpha(Ui.GOLD, 0.6f), dp(1.5f), dp(8)) : Ui.outline(Ui.alpha(Ui.GOLD, 0.16f), Ui.alpha(Ui.GOLD, 0.5f), dp(1.5f), dp(8)));
-                g.set(got ? Glyph.CHECK : hidden ? Glyph.STAR : Glyph.BALL, got ? 0xFF1E7A45 : Ui.HI);
+                g.set(got ? Glyph.CHECK : icon, got ? 0xFF1E7A45 : Ui.HI);
                 t.setTextColor(got ? Ui.DIM : Ui.TEXT);
             }
         };
