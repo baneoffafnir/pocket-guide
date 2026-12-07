@@ -2,7 +2,7 @@
 
 Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
 battle helper, edition differences. Designed to look and feel like a Pokédex. Red, Blue, Yellow and FireRed/LeafGreen
-are done; Gold/Silver/Crystal have Pokédex, items, battle helper, sound and walkthrough (region map still to come).
+are done; Gold/Silver/Crystal have Pokédex, items, battle helper, sound, walkthrough and region map (Johto and Kanto in one world).
 `assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
@@ -110,7 +110,9 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   drawn by `Ring` as a tinted bezel band centred on the pictures, ticks on its outer edge; no rotation, text stays
   level), rows have no cards, the trade/event tag follows the number;
   higher friction, `settle()` snaps in 140 ms, `tick()` clicks (noise sfx, throttled) and vibrates per entry.
-- Region map: Kanto as in Red/Blue and Yellow (world.json); FireRed/LeafGreen have their own world in the frlg pack
+- Region map: Kanto as in Red/Blue and Yellow (world.json); Gold/Silver/Crystal have `world` per side in the gen2 pack (Johto
+  from New Bark Town, Kanto and Route 28 hung on Route 26 at the Victory Road gate; places per landmark, one Town Map fit
+  per `region`; drawn by `MapArt.gbcPixels`); FireRed/LeafGreen have their own world in the frlg pack
   (Kanto plus the Sevii Islands, the view starts on Kanto). For Red/Blue:
   `tools/kanto.py` walks pokered's map connections from Pallet Town and writes positions and sizes in steps (16 px,
   a block is 2×2 steps), the .blk/.bst/tileset paths, the tile animation and the Super Game Boy palette of each map
