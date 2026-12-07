@@ -2,7 +2,7 @@
 
 Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
 battle helper, edition differences. Designed to look and feel like a Pokédex. Red, Blue, Yellow and FireRed/LeafGreen
-are done; Gold/Silver/Crystal have Pokédex, items, battle helper and sound (walkthrough and region map still to come).
+are done; Gold/Silver/Crystal have Pokédex, items, battle helper, sound and walkthrough (region map still to come).
 `assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
@@ -65,7 +65,8 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - `data`: `Data` (JSON, type charts of all eras; one pack per game group, gen1 and frlg, picked by `use(game)` in
   MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Progress` (per game: seen/caught Pokémon, picked-up items keyed
   `CODE|how|map`, reset), `Pret` (downloads and unpacks the pret
-  archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
+  archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets; Gold/Silver/Crystal: metatiles, palette maps, daytime colours
+  of the map's environment and group roofs, as LoadMapPals), `Sound`, `Links` (release and
   repo URLs), `World` (the region map, see below), `GbaMaps` (FireRed/LeafGreen maps from layouts, metatiles and
   indexed tilesets; used by World and MapArt). Pret sides: rb, y, frlg (pokefirered, 8.6 MB, keeps sound, tilesets,
   layouts, Pokémon/trainer/object pictures), gs (pokegold), c (pokecrystal); `Pret.SIDES` lists them in download order.
@@ -84,7 +85,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
   HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`; `gba(true)` draws a GBA module; `squareLabel()` sizes the cart so the square box art shows whole), `Lens`, `Disc` (TM/HM), `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
-  sheet; swipe down to close), `BadgeView` (the eight gym badges as emblems, via `GuideScreen.badge(a, n, have)`),
+  sheet; swipe down to close), `BadgeView` (gym badges as emblems: n 1-8 Kanto, 9-16 Johto, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
 - Window insets: only a changed display cutout may rebuild the shell (`layoutFrame()`); the keyboard changes the
   insets too, and rebuilding takes the focused text field out of the window (typing goes nowhere).
@@ -121,8 +122,9 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   4 to 12 px per step (rendered ahead from 2.5 px, overview fills gaps), draws the animated steps, flings, and
   `flyTo()` follows van Wijk/Nuij. No allocations in `onDraw`. `RegionScreen` places dungeons by a least-squares fit
   from Town Map coordinates; `DungeonScreen` shows a place's floors.
-- `content/gen1`, `content/frlg`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format
-  at the top of `guide.de.txt`; `[rb]`/`[y]`/`[fr]`/`[lg]` prefixes per game), `games.json` with `{"de","en"}` texts,
+- `content/gen1`, `content/frlg`, `content/gen2`: hand-written walkthrough and tips in `.de.txt`/`.en.txt` (keep both in step, format
+  at the top of `guide.de.txt`; `[rb]`/`[y]`/`[fr]`/`[lg]`/`[gs]`/`[g]`/`[s]`/`[c]` prefixes per game; Gen 2 chapters carry
+  their gym 1-16 and `C:` songs, all validated by gen2.py), `games.json` with `{"de","en"}` texts,
   `gifts.json`. German FireRed texts use the game's names (Sevii Eilande, Eiland Eins); check facts in the pret scripts.
   `games.json` `differences` are the game page's "Unterschiede – FAQ": questions that fold open (filtered by game id). The generator validates map and
   trainer ids and computes `have`/`missing`/`only` per edition.

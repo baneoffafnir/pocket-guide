@@ -32,7 +32,7 @@
 
 ## What's new in 0.1.6?
 
-- **Gold, Silver and Crystal (part one):** Johto is here with the Pokédex and items of all three editions: 251 Pokémon with places by time of day, Headbutt trees, swarms and the Bug-Catching Contest, 192 items with every place to get them, and the battle helper with Steel and Dark. Music and cries come from a recreated Gen 2 sound engine, and entries show the original Gold, Silver and Crystal sprites in colour. Walkthrough and region map follow.
+- **Gold, Silver and Crystal:** Johto is here with the Pokédex and items of all three editions: 251 Pokémon with places by time of day, Headbutt trees, swarms and the Bug-Catching Contest, 192 items with every place to get them, and the battle helper with Steel and Dark. Music and cries come from a recreated Gen 2 sound engine, and entries show the original Gold, Silver and Crystal sprites in colour. The walkthrough leads in 37 chapters from New Bark Town through Kanto to Mt. Silver, with the differences between the three editions, all 16 badges and the maps in their original Game Boy Color colours. The region map follows.
 - **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
 - **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
 
@@ -122,7 +122,7 @@ src/app/pocketguide/
 ├── ui/kit         Keys, icons, lens, cartridges, type badges, zoom view
 └── ui/screens     Overview, region, game, Pokédex and items, entries, walkthrough, chapter, maps, battle, settings
 tools/             gen1.py (game data), types.py (type charts of all generations), kanto.py (region map)
-content/gen1/      Hand-written: walkthrough and tips (de/en), editions, gift Pokémon
+content/gen1/      Hand-written: walkthrough and tips (de/en), editions, gift Pokémon (likewise frlg/, gen2/)
 assets/data/       Generated data and the generations overview
 ```
 
