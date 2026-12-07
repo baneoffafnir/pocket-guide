@@ -10,8 +10,14 @@ public abstract class Screen {
     protected MainActivity a;
     View view;
 
-    /** Builds the page. Called once, when it is first shown. */
+    /** Builds the page: when it is first shown, and again (through {@link #rebuild()}) when the device turns. */
     protected abstract View create();
+
+    /**
+     * The device was turned: the page is built again for the new shape of the display (its state lives in fields).
+     * Pages override this to skip what only belongs to the first show, e.g. a cry.
+     */
+    protected View rebuild() { return create(); }
 
     /** The short title in the display bar of the Pokédex. */
     protected String title() { return ""; }

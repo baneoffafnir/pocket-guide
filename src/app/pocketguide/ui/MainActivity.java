@@ -64,6 +64,7 @@ public final class MainActivity extends Activity {
     private final List<Screen> screens = new ArrayList<Screen>();
     private final List<Runnable> insetListeners = new ArrayList<Runnable>();
     private boolean busy, laidOut;
+    private int orientation;
     private TextView toast;
 
     @Override protected void onCreate(Bundle b) {
@@ -76,6 +77,7 @@ public final class MainActivity extends Activity {
         Sprites.init(this);
         root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.SHELL_LIGHT, Ui.SHELL, Ui.SHELL_DARK}));
+        orientation = getResources().getConfiguration().orientation;
         buildFrame();
         setContentView(root);
         immersive();
@@ -188,33 +190,42 @@ public final class MainActivity extends Activity {
         layoutFrame();
     }
 
+    /** Width of each side column of the shell in landscape: lid left, keys right, the same so the display sits centred. */
+    private static final int SIDE_DP = 112;
+
     /** Arranges the shell for portrait (lid on top, keys below) or landscape (lid left, keys right). */
     private void layoutFrame() {
         if (body == null) return;
-        boolean land = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        boolean land = Ui.land(this);
         body.removeAllViews();
         body.setOrientation(land ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         lid.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        lid.setGravity(land ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
         deck.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         gameKeys.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        int lensSize = dp(land ? 50 : 40);
-        lens.setLayoutParams(Ui.margins(Ui.lp(lensSize, lensSize), 0, 0, land ? 0 : dp(10), land ? dp(10) : 0));
-        ((LinearLayout) leds[0].getParent()).setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        lcd.setLayoutParams(land ? Ui.margins(Ui.lp(dp(74), Ui.WRAP), 0, dp(12), 0, dp(12)) : Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(10), 0, dp(10), 0));
-        lcd.setMaxLines(land ? 3 : 1);
+        int lensSize = dp(land ? 56 : 40);
+        lens.setLayoutParams(Ui.margins(Ui.lp(lensSize, lensSize), 0, 0, land ? 0 : dp(10), 0));
+        // the LEDs stay a row under the lens in landscape too: a column of dots beside nothing looked lost
+        View ledBox = (View) leds[0].getParent();
+        ledBox.setLayoutParams(Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, land ? dp(10) : 0, 0, 0));
+        int side = dp(SIDE_DP);
+        lcd.setLayoutParams(land ? Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(14)) : Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(10), 0, dp(10), 0));
+        lcd.setPadding(dp(land ? 6 : 10), dp(6), dp(land ? 6 : 10), dp(6));
         lcd.setSingleLine(!land);
-        int keyW = land ? dp(64) : 0;
-        for (Key k : sectionKeys) k.setLayoutParams(land ? Ui.margins(Ui.lp(keyW, dp(46)), 0, dp(5), 0, dp(5)) : Ui.margins(Ui.lp(0, dp(44), 1), dp(4), 0, dp(4), 0));
+        lcd.setMaxLines(land ? 3 : 1);
+        lcd.setGravity(land ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
+        fitLcd();
+        for (Key k : sectionKeys) k.setLayoutParams(land ? Ui.margins(Ui.lp(dp(64), dp(46)), 0, dp(5), 0, dp(5)) : Ui.margins(Ui.lp(0, dp(44), 1), dp(4), 0, dp(4), 0));
         int round = dp(46);
         backKey.setLayoutParams(Ui.lp(round, round));
         homeKey.setLayoutParams(Ui.lp(round, round));
         gameKeys.setLayoutParams(land ? Ui.margins(Ui.lp(Ui.WRAP, 0, 1), 0, dp(10), 0, dp(10)) : Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(10), 0, dp(10), 0));
         if (land) {
-            lid.setPadding(insetLeft + dp(10), insetTop + dp(12), dp(10), insetBottom + dp(12));
-            deck.setPadding(dp(10), insetTop + dp(12), insetRight + dp(10), insetBottom + dp(12));
-            body.addView(lid, Ui.lp(Ui.WRAP, Ui.MATCH));
-            body.addView(bezel, Ui.margins(Ui.lp(0, Ui.MATCH, 1), 0, insetTop + dp(6), 0, insetBottom + dp(6)));
-            body.addView(deck, Ui.lp(Ui.WRAP, Ui.MATCH));
+            lid.setPadding(insetLeft + dp(12), insetTop + dp(12), dp(12), insetBottom + dp(12));
+            deck.setPadding(dp(12), insetTop + dp(12), insetRight + dp(12), insetBottom + dp(12));
+            body.addView(lid, Ui.lp(side + insetLeft, Ui.MATCH));
+            body.addView(bezel, Ui.margins(Ui.lp(0, Ui.MATCH, 1), 0, insetTop + dp(8), 0, insetBottom + dp(8)));
+            body.addView(deck, Ui.lp(side + insetRight, Ui.MATCH));
         } else {
             lid.setPadding(insetLeft + dp(10), insetTop + dp(6), insetRight + dp(8), dp(6));
             deck.setPadding(insetLeft + dp(8), dp(6), insetRight + dp(8), insetBottom + dp(8));
@@ -224,9 +235,58 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /**
+     * In landscape the LCD is a narrow column: the title wraps between words, and the font shrinks (down to Ui.TAG) until
+     * the longest word fits, so "ÜBERSICHT" never breaks into "ÜBERSI / CHT". Portrait keeps one line at 9 sp.
+     */
+    private void fitLcd() {
+        float sp = 9;
+        if (Ui.land(this)) {
+            // measured at the full size (the pixel font is hinted, tiny sizes measure wrong), with a little slack
+            float room = (dp(SIDE_DP - 24) - lcd.getPaddingLeft() - lcd.getPaddingRight()) * 0.96f;
+            android.graphics.Paint p = new android.graphics.Paint(lcd.getPaint());
+            p.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 9, getResources().getDisplayMetrics()));
+            float longest = 0;
+            for (String w : lcd.getText().toString().split("\\s+")) longest = Math.max(longest, p.measureText(w));
+            if (longest > room) sp = Math.max(Ui.TAG, (float) Math.floor(9 * room / longest * 4) / 4);
+        }
+        lcd.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
+    }
+
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         layoutFrame();
+        if (c.orientation != orientation) {
+            orientation = c.orientation;
+            turned();
+        }
+    }
+
+    /**
+     * The device was turned: every page is built again for the new shape (landscape pages put things side by side),
+     * in place and without a transition. An open sheet closes first; each page's data pack is in use while it builds.
+     */
+    private void turned() {
+        if (sheetClose != null) sheetClose.run();
+        for (Screen s : screens) {
+            View old = s.view;
+            int at = stack.indexOfChild(old);
+            if (at < 0) continue;
+            Data.get().use(s.game());
+            boolean front = s == top();
+            if (front) s.hidden();   // stops what runs on the old views (animations, timers)
+            View v = s.rebuild();
+            v.setVisibility(old.getVisibility());
+            v.setAlpha(old.getAlpha());
+            old.animate().cancel();
+            stack.removeViewAt(at);
+            stack.addView(v, at);
+            s.view = v;
+            if (front) s.shown();
+        }
+        busy = false;
+        Screen t = top();
+        if (t != null) { focus(t); chrome(); }
     }
 
     /** Shows the top page's title again, e.g. after an entry swiped to the next one. */
@@ -241,6 +301,7 @@ public final class MainActivity extends Activity {
             lcd.animate().cancel();
             lcd.setAlpha(0.2f);
             lcd.setText(t.toUpperCase(java.util.Locale.ROOT));
+            fitLcd();
             lcd.animate().alpha(1f).setDuration(Ui.ms(220)).start();
         }
         boolean inGame = s.game() != null;

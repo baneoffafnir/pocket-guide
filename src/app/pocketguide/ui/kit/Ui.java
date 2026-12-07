@@ -58,6 +58,11 @@ public final class Ui {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
+    /** The device is turned sideways: the shell sits left and right of a wide, low display. */
+    public static boolean land(Context c) {
+        return c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
     public static long ms(long v) { return Math.max(1, (long) (v * motion)); }
 
     public static TextView text(Context c, CharSequence s, float sp, int color, Typeface tf) {
