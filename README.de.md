@@ -33,6 +33,7 @@
 
 ## Was ist neu in 0.1.6?
 
+- **Gold, Silber und Kristall (erster Teil):** Johto ist da, mit Pokédex und Items aller drei Editionen: 251 Pokémon mit Fundorten nach Tageszeit, Kopfnuss-Bäumen, Schwärmen und Käferturnier, dazu 192 Items mit allen Fundorten und der Kampf-Helfer mit Stahl und Unlicht. Lösung, Regionskarte und Sound folgen.
 - **Querformat:** Gedreht nutzt jede Seite die Breite. Einträge zeigen links das Bild und rechts die Infos, der Kampf-Helfer das Typ-Rad neben den Stärken. Regionen, Kapitel und Abenteuer stehen in zwei Spalten, alle Module einer Region in einer Reihe. Beim Drehen bleibt die Seite offen, wo sie war.
 - **Fortschritt pro Edition:** Markiere Pokémon als gesehen oder gefangen und hake jedes Item ab, das du eingesammelt hast, im Item-Eintrag oder direkt im Kapitel. Das Pokédex-Rad zeigt Markierungen und filtert nach Fortschritt, Spielseite und Abenteuer zählen mit. In den Einstellungen lässt sich jede Edition neu starten.
 

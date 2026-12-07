@@ -2,7 +2,7 @@
 
 Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
 battle helper, edition differences. Designed to look and feel like a Pokédex. Red, Blue, Yellow and FireRed/LeafGreen
-are done.
+are done; Gold/Silver/Crystal have Pokédex, items and battle helper (walkthrough, region map, sound still to come).
 `assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
@@ -19,7 +19,10 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   is reproducible: unchanged sources give an identical diff. tools/frlg.py builds `frlg.{de,en}.json` the same way from
   pret/pokefirered (C/JSON sources, `#if defined(FIRERED)`/`.ifdef` filtered per version) plus `world` (region map:
   maps placed by their connections both ways, Sevii groups where the game's Town Map puts them, tilesets, object
-  pictures). It validates chapter maps, bosses and music against the sources.
+  pictures). It validates chapter maps, bosses and music against the sources. tools/gen2.py builds `gen2.{de,en}.json`
+  from pret/pokegold (`IF DEF(_GOLD)` and run-time `checkver` branches filtered) and pret/pokecrystal; sides `gs`
+  (Gold, Silver) and `c` (Crystal); places carry `t` (times of day "mdn") where not all day; German dex texts get their
+  lost spaces back (`unglue`). content/gen2 holds games.json and gifts.json (roamers, Odd Egg).
 - `./build.sh test` assembles all pret audio and renders WAVs to `.build/wav`; it fails loudly on unknown macros.
   test/GbaCheck converts all 347 FireRed songs and checks that effects and cries end silent.
 - Releases: bump `VERSION`, commit, `./build.sh release` (tag `v$VERSION`, asset `pocket-guide-$VERSION.apk`).

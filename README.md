@@ -32,6 +32,7 @@
 
 ## What's new in 0.1.6?
 
+- **Gold, Silver and Crystal (part one):** Johto is here with the Pokédex and items of all three editions: 251 Pokémon with places by time of day, Headbutt trees, swarms and the Bug-Catching Contest, 192 items with every place to get them, and the battle helper with Steel and Dark. Walkthrough, region map and sound follow.
 - **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
 - **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
 
