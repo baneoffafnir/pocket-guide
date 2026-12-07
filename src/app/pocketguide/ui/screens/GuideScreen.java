@@ -19,7 +19,8 @@ import org.json.JSONObject;
 
 /** The chapters of the walkthrough with the eight badges on top. Remembers how far you are. */
 public final class GuideScreen extends Screen {
-    static final int[] BADGE_COLORS = {0xFF9AA0A8, 0xFF4FA8E8, 0xFFF2A93B, 0xFF6BD16B, 0xFFE878C8, 0xFFE8C84F, 0xFFE8603C, 0xFF6BC28E};
+    static final int[] BADGE_COLORS = {0xFF9AA0A8, 0xFF4FA8E8, 0xFFF2A93B, 0xFF6BD16B, 0xFFE878C8, 0xFFE8C84F, 0xFFE8603C, 0xFF6BC28E,
+        0xFFB8C4D0, 0xFFE8503C, 0xFFF0A8C8, 0xFF9A7AD0, 0xFFC08A50, 0xFF9AB4C8, 0xFF7AD0F0, 0xFF5A7AB8};
     private final String game;
     private android.view.ViewGroup list, badgeRow;
 
@@ -27,7 +28,7 @@ public final class GuideScreen extends Screen {
 
     @Override protected String title() { return L.t("Lösung ", "Guide ") + Data.get().game(game).optString("short"); }
 
-    @Override protected String music() { return "Music_Routes3"; }
+    @Override protected String music() { return Data.gen2(game) ? "C:Music_Route30" : "Music_Routes3"; }
 
     @Override protected String game() { return game; }
 
@@ -40,12 +41,13 @@ public final class GuideScreen extends Screen {
         Page p = new Page(a, color);
         LinearLayout col = p.col;
         col.addView(Ui.label(a, L.t("KOMPLETTLÖSUNG", "WALKTHROUGH"), 9, Ui.HI));
-        col.addView(Ui.heading(a, L.t("Von Alabastia bis zum Champ", "From Pallet Town to Champion"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
+        col.addView(Ui.heading(a, Data.gen2(game) ? L.t("Von Neuborkia bis zum Silberberg", "From New Bark Town to Mt. Silver")
+            : L.t("Von Alabastia bis zum Champ", "From Pallet Town to Champion"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
         LinearLayout badges = Ui.col(a);
         badges.setBackground(Ui.panel(a, color));
         badges.setPadding(dp(14), dp(12), dp(14), dp(14));
         badges.addView(Ui.label(a, L.t("ORDEN", "BADGES"), 7, Ui.DIM));
-        badgeRow = Ui.row(a);
+        badgeRow = Ui.col(a);
         badges.addView(badgeRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         col.addView(badges, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
         list = new Page.Tiles(a, dp(320), dp(8), 1);   // one column, two side by side in landscape
@@ -60,10 +62,14 @@ public final class GuideScreen extends Screen {
         return p.scroll;
     }
 
-    /** One badge, lit or dark. */
-    /** The number of the badge won in chapter idx (1 to 8), counted along the walkthrough. */
+    /**
+     * The emblem of the badge won in chapter idx: 1 to 8 for Kanto's gyms, 9 to 16 for Johto's. Gold/Silver/Crystal
+     * chapters name their gym ("gym": Johto 1 to 8, Kanto 9 to 16); the Kanto games count badges along the walkthrough.
+     */
     static int badgeNo(int idx) {
         JSONArray g = Data.get().guide();
+        JSONObject ch = g.optJSONObject(idx);
+        if (ch != null && ch.optInt("gym") > 0) { int gym = ch.optInt("gym"); return gym <= 8 ? gym + 8 : gym - 8; }
         int n = 0;
         for (int i = 0; i <= idx && i < g.length(); i++) if (!g.optJSONObject(i).optString("badge").isEmpty()) n++;
         return Math.max(1, n);
@@ -71,7 +77,7 @@ public final class GuideScreen extends Screen {
 
     /** Badge n of the region as its own emblem, filled when earned, a faint outline while still to win. */
     static View badge(MainActivity a, int n, boolean have) {
-        app.pocketguide.ui.kit.BadgeView v = new app.pocketguide.ui.kit.BadgeView(a, n, BADGE_COLORS[(n - 1) % 8], have);
+        app.pocketguide.ui.kit.BadgeView v = new app.pocketguide.ui.kit.BadgeView(a, n, BADGE_COLORS[(n - 1) % 16], have);
         v.setContentDescription(String.valueOf(n));
         return v;
     }
@@ -80,12 +86,18 @@ public final class GuideScreen extends Screen {
         int done = Prefs.chapter(a, game);
         JSONArray g = Data.get().guide();
         badgeRow.removeAllViews();
-        int n = 0;
+        // Gold/Silver/Crystal: Johto's eight in the first row, Kanto's in a second one
+        LinearLayout row = Ui.row(a), row2 = null;
+        badgeRow.addView(row, Ui.lp(Ui.MATCH, Ui.WRAP));
         for (int i = 0; i < g.length(); i++) {
-            if (g.optJSONObject(i).optString("badge").isEmpty()) continue;
-            n++;
-            View b = badge(a, n, i <= done);
-            badgeRow.addView(b, Ui.margins(Ui.lp(0, dp(32), 1), dp(3), 0, dp(3), 0));
+            JSONObject ch = g.optJSONObject(i);
+            if (ch.optString("badge").isEmpty() || !ch.optString("games").contains(Data.side(game))) continue;
+            LinearLayout r = row;
+            if (ch.optInt("gym") > 8) {
+                if (row2 == null) { row2 = Ui.row(a); badgeRow.addView(row2, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0)); }
+                r = row2;
+            }
+            r.addView(badge(a, badgeNo(i), i <= done), Ui.margins(Ui.lp(0, dp(32), 1), dp(3), 0, dp(3), 0));
         }
         for (int i = 0; i < list.getChildCount(); i++) {
             View r = list.getChildAt(i);

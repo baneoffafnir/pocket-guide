@@ -10,7 +10,8 @@ import android.view.View;
 
 /**
  * A gym badge as a small emblem of its own, drawn as vectors on a 24×24 grid: a cut stone, a drop, a sun, a flower,
- * a heart, a ring, a flame and a leaf for the eight Kanto gyms. Earned badges are filled in their colour with a
+ * a heart, a ring, a flame and a leaf for the eight Kanto gyms (n 1 to 8); a wing, a ladybird, a dome, a cloud, a
+ * fist, a gem, a snowflake and a dragon's crest for the eight Johto gyms (n 9 to 16). Earned badges are filled in their colour with a
  * darker rim and a sheen; badges still to win are the same shape, pale in their colour.
  */
 public final class BadgeView extends View {
@@ -69,7 +70,7 @@ public final class BadgeView extends View {
         built = s;
         path.reset();
         detail.reset();
-        switch ((n - 1) % 8) {
+        switch ((n - 1) % 16) {
             case 0: {   // a cut stone: an octagon with facets
                 poly(path, 12, 12, 9.5f, 8, Math.PI / 8);
                 poly(detail, 12, 12, 4.6f, 8, Math.PI / 8);
@@ -131,6 +132,84 @@ public final class BadgeView extends View {
                 path.close();
                 detail.moveTo(12, 19.2f); detail.cubicTo(9.6f, 19.2f, 8.8f, 16.8f, 10.2f, 14.6f);
                 detail.cubicTo(11, 15.6f, 12, 15.8f, 12.6f, 13.6f); detail.cubicTo(14.4f, 15.2f, 14.6f, 19.2f, 12, 19.2f);
+                break;
+            case 8:   // a wing: three feathers fanning out
+                path.moveTo(3.5f, 19.5f);
+                path.cubicTo(4, 10, 10, 4, 20.5f, 3.5f);
+                path.cubicTo(19.5f, 7.5f, 17.5f, 9.5f, 15, 10.5f);
+                path.cubicTo(16.5f, 11.5f, 16, 13.5f, 13, 14.8f);
+                path.cubicTo(13.8f, 16.5f, 12, 18.5f, 3.5f, 19.5f);
+                path.close();
+                detail.moveTo(6, 17); detail.quadTo(10, 10, 17, 6.5f);
+                break;
+            case 9: {   // a ladybird: a round shell split down the middle with spots
+                path.addCircle(12, 13, 8.5f, Path.Direction.CW);
+                detail.moveTo(12, 4.5f); detail.lineTo(12, 21.5f);
+                detail.addCircle(8.3f, 11, 1.5f, Path.Direction.CW);
+                detail.addCircle(15.7f, 11, 1.5f, Path.Direction.CW);
+                detail.addCircle(8.6f, 16.4f, 1.3f, Path.Direction.CW);
+                detail.addCircle(15.4f, 16.4f, 1.3f, Path.Direction.CW);
+                break;
+            }
+            case 10:   // a dome on a base
+                path.moveTo(3, 17.5f);
+                path.cubicTo(3, 9, 7.5f, 5, 12, 5);
+                path.cubicTo(16.5f, 5, 21, 9, 21, 17.5f);
+                path.lineTo(21, 20); path.lineTo(3, 20);
+                path.close();
+                detail.moveTo(3.5f, 17.5f); detail.lineTo(20.5f, 17.5f);
+                detail.moveTo(8, 9.5f); detail.quadTo(9.5f, 8, 12, 7.6f);
+                break;
+            case 11:   // a cloud of fog
+                path.moveTo(5.5f, 18.5f);
+                path.cubicTo(2.5f, 18.5f, 2, 13.8f, 5.2f, 13.2f);
+                path.cubicTo(5, 9.2f, 9.6f, 7.4f, 11.6f, 10.2f);
+                path.cubicTo(13, 5.5f, 19.8f, 6.4f, 19, 11.6f);
+                path.cubicTo(22.5f, 12.2f, 22.2f, 18.5f, 18.5f, 18.5f);
+                path.close();
+                detail.moveTo(7, 15.5f); detail.quadTo(10, 14, 13, 15.5f); detail.quadTo(16, 17, 18, 15.5f);
+                break;
+            case 12:   // a fist: knuckles on a rounded block
+                path.moveTo(5, 9.5f);
+                path.cubicTo(5, 6.5f, 8.5f, 6, 9.2f, 7.8f);
+                path.cubicTo(10, 5.6f, 13.4f, 5.6f, 14, 7.8f);
+                path.cubicTo(14.8f, 5.8f, 18.6f, 6.2f, 18.6f, 9.2f);
+                path.cubicTo(20.5f, 9.6f, 20.5f, 13, 19, 15);
+                path.lineTo(17, 20.5f); path.lineTo(8, 20.5f);
+                path.cubicTo(5.8f, 18, 5, 14, 5, 9.5f);
+                path.close();
+                detail.moveTo(9.2f, 8); detail.lineTo(9.2f, 11.5f);
+                detail.moveTo(14, 8); detail.lineTo(14, 11.5f);
+                detail.moveTo(6.5f, 13); detail.quadTo(11, 12, 15.5f, 13.5f);
+                break;
+            case 13: {   // a gem: a cut hexagon
+                poly(path, 12, 12, 9.8f, 6, -Math.PI / 2);
+                poly(detail, 12, 12, 5, 6, -Math.PI / 2);
+                for (int i = 0; i < 6; i++) {
+                    double a = -Math.PI / 2 + i * Math.PI / 3;
+                    detail.moveTo(12 + (float) Math.cos(a) * 5, 12 + (float) Math.sin(a) * 5);
+                    detail.lineTo(12 + (float) Math.cos(a) * 9.8f, 12 + (float) Math.sin(a) * 9.8f);
+                }
+                break;
+            }
+            case 14: {   // a snowflake on an ice disc
+                poly(path, 12, 12, 10, 6, 0);
+                for (int i = 0; i < 3; i++) {
+                    double a = i * Math.PI / 3;
+                    float dx = (float) Math.cos(a) * 6.5f, dy = (float) Math.sin(a) * 6.5f;
+                    detail.moveTo(12 - dx, 12 - dy); detail.lineTo(12 + dx, 12 + dy);
+                }
+                detail.addCircle(12, 12, 1.6f, Path.Direction.CW);
+                break;
+            }
+            case 15:   // a dragon's crest: a spread chevron with a crown point
+                path.moveTo(12, 3);
+                path.lineTo(15, 9); path.lineTo(21.5f, 6.5f);
+                path.lineTo(18.5f, 15); path.lineTo(12, 21);
+                path.lineTo(5.5f, 15); path.lineTo(2.5f, 6.5f);
+                path.lineTo(9, 9);
+                path.close();
+                detail.moveTo(7.5f, 12.5f); detail.lineTo(12, 16.5f); detail.lineTo(16.5f, 12.5f);
                 break;
             default:   // a leaf with its vein
                 path.moveTo(4, 20);
