@@ -148,11 +148,53 @@ final class Page {
         return rows(a, tiles, sizeDp);
     }
 
-    /** Tiles of about sizeDp in as many columns as fit, row after row. */
+    /** Tiles of about sizeDp in as many columns as fit, row after row (counted from the width they get, see Tiles). */
     static View rows(MainActivity a, java.util.List<View> tiles, int sizeDp) {
-        LinearLayout box = Ui.col(a);
-        grid(a, box, tiles, columns(a, sizeDp + 22), 8);
+        Tiles box = new Tiles(a, Ui.dp(a, sizeDp + 22), Ui.dp(a, 8));
+        for (View t : tiles) box.addView(t);
         return box;
+    }
+
+    /**
+     * Equal tiles in rows: as many columns (at least two) as fit the width the view really gets, so the same tiles
+     * fill a whole page, a sheet, or the narrower column beside a header in landscape. Tiles of a row are equally tall.
+     */
+    static final class Tiles extends android.view.ViewGroup {
+        private final int min, gap;
+        private int cols = 2;
+
+        Tiles(Context c, int min, int gap) { super(c); this.min = min; this.gap = gap; }
+
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), n = getChildCount();
+            cols = Math.max(2, (w + gap) / (min + gap));
+            int cw = Math.max(1, (w - gap * (cols - 1)) / cols), h = 0;
+            for (int i = 0; i < n; i += cols) {
+                int rowH = 0;
+                for (int j = i; j < Math.min(n, i + cols); j++) {
+                    getChildAt(j).measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                    rowH = Math.max(rowH, getChildAt(j).getMeasuredHeight());
+                }
+                for (int j = i; j < Math.min(n, i + cols); j++)
+                    getChildAt(j).measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(rowH, MeasureSpec.EXACTLY));
+                h += (i == 0 ? 0 : gap) + rowH;
+            }
+            setMeasuredDimension(w, h);
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int cw = Math.max(1, (getWidth() - gap * (cols - 1)) / cols), y = 0;
+            for (int i = 0; i < getChildCount(); i += cols) {
+                int rowH = 0;
+                for (int j = i; j < Math.min(getChildCount(), i + cols); j++) {
+                    View v = getChildAt(j);
+                    int x = (j - i) * (cw + gap);
+                    v.layout(x, y, x + cw, y + v.getMeasuredHeight());
+                    rowH = Math.max(rowH, v.getMeasuredHeight());
+                }
+                y += rowH + gap;
+            }
+        }
     }
 
     /** Opens or closes a folding list with a short height animation; chev (a chevron) turns with it. */

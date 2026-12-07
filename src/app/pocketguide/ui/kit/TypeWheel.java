@@ -70,7 +70,8 @@ public final class TypeWheel extends View {
 
     @Override protected void onMeasure(int ws, int hs) {
         int w = MeasureSpec.getSize(ws);
-        setMeasuredDimension(w, (int) (w * 1.22f));
+        // a given height (landscape: the wheel beside the matchups, as tall as the display) is kept, else a tall oval
+        setMeasuredDimension(w, MeasureSpec.getMode(hs) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(hs) : (int) (w * 1.22f));
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { place(); }

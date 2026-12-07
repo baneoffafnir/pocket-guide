@@ -54,13 +54,15 @@ public final class BattleScreen extends Screen {
         eraRow = Ui.row(a);
         col.addView(eraRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
         wheel = new TypeWheel(a).onPick(new TypeWheel.Pick() { @Override public void picked(String t) { fill(true); } });
-        col.addView(wheel, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), -dp(8), dp(10), -dp(8), dp(4)));
-        LinearLayout legend = Ui.row(a);
-        legend.setGravity(android.view.Gravity.CENTER);
+        boolean land = Ui.land(a);
+        if (!land) col.addView(wheel, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), -dp(8), dp(10), -dp(8), dp(4)));
+        // landscape: the column beside the wheel is narrow, the legend wraps between its entries (never inside a word)
+        LinearLayout legend = land ? new app.pocketguide.ui.kit.Flow(a, dp(8)) : Ui.row(a);
+        if (!land) legend.setGravity(android.view.Gravity.CENTER);
         legend.addView(key(TypeWheel.STRONG, L.t("stark gegen", "strong against"), false));
         legend.addView(key(TypeWheel.WEAK, L.t("anfällig für", "weak to"), false));
         legend.addView(key(TypeWheel.NONE, L.t("keine Wirkung", "no effect"), true));
-        col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, 0));
+        col.addView(legend, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, land ? dp(14) : 0, 0, 0));
         // a Pokémon of the chosen type from this edition hops in; a tap opens its entry
         LinearLayout bb = Ui.col(a);
         bb.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
@@ -83,7 +85,14 @@ public final class BattleScreen extends Screen {
         if (mon > 0) wheel.select(Data.get().monTypes(mon).optString(0));
         eras();
         Ui.stagger(col, 60, 50);
-        return p.scroll;
+        if (!land) return p.scroll;
+        // landscape: the wheel fills the display's height on the left, the matchups scroll beside it
+        LinearLayout two = new LinearLayout(a);
+        two.setBackground(p.scroll.getBackground());
+        p.scroll.setBackground(null);
+        two.addView(wheel, Ui.margins(Ui.lp(0, Ui.MATCH, 1.1f), dp(4), dp(6), 0, dp(6)));
+        two.addView(p.scroll, Ui.lp(0, Ui.MATCH, 1));
+        return two;
     }
 
     private void eras() {
