@@ -1,0 +1,367 @@
+# Walkthrough for Pokémon Gold, Silver and Crystal.
+# A chapter starts with "## Title". Below it:
+#   @maps MAP, MAP            maps (pret constants) the chapter shows as pictures; the app lists their trainers,
+#                             items and wild Pokémon by itself
+#   @boss[gs] / @boss[c] ID   key battles (CLASS:ID from data/trainers/parties.asm), without [..] for all three
+#   @badge Name               the badge won in this chapter (name as in tools/gen2.py GYMS/KANTO_GYMS)
+#   @music C:Music_Label      the chapter's music (else the first map's)
+# Text: paragraphs, "- " for lists, "> " for a tip box, **bold**.
+# A line starting with [gs] (Gold and Silver), [g], [s] or [c] appears only in those games.
+# Facts from the pret scripts (pokegold, pokecrystal) and PokéWiki. Keep in step with guide.de.txt.
+
+## New Bark Town: The beginning
+@maps PLAYERS_HOUSE_2F, PLAYERS_HOUSE_1F, NEW_BARK_TOWN, ELMS_LAB
+@music C:Music_NewBarkTown
+[c]In Crystal you first choose to play as a boy or a girl.
+Downstairs your mom gives you the **Pokégear** with its phone. Then head next door to **Prof. Elm**'s lab. He asks you to run an errand to Mr. Pokémon and gives you a Pokémon for it.
+Three Poké Balls lie on the table: **Chikorita** (Grass), **Cyndaquil** (Fire) and **Totodile** (Water). Elm's aide also hands you a **Potion**.
+> Tip: Cyndaquil makes the start easiest, since the second gym uses Bug Pokémon. Chikorita has a hard time: several of the early gyms have the upper hand against Grass.
+At the west edge of New Bark Town a red-haired boy is standing by the lab. Remember him, he matters soon.
+
+## Route 29 to Route 30: A visit to Mr. Pokémon
+@maps ROUTE_29, CHERRYGROVE_CITY, ROUTE_30, MR_POKEMONS_HOUSE
+@boss RIVAL1:RIVAL1_1_CHIKORITA, RIVAL1:RIVAL1_1_CYNDAQUIL, RIVAL1:RIVAL1_1_TOTODILE
+@music C:Music_Route29
+West of New Bark Town, Route 29 leads to **Cherrygrove City**. A kind old man shows you around town and gives you the **Map** for your Pokégear at the end.
+Route 30 heads north to **Mr. Pokémon**'s house. He gives you the **Mystery Egg** to take to Prof. Elm. **Prof. Oak** is visiting him and gives you the **Pokédex**.
+On the way back Prof. Elm calls: a Pokémon was stolen from the lab. In Cherrygrove City the boy from New Bark Town blocks your way. He stole the Pokémon that has the advantage over yours.
+Back at the lab you tell the police officer the thief's name. Prof. Elm keeps the Egg, and his aide gives you five **Poké Balls**.
+- In Cherrygrove City a man by the water gives you **Mystic Water**, which powers up Water moves.
+> Tip: Catch a **Pidgey** or **Hoothoot** on Route 29 or 30. Both learn Flying moves that help against the second gym.
+
+## Route 31 and Violet City: Sprout Tower
+@maps ROUTE_31, VIOLET_CITY, SPROUT_TOWER_1F, SPROUT_TOWER_2F, SPROUT_TOWER_3F
+@music C:Music_VioletCity
+Route 31 takes you to **Violet City**. The gym is open, but it pays to visit **Sprout Tower** in the north first. It sways because its central pillar moves.
+The Sages fight with Bellsprout, which are Grass and Poison. At the top the Elder gives you **HM05 Flash** after his battle. Your rival got there before you.
+- In a house in Violet City a boy trades you his **Onix** for a **Bellsprout**. Onix is strong against the first gym.
+- **Geodude** live in Dark Cave at the east end of Route 31. Without Flash it is pitch black in there, though.
+
+## Violet Gym: Falkner and the Zephyr Badge
+@maps VIOLET_GYM
+@boss FALKNER:FALKNER1
+@badge Zephyr Badge
+@music C:Music_Gym
+Falkner uses Flying Pokémon. Electric, Ice and Rock moves are super effective. His Pidgeotto knows Gust and hits Chikorita hard.
+- **Onix** from the trade or a **Geodude** from Dark Cave shrug off almost everything.
+- Cyndaquil and Totodile also manage with plain moves at around level 10.
+Reward: the **Zephyr Badge** (Pokémon up to level 20 obey you, Flash outside battle) and **TM31 Mud-Slap**.
+Then Prof. Elm calls. His aide waits in the Violet City Pokémon Center and gives you the **Egg** from Mr. Pokémon. After a while a **Togepi** hatches from it.
+
+## Route 32, Ruins of Alph and Union Cave
+@maps ROUTE_32, RUINS_OF_ALPH_OUTSIDE, RUINS_OF_ALPH_RESEARCH_CENTER, ROUTE_32_POKECENTER_1F, UNION_CAVE_1F, ROUTE_33
+@music C:Music_Route30
+Route 32 leads south. A man at the start gives you a **Miracle Seed**, and the Pokémon Center on the way has the **Old Rod**.
+The **Ruins of Alph** lie to the west. Their chambers hold sliding puzzles. Once you solve one, **Unown** appear in the ruins: 26 forms shaped like letters.
+At the end of Route 32 you pass through **Union Cave**. It is short, and it always rains on Route 33.
+[gs]- **Mareep** lives on Route 32. It later becomes Ampharos, a strong Electric partner.
+[c]- Crystal has no Mareep on Route 32. A good partner here is **Hoppip**, which evolves into Jumpluff.
+> Tip: Once you can surf, the lower floors of Union Cave hold more items. On Fridays a **Lapras** appears deep down there.
+
+## Azalea Town and Slowpoke Well
+@maps AZALEA_TOWN, KURTS_HOUSE, SLOWPOKE_WELL_B1F, SLOWPOKE_WELL_B2F, CHARCOAL_KILN
+@music C:Music_AzaleaTown
+In Azalea Town, Team Rocket has trapped the Slowpoke in **Slowpoke Well** and is cutting off their tails. The ball maker **Kurt** storms ahead and hurts his back.
+In the well you fight four Grunts. Then Azalea Town is free again, and Kurt gives you a **Lure Ball**.
+From now on Kurt makes balls from **Apricorns**. They grow on trees along the routes, once a day. Give him one, and the ball is ready the next day.
+> Tip: **Slowpoke** live in the well. At level 37 it becomes Slowbro, a sturdy Water and Psychic Pokémon.
+
+## Azalea Gym: Bugsy and the Hive Badge
+@maps AZALEA_GYM, AZALEA_TOWN
+@boss BUGSY:BUGSY1
+@boss RIVAL1:RIVAL1_2_CHIKORITA, RIVAL1:RIVAL1_2_CYNDAQUIL, RIVAL1:RIVAL1_2_TOTODILE
+@badge Hive Badge
+@music C:Music_Gym
+Bugsy uses Bug Pokémon. Fire, Flying and Rock moves are super effective. His **Scyther** is dangerous with Fury Cutter: the move gets stronger with every hit.
+- Cyndaquil or a Pidgey with Wing Attack win easily.
+- With Chikorita, send a Flying Pokémon against Scyther; Chikorita itself is at a disadvantage here.
+Reward: the **Hive Badge** (Pokémon up to level 30 obey, Cut outside battle) and **TM49 Fury Cutter**.
+When you leave town, your rival waits at the west exit.
+
+## Ilex Forest and Route 34
+@maps ILEX_FOREST_AZALEA_GATE, ILEX_FOREST, ROUTE_34, DAY_CARE
+In **Ilex Forest** the charcoal maker's apprentice has lost his Farfetch'd. Herd it back to him by walking up to it from the right side. The charcoal maker gives you **HM01 Cut** for it.
+Cut the small tree that blocks the path through the forest. A man in the forest also gives you **TM02 Headbutt**. Use it to shake trees: sometimes Pokémon fall out.
+North of the forest, Route 34 leads to Goldenrod City. On the way is the **Day Care**: leave two Pokémon there that can have an Egg.
+[c]- In Crystal the Day Care gives you a special **Egg** after a phone call. A baby Pokémon hatches from it, such as Pichu, Cleffa, Igglybuff, Smoochum, Elekid, Magby or Tyrogue, sometimes even shiny.
+
+## Goldenrod City: The big city
+@maps GOLDENROD_CITY, GOLDENROD_BIKE_SHOP, GOLDENROD_DEPT_STORE_1F, GOLDENROD_DEPT_STORE_5F, GOLDENROD_UNDERGROUND, RADIO_TOWER_1F, GOLDENROD_GAME_CORNER, GOLDENROD_MAGNET_TRAIN_STATION
+@music C:Music_GoldenrodCity
+**Goldenrod City** is the biggest city in Johto. There is a lot to pick up:
+- The owner of the Bike Shop lends you a **Bicycle**.
+- At the **Radio Tower** you answer a quiz and get the radio for your Pokégear.
+- The **Dept. Store** sells all you need. On Sundays, the 5th floor gives **TM27 Return** or **TM21 Frustration**, depending on friendship.
+- In the Underground a man gives you the **Coin Case** for the Game Corner.
+- At the gate to Route 35 someone gives you the **Spearow** Kenya with a letter to deliver on Route 31.
+[gs]- The Game Corner has **Abra**, **Dratini** and, depending on the edition, **Ekans** or **Sandshrew** as prizes.
+[c]- The Game Corner has **Abra**, **Cubone** and **Wobbuffet** as prizes.
+> Tip: On the Dept. Store's 5th floor someone trades you a **Machop** for an **Abra**. Machop is very strong against the gym.
+
+## Goldenrod Gym: Whitney and the Plain Badge
+@maps GOLDENROD_GYM
+@boss WHITNEY:WHITNEY1
+@badge Plain Badge
+@music C:Music_Gym
+For many players Whitney is the hardest gym. Her **Miltank** heals with Milk Drink, makes you fall in love with Attract and rolls over your team ever harder with **Rollout**.
+- Fighting moves are super effective: a **Machop** from the Dept. Store trade is the best choice.
+- A Pokémon of the same gender as Miltank (female) does not fall in love.
+- Rollout ends when you switch. A Pokémon with high Defense like **Onix** absorbs it well.
+After the battle Whitney cries and only hands over the badge when you talk to her again. Reward: the **Plain Badge** (Strength outside battle, faster Pokémon) and **TM45 Attract**.
+Then the clerk at the Flower Shop gives you the **SquirtBottle**.
+
+## Routes 35 and 36: The odd tree
+@maps ROUTE_35, NATIONAL_PARK, NATIONAL_PARK_BUG_CONTEST, ROUTE_36, ROUTE_37
+@music C:Music_Route36
+The **National Park** lies north of Goldenrod City. On Tuesdays, Thursdays and Saturdays it holds the **Bug-Catching Contest**: you get Park Balls and 20 minutes to catch the best bug.
+On Route 36 an odd tree blocks the way. Water it with the **SquirtBottle**: it is a **Sudowoodo** (level 20) you can catch.
+Afterwards a man in the north gives you **TM08 Rock Smash**. Use it to break cracked rocks, which sometimes hide items or Pokémon.
+> Tip: Sudowoodo is a Rock Pokémon. Water or Grass moves knock it out too fast; use weak moves instead, then throw balls.
+
+## Ecruteak City and the Burned Tower
+@maps ECRUTEAK_CITY, BURNED_TOWER_1F, BURNED_TOWER_B1F, DANCE_THEATER
+@boss RIVAL1:RIVAL1_3_CHIKORITA, RIVAL1:RIVAL1_3_CYNDAQUIL, RIVAL1:RIVAL1_3_TOTODILE
+@music C:Music_EcruteakCity
+**Ecruteak City** is the old city with two towers. The **Tin Tower** to the north is still closed. The **Burned Tower** burned down long ago.
+You meet your rival in the Burned Tower. Then you fall into the basement and wake three Pokémon: **Raikou**, **Entei** and **Suicune**. They flee at once.
+[gs]From now on Raikou, Entei and Suicune roam Johto. If you meet one in the grass, it usually flees right away. The Pokédex shows where they are.
+[c]From now on Raikou and Entei roam Johto. **Suicune**, though, shows up again and again at set places. There you meet **Eusine**, who has been chasing Suicune for a long time.
+- Five Kimono Girls dance at the **Dance Theater**. Beat them all, and a gentleman gives you **HM03 Surf**.
+> Tip: You meet **Bill** in the Ecruteak City Pokémon Center. He waits at home in Goldenrod City with an **Eevee** (level 20) for you.
+
+## Ecruteak Gym: Morty and the Fog Badge
+@maps ECRUTEAK_GYM
+@boss MORTY:MORTY1
+@badge Fog Badge
+@music C:Music_Gym
+Morty uses Ghost Pokémon. Normal and Fighting moves do nothing; Dark and Ghost moves are super effective. His **Gengar** puts you to sleep with Hypnosis and then eats your dreams.
+- **Bite** (from Totodile or Croconaw, for example) and **Shadow Ball** are the best moves.
+- In the gym you fall through invisible holes in the floor. The right path shows up bit by bit.
+Reward: the **Fog Badge** (Pokémon up to level 50 obey, Surf outside battle) and **TM30 Shadow Ball**.
+
+## Olivine City and the Lighthouse
+@maps ROUTE_38, ROUTE_39, ROUTE_39_BARN, ROUTE_39_FARMHOUSE, OLIVINE_CITY, OLIVINE_CAFE, OLIVINE_LIGHTHOUSE_1F, OLIVINE_LIGHTHOUSE_6F
+West of Ecruteak City lies MooMoo Farm on Route 39. A **Miltank** in the barn is sick. Give it seven **Berries**, and you get **TM13 Snore** and can buy MooMoo Milk.
+In **Olivine City** the café gives you **HM04 Strength**. A fisherman gives you the **Good Rod**.
+Gym Leader **Jasmine** is at the top of the **Lighthouse**. Her Ampharos, which lights up the sea, is sick. She asks you to fetch medicine from Cianwood City. She won't battle before that.
+> Tip: You can only cross the sea to Cianwood City with **Surf**.
+
+## Cianwood City: Chuck and the Storm Badge
+@maps ROUTE_40, ROUTE_41, CIANWOOD_CITY, CIANWOOD_PHARMACY, CIANWOOD_GYM
+@boss CHUCK:CHUCK1
+@boss[c] MYSTICALMAN:EUSINE
+@badge Storm Badge
+From Olivine City you surf across Routes 40 and 41 to **Cianwood City**. The **Whirl Islands** lie on the way, but whirlpools still block the way in.
+The pharmacy gives you the **SecretPotion** for Ampharos. Don't take it back yet: the gym is right next door.
+Chuck uses Fighting Pokémon. Flying and Psychic moves are super effective. His **Poliwrath** is Water and Fighting and knows Hypnosis.
+Reward: the **Storm Badge** (Fly outside battle) and **TM01 DynamicPunch**. Then Chuck's wife, outside the gym, gives you **HM02 Fly**.
+[c]Suicune appears on the beach of Cianwood City. Then Eusine battles you.
+- In one house a man lends you his **Shuckle**.
+
+## Olivine Gym: Jasmine and the Mineral Badge
+@maps OLIVINE_LIGHTHOUSE_6F, OLIVINE_GYM
+@boss JASMINE:JASMINE1
+@badge Mineral Badge
+@music C:Music_Gym
+Take the SecretPotion up the Lighthouse. Ampharos recovers, and Jasmine returns to her gym.
+Jasmine uses Steel: two **Magnemite** and **Steelix**. Fire, Fighting and Ground moves are super effective. Steelix has huge Defense; special moves like Ember or Surf work best.
+Reward: the **Mineral Badge** (higher Special Defense) and **TM23 Iron Tail**.
+
+## Mahogany Town and the Lake of Rage
+@maps ROUTE_42, MOUNT_MORTAR_1F_OUTSIDE, MAHOGANY_TOWN, ROUTE_43, LAKE_OF_RAGE
+@music C:Music_LakeOfRage
+From Ecruteak City, Route 42 leads east to **Mahogany Town**. It passes the entrances of **Mt. Mortar**.
+[c]Suicune shows up once more on Route 42.
+In Mahogany Town a man blocks the way to the gym. To the north, on Route 43, Team Rocket charges a toll at the gate.
+A **red Gyarados** (level 30) swims in the **Lake of Rage**. Beat or catch it, and a **Red Scale** is left behind. On the shore you meet **Lance**, who is on Team Rocket's trail. He asks you to help him in Mahogany Town.
+> Tip: Take the Red Scale to Mr. Pokémon on Route 30. He trades it for an **Exp. Share**.
+
+## Team Rocket's hideout
+@maps MAHOGANY_MART_1F, TEAM_ROCKET_BASE_B1F, TEAM_ROCKET_BASE_B2F, TEAM_ROCKET_BASE_B3F
+@boss EXECUTIVEF:EXECUTIVEF_2, EXECUTIVEM:EXECUTIVEM_4
+@music C:Music_RocketHideout
+The shop in Mahogany Town is a front. With Lance you go behind the counter and down into Team Rocket's **hideout**.
+- Statues with red eyes set off the alarm and call Grunts. Keep away from them.
+- On the second basement floor three **Electrode** (level 23) power a machine. Beat all three to open the door.
+- Two Grunts tell you the password for the boss's door.
+Then the hideout is cleared. Lance gives you **HM06 Whirlpool**.
+
+## Mahogany Gym: Pryce and the Glacier Badge
+@maps MAHOGANY_GYM
+@boss PRYCE:PRYCE1
+@badge Glacier Badge
+@music C:Music_Gym
+Pryce uses Ice Pokémon. Fire, Fighting, Rock and Steel moves are super effective. His Pokémon know Icy Wind, Aurora Beam and Blizzard.
+- In the gym you slide across ice. Work your way along the rocks to Pryce.
+Reward: the **Glacier Badge** (Whirlpool outside battle) and **TM16 Icy Wind**.
+
+## The Goldenrod Radio Tower
+@maps RADIO_TOWER_1F, RADIO_TOWER_2F, RADIO_TOWER_3F, RADIO_TOWER_4F, RADIO_TOWER_5F, GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES, GOLDENROD_UNDERGROUND_WAREHOUSE
+@boss EXECUTIVEM:EXECUTIVEM_2, EXECUTIVEM:EXECUTIVEM_1, EXECUTIVEF:EXECUTIVEF_1, EXECUTIVEM:EXECUTIVEM_3
+@boss RIVAL1:RIVAL1_4_CHIKORITA, RIVAL1:RIVAL1_4_CYNDAQUIL, RIVAL1:RIVAL1_4_TOTODILE
+@music C:Music_RocketTheme
+After the Glacier Badge, Team Rocket takes over the **Radio Tower** in Goldenrod City. Grunts are everywhere.
+- In the tower you get as far as the 3rd floor. The door upstairs needs a **Card Key**.
+- A fake director gives you the **Basement Key**. It opens the way into the Underground below the Dept. Store.
+- Your rival waits in the Underground. Behind him are rooms with switches that open and close the shutters.
+- The real **Director** is held in the warehouse at the very back. He gives you the **Card Key**.
+Back in the tower you beat Team Rocket's executives. Then Team Rocket disbands.
+[g]The Director gives you the **Rainbow Wing**. It lets you into Ecruteak City's **Tin Tower**.
+[s]The Director gives you the **Silver Wing**. It takes you to the Pokémon deep in the **Whirl Islands**.
+[c]The Director gives you the **Clear Bell**. With it the Sages soon let you into the **Tin Tower**.
+
+## Ho-Oh, Lugia and Suicune
+@maps TIN_TOWER_1F, TIN_TOWER_ROOF, WISE_TRIOS_ROOM, WHIRL_ISLAND_NW, WHIRL_ISLAND_LUGIA_CHAMBER
+@music C:Music_TinTower
+This chapter is optional, but one of the best adventures in the game. Save before every battle.
+[g]With the Rainbow Wing you can climb to the top of the **Tin Tower**. **Ho-Oh** (level 40) waits there.
+[g]**Lugia** in the **Whirl Islands** (level 70) needs the Silver Wing. You only get it in Kanto, from an old man in Pewter City.
+[s]With the Silver Wing you may go all the way down into the **Whirl Islands**. **Lugia** (level 40) waits there. The way leads through the caves with Surf and Whirlpool.
+[s]**Ho-Oh** on the Tin Tower (level 70) needs the Rainbow Wing. You only get it in Kanto, from an old man in Pewter City.
+[c]With the Clear Bell, go to the Wise Trio's room in Ecruteak City. Beat the three Sages, and they let you into the **Tin Tower**. **Suicune** (level 40) waits there.
+[c]**Lugia** in the Whirl Islands (level 60) needs the Silver Wing, which you get in Pewter City in Kanto.
+[c]**Ho-Oh** on the Tin Tower (level 60) needs the Rainbow Wing. The Sages in the Tin Tower only give it to you after the Pokémon League, once you have caught Raikou, Entei and Suicune.
+> Tip: Ultra Balls and Great Balls help a lot. A sleeping or paralyzed Pokémon is easier to catch. You only get the Master Ball after the eighth badge.
+
+## Ice Path and Blackthorn City
+@maps ROUTE_44, ICE_PATH_1F, ICE_PATH_B1F, ICE_PATH_B2F_MAHOGANY_SIDE, ICE_PATH_B3F, ICE_PATH_B2F_BLACKTHORN_SIDE, BLACKTHORN_CITY
+After the Radio Tower the way east of Mahogany Town is open. Route 44 leads to the **Ice Path**.
+- **HM07 Waterfall** lies on the Ice Path's first floor.
+- On ice you slide until something stops you. Plan every move.
+- With Strength you push boulders into holes in the floor. That makes a path on the floor below.
+At the other end lies **Blackthorn City**, the city of dragons.
+[c]> Tip: In Crystal, **Sneasel** also lives in the Ice Path.
+
+## Blackthorn Gym: Clair and the Rising Badge
+@maps BLACKTHORN_GYM_1F, BLACKTHORN_GYM_2F, DRAGONS_DEN_1F, DRAGONS_DEN_B1F, DRAGON_SHRINE
+@boss CLAIR:CLAIR1
+@badge Rising Badge
+@music C:Music_Gym
+Clair uses three **Dragonair** and a **Kingdra**. Ice moves are super effective against Dragonair.
+- Kingdra is Water and Dragon: only Dragon moves are super effective against it, so raw power is what helps most.
+- The Dragonair paralyze with Thunder Wave. Bring a Parlyz Heal or Full Heals.
+Clair doesn't hand over the badge right away. First you have to pass the Elder's test in the **Dragon's Den** behind the gym. Then she gives you the **Rising Badge** and **TM24 DragonBreath**.
+[c]If you answer the Elder's questions kindly and honestly, he gives you a **Dratini** (level 15) that knows ExtremeSpeed.
+
+## Back to New Bark Town: Route 27 and Tohjo Falls
+@maps NEW_BARK_TOWN, ELMS_LAB, ROUTE_27, TOHJO_FALLS, ROUTE_26
+@music C:Music_Route26
+With eight badges Prof. Elm calls. Visit him at the lab: he gives you the **Master Ball**. It catches any Pokémon for sure.
+East of New Bark Town you surf to Route 27. You only get through **Tohjo Falls** with **Waterfall**. Kanto lies beyond.
+Route 26 leads north to the Pokémon League. The trainers here are strong; the Pokémon Center along the way comes just in time.
+
+## Victory Road
+@maps VICTORY_ROAD_GATE, VICTORY_ROAD
+@boss RIVAL1:RIVAL1_5_CHIKORITA, RIVAL1:RIVAL1_5_CYNDAQUIL, RIVAL1:RIVAL1_5_TOTODILE
+@music C:Music_VictoryRoad
+**Victory Road** is a long cave with boulders you push with **Strength**. At the exit your rival waits one last time before the League.
+> Tip: His team is around level 35. Bring your team to about level 40 before you enter the League.
+
+## The Pokémon League
+@maps INDIGO_PLATEAU_POKECENTER_1F, WILLS_ROOM, KOGAS_ROOM, BRUNOS_ROOM, KARENS_ROOM, LANCES_ROOM
+@boss WILL:WILL1, KOGA:KOGA1, BRUNO:BRUNO1, KAREN:KAREN1, CHAMPION:LANCE
+@music C:Music_IndigoPlateau
+On the **Indigo Plateau** you face the Elite Four and the Champion one after another, with no break in between. Stock up on Full Restores and Full Heals first.
+- **Will** (Psychic): Dark and Bug moves. His Xatu confuse with Confuse Ray.
+- **Koga** (Poison): Psychic and Ground moves. Watch out for Toxic and Forretress's Explosion.
+- **Bruno** (Fighting): Psychic and Flying moves. His Onix is weak to Water and Grass.
+- **Karen** (Dark): Fighting and Bug moves. Her Houndoom knows Flamethrower.
+- **Lance** (Dragon): Ice moves against his three Dragonite. Gyarados falls to Electric, Aerodactyl and Charizard to Water and Rock.
+After the win you enter the Hall of Fame. But the adventure isn't over yet.
+
+## To Kanto: The S.S. Aqua and Vermilion City
+@maps OLIVINE_PORT, FAST_SHIP_1F, FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN, VERMILION_PORT, VERMILION_CITY, VERMILION_GYM
+@boss LT_SURGE:LT_SURGE1
+@badge Thunder Badge
+@music C:Music_VermilionCity
+Back in New Bark Town, Prof. Elm gives you the **S.S. Ticket**. From Olivine City's port the **S.S. Aqua** sails to Kanto.
+On the ship a man is looking for his granddaughter. Help him, and you land in **Vermilion City**.
+**Lt. Surge** uses Electric Pokémon. Ground moves are super effective, and Electric does nothing to Ground. Watch out for his Voltorb's Explosion.
+Reward: the **Thunder Badge**.
+> Tip: Kanto has eight more badges. The order is almost free. The Gym Leaders' Pokémon are level 40 to 58.
+
+## Lavender Town and the Power Plant
+@maps ROUTE_6, SAFFRON_CITY, LAVENDER_TOWN, LAV_RADIO_TOWER_1F, ROUTE_10_NORTH, POWER_PLANT, CERULEAN_CITY, CERULEAN_GYM
+@music C:Music_LavenderTown
+Kanto has no power: the **Power Plant** north of Lavender Town is missing an important part. The manager asks you to find the stolen **Machine Part**.
+A Team Rocket Grunt is hanging around **Cerulean City**. The part itself is hidden in the **Cerulean Gym**, in the pool.
+Bring the Machine Part back to the Power Plant. Now the **Magnet Train** runs between Saffron City and Goldenrod City, and the director of Lavender's Radio Tower gives you the expansion for your radio.
+> Tip: With the radio on the Poké Flute channel you wake the **Snorlax** (level 50) at Diglett's Cave east of Vermilion City.
+
+## Cerulean City: Misty and the Cascade Badge
+@maps ROUTE_24, ROUTE_25, BILLS_HOUSE, CERULEAN_GYM
+@boss MISTY:MISTY1
+@badge Cascade Badge
+Misty isn't in her gym. She is on a date at the cape north of town, at the end of Route 25. Interrupt the two, and she goes back.
+Misty uses Water Pokémon. Electric and Grass moves are super effective. Her **Starmie** is fast and knows Recover.
+Reward: the **Cascade Badge**.
+
+## Saffron City: Sabrina and the Marsh Badge
+@maps SAFFRON_CITY, SAFFRON_GYM, COPYCATS_HOUSE_2F, SAFFRON_MAGNET_TRAIN_STATION
+@boss SABRINA:SABRINA1
+@badge Marsh Badge
+@music C:Music_VioletCity
+Sabrina uses Psychic Pokémon. Dark, Bug and Ghost moves are super effective, and Psychic does nothing to Dark. In the gym, warp tiles take you from room to room.
+Reward: the **Marsh Badge**.
+- **Copycat** has lost her **Lost Item**, a Pokémon doll. It is in the Pokémon Fan Club in Vermilion City. Bring it back, and you get the **Pass** for the Magnet Train.
+
+## Celadon City: Erika and the Rainbow Badge
+@maps CELADON_CITY, CELADON_GYM, CELADON_GAME_CORNER
+@boss ERIKA:ERIKA1
+@badge Rainbow Badge
+@music C:Music_CeladonCity
+**Erika** in Celadon City uses Grass Pokémon. Fire, Ice, Flying and Poison moves are super effective. Reward: the **Rainbow Badge**.
+> Tip: The Celadon Game Corner has prizes like **TM29 Psychic** and Pokémon.
+
+## Fuchsia City: Janine and the Soul Badge
+@maps ROUTE_16, ROUTE_17, FUCHSIA_CITY, FUCHSIA_GYM
+@boss JANINE:JANINE1
+@badge Soul Badge
+@music C:Music_CeladonCity
+The Cycling Road (Routes 16 and 17) takes you downhill to **Fuchsia City**. The gym is now led by **Janine**, Koga's daughter. Her trainers are all disguised as Janine.
+Janine uses Poison Pokémon. Psychic and Ground moves are super effective. Reward: the **Soul Badge**.
+
+## Pewter City: Brock and the Boulder Badge
+@maps DIGLETTS_CAVE, PEWTER_CITY, PEWTER_GYM
+@boss BROCK:BROCK1
+@badge Boulder Badge
+**Diglett's Cave** takes you from Vermilion City to Pewter City (wake Snorlax first).
+**Brock** uses Rock Pokémon. Water, Grass, Fighting and Ground moves are super effective. Reward: the **Boulder Badge**.
+[g]- In Pewter City an old man gives you the **Silver Wing** for Lugia.
+[s]- In Pewter City an old man gives you the **Rainbow Wing** for Ho-Oh.
+[c]- In Pewter City an old man gives you the **Silver Wing** for Lugia.
+
+## Mt. Moon: Your rival again
+@maps MOUNT_MOON, MOUNT_MOON_SQUARE
+@boss RIVAL2:RIVAL2_1_CHIKORITA, RIVAL2:RIVAL2_1_CYNDAQUIL, RIVAL2:RIVAL2_1_TOTODILE
+@music C:Music_MtMoon
+At **Mt. Moon**, between Pewter City and Cerulean City, your rival waits once more. He has changed and now battles with more respect for his Pokémon.
+Later you also meet him for a battle at the Indigo Plateau Pokémon Center.
+
+## Seafoam Islands: Blaine and the Volcano Badge
+@maps ROUTE_19, ROUTE_20, SEAFOAM_GYM, CINNABAR_ISLAND
+@boss BLAINE:BLAINE1
+@badge Volcano Badge
+@music C:Music_Route12
+From Fuchsia City you surf across Routes 19 and 20 to the Seafoam Islands. The volcano destroyed **Cinnabar Island**, so **Blaine** opened his gym in a cave on the **Seafoam Islands**.
+Blaine uses Fire Pokémon. Water, Rock and Ground moves are super effective. Reward: the **Volcano Badge**.
+
+## Viridian City: Blue and the Earth Badge
+@maps CINNABAR_ISLAND, ROUTE_21, PALLET_TOWN, ROUTE_1, VIRIDIAN_CITY, VIRIDIAN_GYM
+@boss BLUE:BLUE1
+@badge Earth Badge
+@music C:Music_ViridianCity
+On Cinnabar Island you meet **Blue**, Oak's grandson and a former Champion. He is now the Gym Leader of **Viridian City** and waits for you there.
+Blue's team is a mixed bunch around level 56. Electric moves help against his **Gyarados**, Water and Grass against **Rhydon**.
+Reward: the **Earth Badge**, your sixteenth.
+> Tip: Prof. Oak lives in Pallet Town. With all 16 badges he lets you go to Mt. Silver.
+
+## Mt. Silver
+@maps ROUTE_28, SILVER_CAVE_OUTSIDE, SILVER_CAVE_POKECENTER_1F, SILVER_CAVE_ROOM_1, SILVER_CAVE_ROOM_2, SILVER_CAVE_ROOM_3
+@boss RED:RED1
+@music C:Music_Route26
+West of Viridian City, Route 22 leads to the League's gate and on west via Route 28 to **Mt. Silver**. The wild Pokémon there are the strongest in the game.
+At the very top stands a silent trainer: **Red**. His team goes up to level 81. His **Pikachu** is the fastest and strongest of them.
+- Bring your team to at least level 70 and pack plenty of Full Restores.
+- Ground Pokémon help against his Pikachu, Water and Rock against Charizard.
+> Tip: Beating Red ends the story of Gold, Silver and Crystal. Congratulations!

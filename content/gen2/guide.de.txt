@@ -1,0 +1,367 @@
+# Komplettlösung Pokémon Gold, Silber und Kristall.
+# Ein Kapitel beginnt mit "## Titel". Darunter:
+#   @maps KARTE, KARTE        Karten (pret-Konstanten), die das Kapitel als Bild zeigt; Trainer, Items und
+#                             wilde Pokémon dieser Karten listet die App automatisch auf
+#   @boss[gs] / @boss[c] ID   wichtige Kämpfe (KLASSE:ID aus data/trainers/parties.asm), ohne [..] für alle drei
+#   @badge Name               Orden, den es in diesem Kapitel gibt (Name wie in tools/gen2.py GYMS/KANTO_GYMS)
+#   @music C:Music_Label      Musik des Kapitels (sonst die der ersten Karte)
+# Text: Absätze, "- " für Listen, "> " für einen Tipp-Kasten, **fett**.
+# Eine Zeile mit [gs] (Gold und Silber), [g], [s] oder [c] am Anfang erscheint nur in diesen Spielen.
+# Fakten aus den pret-Skripten (pokegold, pokecrystal) und PokéWiki.
+
+## Neuborkia: Der Anfang
+@maps PLAYERS_HOUSE_2F, PLAYERS_HOUSE_1F, NEW_BARK_TOWN, ELMS_LAB
+@music C:Music_NewBarkTown
+[c]In Kristall wählst du zuerst, ob du als Junge oder Mädchen spielst.
+Im Erdgeschoss gibt dir deine Mutter den **Pokégear** mit Telefon. Dann geht es nebenan zu **Prof. Lind** ins Labor. Er bittet dich, für ihn zu Mr. Pokémon zu gehen, und schenkt dir dafür ein Pokémon.
+Auf dem Tisch liegen drei Pokébälle: **Endivie** (Pflanze), **Feurigel** (Feuer) und **Karnimani** (Wasser). Lindes Assistent gibt dir noch einen **Trank** mit.
+> Tipp: Feurigel macht den Anfang am leichtesten, denn die zweite Arena setzt auf Käfer-Pokémon. Endivie hat es dagegen schwer, mehrere der ersten Arenen sind gegen Pflanze im Vorteil.
+Am Westrand von Neuborkia steht ein rothaariger Junge vor dem Labor. Merk ihn dir, er wird gleich wichtig.
+
+## Route 29 bis Route 30: Besuch bei Mr. Pokémon
+@maps ROUTE_29, CHERRYGROVE_CITY, ROUTE_30, MR_POKEMONS_HOUSE
+@boss RIVAL1:RIVAL1_1_CHIKORITA, RIVAL1:RIVAL1_1_CYNDAQUIL, RIVAL1:RIVAL1_1_TOTODILE
+@music C:Music_Route29
+Westlich von Neuborkia führt Route 29 nach **Rosalia City**. Dort zeigt dir ein freundlicher Herr die Stadt und schenkt dir am Ende die **Karte** für den Pokégear.
+Auf Route 30 geht es nach Norden zum Haus von **Mr. Pokémon**. Er gibt dir das **Rätsel-Ei**, das du zu Prof. Lind bringen sollst. Bei ihm ist auch **Prof. Eich** zu Besuch und schenkt dir den **Pokédex**.
+Auf dem Rückweg ruft Prof. Lind an: Im Labor wurde ein Pokémon gestohlen. In Rosalia City stellt sich dir der Junge aus Neuborkia in den Weg. Er hat das Pokémon gestohlen, das gegen deines im Vorteil ist.
+Zurück im Labor gibst du dem Polizisten den Namen des Diebs. Prof. Lind behält das Ei, und sein Assistent gibt dir fünf **Pokébälle**.
+- In Rosalia City schenkt dir ein Mann am Wasser das **Zauberwasser**, das Wasser-Attacken verstärkt.
+> Tipp: Fang auf Route 29 oder 30 ein **Taubsi** oder **Hoothoot**. Beide lernen Flug-Attacken, die gegen die zweite Arena helfen.
+
+## Route 31 und Viola City: Der Knofensa-Turm
+@maps ROUTE_31, VIOLET_CITY, SPROUT_TOWER_1F, SPROUT_TOWER_2F, SPROUT_TOWER_3F
+@music C:Music_VioletCity
+Über Route 31 erreichst du **Viola City**. Die Arena ist offen, doch es lohnt sich, zuerst den **Knofensa-Turm** im Norden zu besuchen. Er schwankt, weil sein Mittelpfeiler sich bewegt.
+Die Weisen kämpfen mit Knofensa, die Pflanze und Gift sind. Ganz oben schenkt dir der Älteste nach seinem Kampf die **VM05 Blitz**. Dein Rivale ist schon vor dir dort.
+- In Viola City tauscht dir ein Junge im Haus sein **Onix** gegen ein **Knofensa**. Onix ist gegen die erste Arena stark.
+- In der Dunkelhöhle am Ostrand von Route 31 leben **Kleinstein**. Ohne Blitz ist es dort aber stockdunkel.
+
+## Viola Arena: Falk und der Flügelorden
+@maps VIOLET_GYM
+@boss FALKNER:FALKNER1
+@badge Flügelorden
+@music C:Music_Gym
+Falk setzt auf Flug-Pokémon. Elektro-, Eis- und Gesteins-Attacken sind sehr effektiv. Sein Tauboga kennt Windstoß und trifft Endivie hart.
+- **Onix** aus dem Tausch oder ein **Kleinstein** aus der Dunkelhöhle halten fast alles aus.
+- Feurigel und Karnimani schaffen es auch mit normalen Attacken, wenn sie etwa Level 10 haben.
+Belohnung: der **Flügelorden** (Pokémon bis Level 20 gehorchen dir, Blitz außerhalb von Kämpfen) und **TM31 Lehmschelle**.
+Danach ruft Prof. Lind an. Im Pokémon-Center von Viola City wartet sein Assistent und gibt dir das **Ei** von Mr. Pokémon. Daraus schlüpft nach einiger Zeit ein **Togepi**.
+
+## Route 32, Alph-Ruinen und Einheitstunnel
+@maps ROUTE_32, RUINS_OF_ALPH_OUTSIDE, RUINS_OF_ALPH_RESEARCH_CENTER, ROUTE_32_POKECENTER_1F, UNION_CAVE_1F, ROUTE_33
+@music C:Music_Route30
+Route 32 führt nach Süden. Ein Mann am Anfang schenkt dir die **Wundersaat**, im Pokémon-Center unterwegs gibt es die **Angel**.
+Westlich liegen die **Alph-Ruinen**. In den Kammern sind Schiebepuzzles. Ist eins gelöst, erscheinen in den Ruinen die **Icognito**, 26 Formen wie Buchstaben.
+Am Ende von Route 32 geht es durch den **Einheitstunnel**. Er ist kurz, und auf Route 33 regnet es immer.
+[gs]- Auf Route 32 lebt **Voltilamm**. Es wird später zu Ampharos und ist ein starker Elektro-Partner.
+[c]- In Kristall gibt es auf Route 32 kein Voltilamm. Ein starker Elektro-Partner ist hier das **Hoppspross**, das sich zu Papungha entwickelt.
+> Tipp: Im Einheitstunnel findest du nach dem Surfen im Untergeschoss später weitere Items. Freitags taucht dort tief unten ein **Lapras** auf.
+
+## Azalea City und der Flegmon-Brunnen
+@maps AZALEA_TOWN, KURTS_HOUSE, SLOWPOKE_WELL_B1F, SLOWPOKE_WELL_B2F, CHARCOAL_KILN
+@music C:Music_AzaleaTown
+In Azalea City hat Team Rocket die Flegmon im **Flegmon-Brunnen** gefangen und schneidet ihnen die Ruten ab. Der Ballbauer **Kurt** stürmt vor und stürzt sich dabei den Rücken.
+Im Brunnen kämpfst du gegen vier Rüpel. Danach ist Azalea City wieder frei, und Kurt schenkt dir einen **Köderball**.
+Kurt baut ab jetzt Bälle aus **Aprikokos**. Die wachsen an Bäumen auf den Routen, einmal pro Tag. Gib ihm eine Aprikoko, am nächsten Tag ist der Ball fertig.
+> Tipp: Im Brunnen leben **Flegmon**. Auf Level 37 wird daraus Lahmus, ein robustes Wasser- und Psycho-Pokémon.
+
+## Azalea Arena: Kai und der Insektorden
+@maps AZALEA_GYM, AZALEA_TOWN
+@boss BUGSY:BUGSY1
+@boss RIVAL1:RIVAL1_2_CHIKORITA, RIVAL1:RIVAL1_2_CYNDAQUIL, RIVAL1:RIVAL1_2_TOTODILE
+@badge Insektorden
+@music C:Music_Gym
+Kai setzt auf Käfer. Feuer-, Flug- und Gesteins-Attacken sind sehr effektiv. Gefährlich ist sein **Sichlor** mit Zornklinge: die Attacke wird mit jedem Treffer stärker.
+- Feurigel oder ein Taubsi mit Flügelschlag gewinnen leicht.
+- Mit Endivie schicke ein Flug-Pokémon gegen Sichlor, Endivie selbst ist hier im Nachteil.
+Belohnung: der **Insektorden** (Pokémon bis Level 30 gehorchen, Zerschneider außerhalb von Kämpfen) und **TM49 Zornklinge**.
+Wenn du die Stadt verlässt, wartet dein Rivale am Westausgang.
+
+## Steineichenwald und Route 34
+@maps ILEX_FOREST_AZALEA_GATE, ILEX_FOREST, ROUTE_34, DAY_CARE
+Im **Steineichenwald** ist das Porenta des Köhler-Lehrlings davongelaufen. Treib es zurück zu ihm, indem du dich ihm von der richtigen Seite näherst. Der Köhler schenkt dir dafür die **VM01 Zerschneider**.
+Mit Zerschneider fällst du den kleinen Baum, der den Weg durch den Wald versperrt. Im Wald gibt dir ein Mann außerdem die **TM02 Kopfnuss**. Damit schüttelst du Bäume, aus denen manchmal Pokémon fallen.
+Nördlich des Waldes führt Route 34 nach Dukatia City. Unterwegs liegt die **Pension**: Dort kannst du zwei Pokémon abgeben, die ein Ei bekommen können.
+[c]- In Kristall schenkt dir die Pension nach dem Telefonanruf ein besonderes **Ei**. Daraus schlüpft ein Baby-Pokémon wie Pichu, Pii, Fluffeluff, Kussilla, Elekid, Magby oder Rabauz, manchmal sogar schillernd.
+
+## Dukatia City: Die große Stadt
+@maps GOLDENROD_CITY, GOLDENROD_BIKE_SHOP, GOLDENROD_DEPT_STORE_1F, GOLDENROD_DEPT_STORE_5F, GOLDENROD_UNDERGROUND, RADIO_TOWER_1F, GOLDENROD_GAME_CORNER, GOLDENROD_MAGNET_TRAIN_STATION
+@music C:Music_GoldenrodCity
+**Dukatia City** ist die größte Stadt in Johto. Hier gibt es viel zu holen:
+- Im Fahrradladen leiht dir der Besitzer ein **Fahrrad**.
+- Im **Radioturm** beantwortest du ein Quiz und bekommst das Radio für deinen Pokégear.
+- Im **Kaufhaus** gibt es alles, was du brauchst. Im 5. Stock gibt es sonntags je nach Freundschaft **TM27 Rückkehr** oder **TM21 Frustration**.
+- Im Untergrund gibt dir ein Mann den **Münzkorb** für die Spielhalle.
+- Am Tor zu Route 35 gibt dir jemand das **Habitak** Kenya mit einem Brief, den du auf Route 31 abgibst.
+[gs]- In der Spielhalle gibt es **Abra**, **Dratini** und je nach Edition **Rettan** oder **Sandan** als Preise.
+[c]- In der Spielhalle gibt es **Abra**, **Tragosso** und **Woingenau** als Preise.
+> Tipp: Im Kaufhaus, 5. Stock, tauscht dir jemand ein **Machollo** gegen ein **Abra**. Machollo ist gegen die Arena sehr stark.
+
+## Dukatia Arena: Bianka und der Basisorden
+@maps GOLDENROD_GYM
+@boss WHITNEY:WHITNEY1
+@badge Basisorden
+@music C:Music_Gym
+Bianka ist für viele die schwerste Arena. Ihr **Miltank** heilt sich mit Milchgetränk, macht dich mit Anziehung verliebt und rollt mit **Walzer** immer stärker über dein Team.
+- Kampf-Attacken sind sehr effektiv: ein **Machollo** aus dem Tausch im Kaufhaus ist die beste Wahl.
+- Ein Pokémon desselben Geschlechts wie Miltank (weiblich) verliebt sich nicht.
+- Walzer endet, sobald du wechselst. Ein Pokémon mit hoher Verteidigung wie **Onix** fängt ihn gut ab.
+Nach dem Kampf weint Bianka und gibt dir den Orden erst, wenn du sie noch einmal ansprichst. Belohnung: der **Basisorden** (Stärke außerhalb von Kämpfen, schnellere Pokémon) und **TM45 Anziehung**.
+Danach gibt dir die Verkäuferin im Blumenladen die **Schiggykanne**.
+
+## Route 35 und 36: Der seltsame Baum
+@maps ROUTE_35, NATIONAL_PARK, NATIONAL_PARK_BUG_CONTEST, ROUTE_36, ROUTE_37
+@music C:Music_Route36
+Nördlich von Dukatia City liegt der **Nationalpark**. Dienstags, donnerstags und samstags findet hier das **Käferturnier** statt: Du bekommst Parkbälle und hast 20 Minuten, um den besten Käfer zu fangen.
+Auf Route 36 versperrt ein seltsamer Baum den Weg. Begieß ihn mit der **Schiggykanne**: Es ist ein **Mogelbaum** (Level 20), den du fangen kannst.
+Danach gibt dir ein Mann im Norden die **TM08 Zertrümmerer**. Damit zerschlägst du rissige Felsen, hinter denen manchmal Items oder Pokémon warten.
+> Tipp: Mogelbaum ist ein Gesteins-Pokémon. Mit Wasser- oder Pflanzen-Attacken besiegst du es zu schnell, nutz lieber schwache Attacken und wirf dann Bälle.
+
+## Teak City und die Turmruine
+@maps ECRUTEAK_CITY, BURNED_TOWER_1F, BURNED_TOWER_B1F, DANCE_THEATER
+@boss RIVAL1:RIVAL1_3_CHIKORITA, RIVAL1:RIVAL1_3_CYNDAQUIL, RIVAL1:RIVAL1_3_TOTODILE
+@music C:Music_EcruteakCity
+**Teak City** ist die alte Stadt mit zwei Türmen. Der **Glockenturm** im Norden ist noch verschlossen. Die **Turmruine** ist vor langer Zeit abgebrannt.
+In der Turmruine triffst du deinen Rivalen. Danach stürzt du ins Untergeschoss und weckst drei Pokémon: **Raikou**, **Entei** und **Suicune**. Sie fliehen sofort.
+[gs]Raikou, Entei und Suicune ziehen ab jetzt durch Johto. Begegnest du einem im Gras, flieht es meist sofort. Mit dem Pokédex siehst du, wo sie gerade sind.
+[c]Raikou und Entei ziehen ab jetzt durch Johto. **Suicune** dagegen begegnet dir immer wieder an festen Orten. Dabei triffst du **Eusin**, der Suicune schon lange sucht.
+- Im **Tanztheater** tanzen fünf Kimono-Girls. Besiegst du alle, gibt dir ein Herr die **VM03 Surfer**.
+> Tipp: Im Pokémon-Center von Teak City triffst du **Bill**. Er wartet zu Hause in Dukatia City mit einem **Evoli** (Level 20) für dich.
+
+## Teak Arena: Jens und der Phantomorden
+@maps ECRUTEAK_GYM
+@boss MORTY:MORTY1
+@badge Phantomorden
+@music C:Music_Gym
+Jens kämpft mit Geist-Pokémon. Normal- und Kampf-Attacken wirken gar nicht, Unlicht- und Geist-Attacken sind sehr effektiv. Sein **Gengar** schläfert mit Hypnose ein und frisst dann Träume.
+- **Biss** (etwa von Karnimani oder Tyracroc) und **Spukball** sind die besten Attacken.
+- In der Arena fällst du durch unsichtbare Löcher im Boden. Der richtige Weg wird nach und nach sichtbar.
+Belohnung: der **Phantomorden** (Pokémon bis Level 50 gehorchen, Surfer außerhalb von Kämpfen) und **TM30 Spukball**.
+
+## Oliviana City und der Leuchtturm
+@maps ROUTE_38, ROUTE_39, ROUTE_39_BARN, ROUTE_39_FARMHOUSE, OLIVINE_CITY, OLIVINE_CAFE, OLIVINE_LIGHTHOUSE_1F, OLIVINE_LIGHTHOUSE_6F
+Westlich von Teak City liegt die Muh-Muh-Farm auf Route 39. Ein **Miltank** im Stall ist krank. Gib ihm sieben **Beeren**, dann gibt es dir **TM13 Schnarcher**, und du kannst Kuhmuh-Milch kaufen.
+In **Oliviana City** gibt es im Café die **VM04 Stärke**. Ein Fischer gibt dir die **Profiangel**.
+Die Arenaleiterin **Jasmin** ist oben im **Leuchtturm**. Ihr Ampharos, das das Meer beleuchtet, ist krank. Sie bittet dich, Medizin aus Anemonia City zu holen. Vorher kämpft sie nicht.
+> Tipp: Den Weg nach Anemonia City über das Meer schaffst du nur mit **Surfer**.
+
+## Anemonia City: Hartwig und der Faustorden
+@maps ROUTE_40, ROUTE_41, CIANWOOD_CITY, CIANWOOD_PHARMACY, CIANWOOD_GYM
+@boss CHUCK:CHUCK1
+@boss[c] MYSTICALMAN:EUSINE
+@badge Faustorden
+Von Oliviana City surfst du über die Routen 40 und 41 nach **Anemonia City**. Unterwegs liegen die **Strudelinseln**, doch die Strudel versperren noch den Weg hinein.
+In der Apotheke bekommst du den **Geheimtrank** für Ampharos. Bring ihn noch nicht zurück, die Arena liegt direkt nebenan.
+Hartwig setzt auf Kampf-Pokémon. Flug- und Psycho-Attacken sind sehr effektiv. Sein **Quappo** ist Wasser und Kampf und kennt Hypnose.
+Belohnung: der **Faustorden** (Fliegen außerhalb von Kämpfen) und **TM01 Wuchtschlag**. Danach schenkt dir Hartwigs Frau vor der Arena die **VM02 Fliegen**.
+[c]Am Strand von Anemonia City taucht Suicune auf. Danach kämpft Eusin gegen dich.
+- In einem Haus leiht dir ein Mann sein **Pottrott**.
+
+## Oliviana Arena: Jasmin und der Stahlorden
+@maps OLIVINE_LIGHTHOUSE_6F, OLIVINE_GYM
+@boss JASMINE:JASMINE1
+@badge Stahlorden
+@music C:Music_Gym
+Bring den Geheimtrank auf den Leuchtturm. Ampharos wird gesund, und Jasmin kehrt in die Arena zurück.
+Jasmin kämpft mit Stahl: zwei **Magnetilo** und **Stahlos**. Feuer-, Kampf- und Boden-Attacken sind sehr effektiv. Stahlos hat eine riesige Verteidigung, mit Spezial-Attacken wie Glut oder Surfer klappt es am besten.
+Belohnung: der **Stahlorden** (höhere Spezial-Verteidigung) und **TM23 Eisenschweif**.
+
+## Mahagonia City und der See des Zorns
+@maps ROUTE_42, MOUNT_MORTAR_1F_OUTSIDE, MAHOGANY_TOWN, ROUTE_43, LAKE_OF_RAGE
+@music C:Music_LakeOfRage
+Von Teak City geht es östlich über Route 42 nach **Mahagonia City**. Route 42 führt an den Eingängen zum **Kesselberg** vorbei.
+[c]Auf Route 42 taucht Suicune noch einmal auf.
+In Mahagonia City versperrt ein Mann den Weg zur Arena. Nördlich auf Route 43 kassiert Team Rocket am Tor Wegezoll.
+Am **See des Zorns** schwimmt ein **rotes Garados** (Level 30). Besiegst oder fängst du es, bleibt eine **Rote Schuppe** zurück. Am Ufer triffst du **Siegfried**, der Team Rocket auf der Spur ist. Er bittet dich, ihm in Mahagonia City zu helfen.
+> Tipp: Bring die Rote Schuppe zu Mr. Pokémon auf Route 30. Er tauscht sie gegen einen **EP-Teiler**.
+
+## Das Versteck von Team Rocket
+@maps MAHOGANY_MART_1F, TEAM_ROCKET_BASE_B1F, TEAM_ROCKET_BASE_B2F, TEAM_ROCKET_BASE_B3F
+@boss EXECUTIVEF:EXECUTIVEF_2, EXECUTIVEM:EXECUTIVEM_4
+@music C:Music_RocketHideout
+Der Laden in Mahagonia City ist eine Tarnung. Mit Siegfried gehst du hinter die Theke und hinunter in das **Versteck** von Team Rocket.
+- Statuen mit roten Augen lösen Alarm aus und rufen Rüpel herbei. Halte Abstand zu ihnen.
+- Im zweiten Untergeschoss sorgen drei **Lektrobal** (Level 23) für den Strom einer Maschine. Besiege alle drei, um die Tür zu öffnen.
+- Das Passwort für die Tür zum Chef erfährst du von zwei Rüpeln.
+Danach ist das Versteck geräumt. Siegfried schenkt dir die **VM06 Whirlpool**.
+
+## Mahagonia Arena: Norbert und der Eisorden
+@maps MAHOGANY_GYM
+@boss PRYCE:PRYCE1
+@badge Eisorden
+@music C:Music_Gym
+Norbert setzt auf Eis-Pokémon. Feuer-, Kampf-, Gesteins- und Stahl-Attacken sind sehr effektiv. Seine Pokémon kennen Eissturm, Aurorastrahl und Blizzard.
+- In der Arena rutschst du über Eis. Schiebe dich an den Felsen entlang zu Norbert.
+Belohnung: der **Eisorden** (Whirlpool außerhalb von Kämpfen) und **TM16 Eissturm**.
+
+## Der Radioturm von Dukatia City
+@maps RADIO_TOWER_1F, RADIO_TOWER_2F, RADIO_TOWER_3F, RADIO_TOWER_4F, RADIO_TOWER_5F, GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES, GOLDENROD_UNDERGROUND_WAREHOUSE
+@boss EXECUTIVEM:EXECUTIVEM_2, EXECUTIVEM:EXECUTIVEM_1, EXECUTIVEF:EXECUTIVEF_1, EXECUTIVEM:EXECUTIVEM_3
+@boss RIVAL1:RIVAL1_4_CHIKORITA, RIVAL1:RIVAL1_4_CYNDAQUIL, RIVAL1:RIVAL1_4_TOTODILE
+@music C:Music_RocketTheme
+Nach dem Eisorden hat Team Rocket den **Radioturm** in Dukatia City besetzt. Die Rüpel sind überall.
+- Im Turm kommst du bis in den 3. Stock. Für die Tür nach oben brauchst du eine **Schlüsselkarte**.
+- Ein falscher Direktor gibt dir den **Kelleröffner**. Mit ihm öffnest du den Eingang zum Untergrund unter dem Kaufhaus.
+- Im Untergrund wartet dein Rivale. Dahinter liegen Räume mit Schaltern, die die Türen öffnen und schließen.
+- Im Lager ganz hinten ist der echte **Direktor** gefangen. Er gibt dir die **Schlüsselkarte**.
+Zurück im Turm besiegst du die Vorstände von Team Rocket. Danach löst sich Team Rocket auf.
+[g]Der Direktor schenkt dir die **Buntschwinge**. Mit ihr darfst du in den **Glockenturm** von Teak City.
+[s]Der Direktor schenkt dir den **Silberflügel**. Mit ihm kommst du zu dem Pokémon tief in den **Strudelinseln**.
+[c]Der Direktor schenkt dir die **Klarglocke**. Mit ihr lassen dich die Weisen bald in den **Glockenturm**.
+
+## Ho-Oh, Lugia und Suicune
+@maps TIN_TOWER_1F, TIN_TOWER_ROOF, WISE_TRIOS_ROOM, WHIRL_ISLAND_NW, WHIRL_ISLAND_LUGIA_CHAMBER
+@music C:Music_TinTower
+Dieses Kapitel ist freiwillig, aber eins der besten Abenteuer des Spiels. Speichere vor jedem Kampf.
+[g]Mit der Buntschwinge kommst du ganz nach oben auf den **Glockenturm**. Dort wartet **Ho-Oh** (Level 40).
+[g]**Lugia** in den **Strudelinseln** (Level 70) braucht den Silberflügel. Den gibt es erst in Kanto, bei einem alten Mann in Marmoria City.
+[s]Mit dem Silberflügel darfst du ganz nach unten in die **Strudelinseln**. Dort wartet **Lugia** (Level 40). Der Weg führt mit Surfer und Whirlpool durch die Höhlen.
+[s]**Ho-Oh** auf dem Glockenturm (Level 70) braucht die Buntschwinge. Die gibt es erst in Kanto, bei einem alten Mann in Marmoria City.
+[c]Mit der Klarglocke gehst du in den Raum der Weisen in Teak City. Besiege die drei Weisen, dann lassen sie dich in den **Glockenturm**. Dort wartet **Suicune** (Level 40).
+[c]**Lugia** in den Strudelinseln (Level 60) braucht den Silberflügel, den es in Kanto in Marmoria City gibt.
+[c]**Ho-Oh** auf dem Glockenturm (Level 60) braucht die Buntschwinge. Die Weisen im Glockenturm geben sie dir erst nach der Pokémon-Liga, wenn du Raikou, Entei und Suicune gefangen hast.
+> Tipp: Ultrabälle und Hyperbälle helfen sehr. Schläft oder ist es paralysiert, fängst du es leichter. Den Meisterball bekommst du erst nach dem achten Orden.
+
+## Eispfad und Ebenholz City
+@maps ROUTE_44, ICE_PATH_1F, ICE_PATH_B1F, ICE_PATH_B2F_MAHOGANY_SIDE, ICE_PATH_B3F, ICE_PATH_B2F_BLACKTHORN_SIDE, BLACKTHORN_CITY
+Nach dem Radioturm ist der Weg östlich von Mahagonia City frei. Route 44 führt zum **Eispfad**.
+- Im Erdgeschoss des Eispfads liegt die **VM07 Kaskade**.
+- Auf dem Eis rutschst du, bis dich ein Hindernis stoppt. Plane jeden Zug.
+- Mit Stärke schiebst du Felsbrocken in die Löcher im Boden. So entsteht unten ein Weg.
+Am anderen Ende liegt **Ebenholz City**, die Stadt der Drachen.
+[c]> Tipp: In Kristall lebt im Eispfad auch **Sniebel**.
+
+## Ebenholz Arena: Sandra und der Drachenorden
+@maps BLACKTHORN_GYM_1F, BLACKTHORN_GYM_2F, DRAGONS_DEN_1F, DRAGONS_DEN_B1F, DRAGON_SHRINE
+@boss CLAIR:CLAIR1
+@badge Drachenorden
+@music C:Music_Gym
+Sandra kämpft mit drei **Dragonir** und einem **Seedraking**. Eis-Attacken sind gegen Dragonir sehr effektiv.
+- Seedraking ist Wasser und Drache: nur Drachen-Attacken sind gegen es sehr effektiv, also hilft vor allem rohe Kraft.
+- Dragonir lähmen mit Donnerwelle. Eine Para-Heilung oder Hyperheiler sind gut.
+Sandra gibt dir den Orden nicht sofort. Du musst erst in der **Drachenhöhle** hinter der Arena den Test der Ältesten bestehen. Danach gibt sie dir den **Drachenorden** und **TM24 Feuerodem**.
+[c]Wenn du die Fragen des Ältesten freundlich und ehrlich beantwortest, schenkt er dir ein **Dratini** (Level 15), das Turbotempo kennt.
+
+## Zurück nach Neuborkia: Route 27 und die Tohjo-Fälle
+@maps NEW_BARK_TOWN, ELMS_LAB, ROUTE_27, TOHJO_FALLS, ROUTE_26
+@music C:Music_Route26
+Mit acht Orden ruft Prof. Lind an. Besuch ihn im Labor: er schenkt dir den **Meisterball**. Mit ihm fängst du jedes Pokémon sicher.
+Östlich von Neuborkia surfst du nach Route 27. Durch die **Tohjo-Fälle** kommst du nur mit **Kaskade**. Dahinter liegt Kanto.
+Route 26 führt nach Norden zur Pokémon-Liga. Die Trainer hier sind stark, das Pokémon-Center am Weg kommt gerade recht.
+
+## Siegesstraße
+@maps VICTORY_ROAD_GATE, VICTORY_ROAD
+@boss RIVAL1:RIVAL1_5_CHIKORITA, RIVAL1:RIVAL1_5_CYNDAQUIL, RIVAL1:RIVAL1_5_TOTODILE
+@music C:Music_VictoryRoad
+Die **Siegesstraße** ist eine lange Höhle mit Felsen, die du mit **Stärke** schiebst. Am Ausgang wartet dein Rivale ein letztes Mal vor der Liga.
+> Tipp: Sein Team ist rund Level 35. Bring dein Team auf etwa Level 40, bevor du in die Liga gehst.
+
+## Die Pokémon-Liga
+@maps INDIGO_PLATEAU_POKECENTER_1F, WILLS_ROOM, KOGAS_ROOM, BRUNOS_ROOM, KARENS_ROOM, LANCES_ROOM
+@boss WILL:WILL1, KOGA:KOGA1, BRUNO:BRUNO1, KAREN:KAREN1, CHAMPION:LANCE
+@music C:Music_IndigoPlateau
+Auf dem **Indigo-Plateau** kämpfst du nacheinander gegen die Top Vier und den Champ, ohne Pause dazwischen. Deck dich vorher mit Top-Genesung und Hyperheiler ein.
+- **Willi** (Psycho): Unlicht- und Käfer-Attacken. Seine Xatu verwirren mit Konfusstrahl.
+- **Koga** (Gift): Psycho- und Boden-Attacken. Pass auf Toxin und Forstellkas Explosion auf.
+- **Bruno** (Kampf): Psycho- und Flug-Attacken. Sein Onix ist anfällig für Wasser und Pflanze.
+- **Melanie** (Unlicht): Kampf- und Käfer-Attacken. Ihr Hundemon kennt Flammenwurf.
+- **Siegfried** (Drache): Eis-Attacken gegen seine drei Dragoran. Garados fällt durch Elektro, Aerodactyl und Glurak durch Wasser und Gestein.
+Nach dem Sieg kommst du in die Ruhmeshalle. Das Abenteuer ist aber noch nicht vorbei.
+
+## Nach Kanto: Die M.S. Aqua und Orania City
+@maps OLIVINE_PORT, FAST_SHIP_1F, FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN, VERMILION_PORT, VERMILION_CITY, VERMILION_GYM
+@boss LT_SURGE:LT_SURGE1
+@badge Donnerorden
+@music C:Music_VermilionCity
+Zurück in Neuborkia schenkt dir Prof. Lind das **Bootsticket**. Im Hafen von Oliviana City geht es mit der **M.S. Aqua** nach Kanto.
+Auf dem Schiff sucht ein Mann seine Enkelin. Hilf ihm, dann landest du in **Orania City**.
+**Major Bob** kämpft mit Elektro-Pokémon. Boden-Attacken sind sehr effektiv, gegen Boden wirkt Elektro gar nicht. Pass auf die Explosion der Lektrobal auf.
+Belohnung: der **Donnerorden**.
+> Tipp: In Kanto gibt es acht weitere Orden. Die Reihenfolge ist fast frei. Die Arenaleiter haben Pokémon auf Level 40 bis 58.
+
+## Lavandia und das Kraftwerk
+@maps ROUTE_6, SAFFRON_CITY, LAVENDER_TOWN, LAV_RADIO_TOWER_1F, ROUTE_10_NORTH, POWER_PLANT, CERULEAN_CITY, CERULEAN_GYM
+@music C:Music_LavenderTown
+Kanto hat keinen Strom: Im **Kraftwerk** nördlich von Lavandia fehlt ein wichtiges Teil. Der Leiter bittet dich, die gestohlene **Spule** zu finden.
+In **Azuria City** treibt sich ein Rüpel von Team Rocket herum. Die Spule selbst liegt versteckt in der **Arena von Azuria City**, im Wasserbecken.
+Bring die Spule zurück ins Kraftwerk. Jetzt fährt der **Magnetzug** zwischen Saffronia City und Dukatia City, und im Radioturm von Lavandia gibt dir der Direktor die Erweiterung für dein Radio.
+> Tipp: Mit dem Radio im Pokéflöten-Sender weckst du das **Relaxo** (Level 50) bei der Digda-Höhle östlich von Orania City.
+
+## Azuria City: Misty und der Quellorden
+@maps ROUTE_24, ROUTE_25, BILLS_HOUSE, CERULEAN_GYM
+@boss MISTY:MISTY1
+@badge Quellorden
+Misty ist nicht in ihrer Arena. Sie ist mit einem Freund am Kap nördlich der Stadt, am Ende von Route 25. Störst du die beiden, kehrt sie zurück.
+Misty kämpft mit Wasser-Pokémon. Elektro- und Pflanzen-Attacken sind sehr effektiv. Ihr **Starmie** ist schnell und kennt Genesung.
+Belohnung: der **Quellorden**.
+
+## Saffronia City: Sabrina und der Sumpforden
+@maps SAFFRON_CITY, SAFFRON_GYM, COPYCATS_HOUSE_2F, SAFFRON_MAGNET_TRAIN_STATION
+@boss SABRINA:SABRINA1
+@badge Sumpforden
+@music C:Music_VioletCity
+Sabrina kämpft mit Psycho-Pokémon. Unlicht-, Käfer- und Geist-Attacken sind sehr effektiv, gegen Unlicht wirkt Psycho gar nicht. In der Arena bringen dich Teleporter von Raum zu Raum.
+Belohnung: der **Sumpforden**.
+- Die **Nachahmerin** hat ihre **Fundsache**, eine Pokémon-Puppe, verloren. Sie liegt im Pokémon-Fanclub in Orania City. Bring sie zurück, dann bekommst du den **Fahrschein** für den Magnetzug.
+
+## Prismania City: Erika und der Farborden
+@maps CELADON_CITY, CELADON_GYM, CELADON_GAME_CORNER
+@boss ERIKA:ERIKA1
+@badge Farborden
+@music C:Music_CeladonCity
+**Erika** in Prismania City kämpft mit Pflanzen-Pokémon. Feuer-, Eis-, Flug- und Gift-Attacken sind sehr effektiv. Belohnung: der **Farborden**.
+> Tipp: In der Spielhalle von Prismania City gibt es Preise wie **TM29 Psychokinese** und Pokémon.
+
+## Fuchsania City: Janina und der Seelenorden
+@maps ROUTE_16, ROUTE_17, FUCHSIA_CITY, FUCHSIA_GYM
+@boss JANINE:JANINE1
+@badge Seelenorden
+@music C:Music_CeladonCity
+Über die Radwege (Route 16 und 17) rollst du bergab nach **Fuchsania City**. Dort leitet jetzt **Janina**, Kogas Tochter, die Arena. Ihre Trainer sind alle als Janina verkleidet.
+Janina kämpft mit Gift-Pokémon. Psycho- und Boden-Attacken sind sehr effektiv. Belohnung: der **Seelenorden**.
+
+## Marmoria City: Rocko und der Felsorden
+@maps DIGLETTS_CAVE, PEWTER_CITY, PEWTER_GYM
+@boss BROCK:BROCK1
+@badge Felsorden
+Durch die **Digda-Höhle** kommst du von Orania City nach Marmoria City (erst Relaxo wecken).
+**Rocko** kämpft mit Gesteins-Pokémon. Wasser-, Pflanzen-, Kampf- und Boden-Attacken sind sehr effektiv. Belohnung: der **Felsorden**.
+[g]- In Marmoria City schenkt dir ein alter Mann den **Silberflügel** für Lugia.
+[s]- In Marmoria City schenkt dir ein alter Mann die **Buntschwinge** für Ho-Oh.
+[c]- In Marmoria City schenkt dir ein alter Mann den **Silberflügel** für Lugia.
+
+## Mondberg: Wiedersehen mit dem Rivalen
+@maps MOUNT_MOON, MOUNT_MOON_SQUARE
+@boss RIVAL2:RIVAL2_1_CHIKORITA, RIVAL2:RIVAL2_1_CYNDAQUIL, RIVAL2:RIVAL2_1_TOTODILE
+@music C:Music_MtMoon
+Am **Mondberg** zwischen Marmoria City und Azuria City wartet dein Rivale noch einmal. Er hat sich verändert und kämpft jetzt mit mehr Respekt vor seinen Pokémon.
+Später triffst du ihn auch im Pokémon-Center auf dem Indigo-Plateau zu einem Kampf.
+
+## Seeschauminseln: Pyro und der Vulkanorden
+@maps ROUTE_19, ROUTE_20, SEAFOAM_GYM, CINNABAR_ISLAND
+@boss BLAINE:BLAINE1
+@badge Vulkanorden
+@music C:Music_Route12
+Von Fuchsania City surfst du über Route 19 und 20 zu den Seeschauminseln. Die **Zinnoberinsel** wurde vom Vulkan zerstört, deshalb hat **Pyro** seine Arena in einer Höhle der **Seeschauminseln** eröffnet.
+Pyro kämpft mit Feuer-Pokémon. Wasser-, Gesteins- und Boden-Attacken sind sehr effektiv. Belohnung: der **Vulkanorden**.
+
+## Vertania City: Blau und der Erdorden
+@maps CINNABAR_ISLAND, ROUTE_21, PALLET_TOWN, ROUTE_1, VIRIDIAN_CITY, VIRIDIAN_GYM
+@boss BLUE:BLUE1
+@badge Erdorden
+@music C:Music_ViridianCity
+Auf der Zinnoberinsel triffst du **Blau**, Eichs Enkel und früheren Champ. Er ist jetzt Arenaleiter in **Vertania City** und wartet dort auf dich.
+Blaus Team ist bunt gemischt und rund Level 56. Gegen sein **Garados** helfen Elektro-Attacken, gegen **Rizeros** Wasser und Pflanze.
+Belohnung: der **Erdorden**, dein sechzehnter.
+> Tipp: In Alabastia wohnt Prof. Eich. Mit allen 16 Orden erlaubt er dir den Weg zum Silberberg.
+
+## Der Silberberg
+@maps ROUTE_28, SILVER_CAVE_OUTSIDE, SILVER_CAVE_POKECENTER_1F, SILVER_CAVE_ROOM_1, SILVER_CAVE_ROOM_2, SILVER_CAVE_ROOM_3
+@boss RED:RED1
+@music C:Music_Route26
+Westlich von Vertania City führt Route 22 zum Tor der Liga und weiter nach Westen über Route 28 zum **Silberberg**. Die wilden Pokémon dort sind die stärksten des Spiels.
+Ganz oben, am Gipfel, steht ein schweigsamer Trainer: **Rot**. Sein Team ist bis Level 81 stark. Sein **Pikachu** ist das schnellste und stärkste davon.
+- Bring dein Team auf mindestens Level 70 und nimm viele Top-Genesungen mit.
+- Gegen sein Pikachu helfen Boden-Pokémon, gegen Glurak Wasser und Gestein.
+> Tipp: Mit dem Sieg über Rot ist die Geschichte von Gold, Silber und Kristall zu Ende. Glückwunsch!

@@ -243,7 +243,7 @@ STATIC_NOTE = {("LAPRAS", "UNION_CAVE_B2F"): ("Nur freitags", "Fridays only"),
                ("LUGIA", "WHIRL_ISLAND_LUGIA_CHAMBER"): ("Braucht den Silberflügel", "Needs the Silver Wing")}
 
 # Trainer classes as the German and English games name them.
-CLASS = {"YOUNGSTER": ("Knirps", "Youngster"), "BUG_CATCHER": ("Käfersammler", "Bug Catcher"), "LASS": ("Göre", "Lass"),
+CLASS = {"YOUNGSTER": ("Schnösel", "Youngster"), "BUG_CATCHER": ("Käfersammler", "Bug Catcher"), "LASS": ("Göre", "Lass"),
          "BIRD_KEEPER": ("Vogelfänger", "Bird Keeper"), "SAILOR": ("Matrose", "Sailor"), "CAMPER": ("Camper", "Camper"),
          "PICNICKER": ("Picknickerin", "Picnicker"), "POKEMANIAC": ("Pokémaniac", "PokéManiac"), "SUPER_NERD": ("Supernerd", "Super Nerd"),
          "HIKER": ("Wanderer", "Hiker"), "BIKER": ("Rowdy", "Biker"), "BURGLAR": ("Dieb", "Burglar"), "FIREBREATHER": ("Feuerspucker", "Firebreather"),
@@ -274,6 +274,14 @@ GYMS = [("VIOLET_CITY", "VIOLET_GYM", "FALKNER:FALKNER1", "flying", "Flügelorde
         ("OLIVINE_CITY", "OLIVINE_GYM", "JASMINE:JASMINE1", "steel", "Stahlorden", "Mineral Badge"),
         ("MAHOGANY_TOWN", "MAHOGANY_GYM", "PRYCE:PRYCE1", "ice", "Eisorden", "Glacier Badge"),
         ("BLACKTHORN_CITY", "BLACKTHORN_GYM", "CLAIR:CLAIR1", "dragon", "Drachenorden", "Rising Badge")]
+KANTO_GYMS = [("PEWTER_CITY", "PEWTER_GYM", "BROCK:BROCK1", "rock", "Felsorden", "Boulder Badge"),
+              ("CERULEAN_CITY", "CERULEAN_GYM", "MISTY:MISTY1", "water", "Quellorden", "Cascade Badge"),
+              ("VERMILION_CITY", "VERMILION_GYM", "LT_SURGE:LT_SURGE1", "electric", "Donnerorden", "Thunder Badge"),
+              ("CELADON_CITY", "CELADON_GYM", "ERIKA:ERIKA1", "grass", "Farborden", "Rainbow Badge"),
+              ("FUCHSIA_CITY", "FUCHSIA_GYM", "JANINE:JANINE1", "poison", "Seelenorden", "Soul Badge"),
+              ("SAFFRON_CITY", "SAFFRON_GYM", "SABRINA:SABRINA1", "psychic", "Sumpforden", "Marsh Badge"),
+              ("CINNABAR_ISLAND", "SEAFOAM_GYM", "BLAINE:BLAINE1", "fire", "Vulkanorden", "Volcano Badge"),
+              ("VIRIDIAN_CITY", "VIRIDIAN_GYM", "BLUE:BLUE1", "ground", "Erdorden", "Earth Badge")]
 
 # The rest of a map constant after its place, German and English.
 PART = {"POKECENTER_1F": ("Pokémon-Center", "Pokémon Center"), "POKECENTER_2F": ("Pokémon-Center 1. OG", "Pokémon Center 2F"),
@@ -313,7 +321,9 @@ PART = {"POKECENTER_1F": ("Pokémon-Center", "Pokémon Center"), "POKECENTER_2F"
         "TEAM_ROCKET_BASE": ("Team Rocket-Hauptquartier", "Team Rocket HQ"), "SQUARE": ("Platz", "Square"), "GIFT_SHOP": ("Andenkenladen", "Gift shop"), "CABINS": ("Kabinen", "Cabins"), "SIDE": ("Seite", "side"),
         "BACK": ("hinten", "back"), "FRONT": ("vorne", "front"), "NORTH": ("Nord", "North"), "SOUTH": ("Süd", "South"),
         "EAST": ("Ost", "East"), "WEST": ("West", "West"), "NW": ("Nordwest", "Northwest"), "NE": ("Nordost", "Northeast"),
-        "SW": ("Südwest", "Southwest"), "SE": ("Südost", "Southeast"), "CENTER": ("Mitte", "Center"), "UNDERGROUND_PATH": ("Tunnelpfad", "Underground path")}
+        "SW": ("Südwest", "Southwest"), "SE": ("Südost", "Southeast"), "CENTER": ("Mitte", "Center"), "UNDERGROUND_PATH": ("Tunnelpfad", "Underground path"),
+        "BARN": ("Stall", "Barn"), "FARMHOUSE": ("Bauernhaus", "Farmhouse"), "SEAFOAM_GYM": ("Arena", "Gym"), "WARDENS_HOME": ("Haus des Wärters", "Warden's home"),
+        "RESEARCH_CENTER": ("Forschungszentrum", "Research Center")}
 FLOOR = {"1F": ("EG", "1F"), "2F": ("1. OG", "2F"), "3F": ("2. OG", "3F"), "4F": ("3. OG", "4F"), "5F": ("4. OG", "5F"), "6F": ("5. OG", "6F"),
          "7F": ("6. OG", "7F"), "8F": ("7. OG", "8F"), "9F": ("8. OG", "9F"), "10F": ("9. OG", "10F"), "11F": ("10. OG", "11F")}
 # Places PokeAPI names differently (or not at all): landmark constant -> PokeAPI identifier or (German, English)
@@ -576,18 +586,31 @@ def build():
 
     # ---------------------------------------------------------------- maps
     def map_tables(tree):
-        consts, sizes = [], {}
+        consts, sizes, group, g = [], {}, {}, 0
         for l in code(tree["constants/map_constants.asm"]):
+            if re.match(r"\s*newgroup\b", l):
+                g += 1
             m = re.match(r"\s*map_const\s+(\w+),\s*(\d+),\s*(\d+)", l)
             if m:
                 consts.append(m.group(1))
                 sizes[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+                group[m.group(1)] = g
         rows = [args(l.strip()[4:]) for l in code(tree["data/maps/maps.asm"]) if l.strip().startswith("map ")]
         info = {}
         for c, r in zip(consts, rows):
             info[c] = {"label": r[0], "tileset": r[1], "env": r[2], "landmark": r[3].replace("LANDMARK_", ""), "music": r[4],
-                       "palette": r[6], "fish": r[7], "w": sizes[c][0], "h": sizes[c][1]}
-        blk = dict(re.findall(r'(\w+)_Blocks:\s*\n\s*INCBIN "([^"]+)"', tree["data/maps/blocks.asm"]))
+                       "palette": r[6], "fish": r[7], "w": sizes[c][0], "h": sizes[c][1], "grp": group[c]}
+        # several maps share one block file: all labels above an INCBIN point to it
+        blk, waiting = {}, []
+        for l in code(tree["data/maps/blocks.asm"]):
+            m = re.match(r"\s*(\w+)_Blocks:", l)
+            if m:
+                waiting.append(m.group(1))
+            m = re.search(r'INCBIN "([^"]+)"', l)
+            if m:
+                for lab in waiting:
+                    blk[lab] = m.group(1)
+                waiting = []
         conn, cur = {}, None
         for l in code(tree["data/maps/attributes.asm"]):
             m = re.match(r"\s*map_attributes\s+(\w+),\s*(\w+)", l)
@@ -603,6 +626,29 @@ def build():
             i["conn"] = conn.get(c, [])
         return info
     map_info = {"gs": map_tables(gs), "c": map_tables(cr)}
+    # a map's MUSIC_* constant as the song the app plays ("C:Music_..." from pokecrystal)
+    music_label = dict(zip(re.findall(r"const (MUSIC_\w+)", cr["constants/music_constants.asm"]),
+                           re.findall(r"dba (Music_\w+)", cr["audio/music_pointers.asm"])))
+
+
+    def gfx_tables(tree):
+        """Overworld sprite files (and their default colours), trainer pictures per class, roof tiles per map group."""
+        files = {}
+        for f in ("gfx/sprites.asm", "gfx/pics.asm", "gfx/pics_gold.asm"):
+            for lab, path in re.findall(r'^(\w+)::?\s*INCBIN "([^"]+)"', tree.get(f, ""), re.M):
+                files[lab] = re.sub(r"\.2bpp(\.lz)?$", ".png", path)
+        consts = [c for c in re.findall(r"const (SPRITE_\w+)", tree["constants/sprite_constants.asm"])]
+        rows = re.findall(r"overworld_sprite (\w+),\s*\d+,\s*\w+,\s*PAL_OW_(\w+)", tree["data/sprites/sprites.asm"])
+        pal_no = {"RED": 0, "BLUE": 1, "GREEN": 2, "BROWN": 3, "PINK": 4, "EMOTE": 5, "TREE": 6, "ROCK": 7, "SILVER": 5}
+        sprites = {c: (files.get(lab, ""), pal_no.get(pal, 0)) for c, (lab, pal) in zip(consts[1:], rows)}
+        pics = [files.get(lab, "") for lab in re.findall(r"dba_pic (\w+)", tree["data/trainers/pic_pointers.asm"])]
+        roofs_txt = tree["data/maps/roofs.asm"]
+        names = [re.sub(r"\.2bpp$", "", x).split("/")[-1] for x in re.findall(r'INCBIN "(gfx/tilesets/roofs/[^"]+)"', roofs_txt)]
+        rconst = re.findall(r"const (ROOF_\w+)", roofs_txt)
+        groups = re.findall(r"^\s*db (-1|ROOF_\w+)", roofs_txt.split("MapGroupRoofs:")[1].split("Roofs:")[0], re.M)
+        roofs = {g: names[rconst.index(r)] for g, r in enumerate(groups) if r != "-1"}
+        return sprites, pics, roofs
+    gfx = {"gs": gfx_tables(gs), "c": gfx_tables(cr)}
     label_map = {side: {i["label"]: c for c, i in mi.items()} for side, mi in map_info.items()}
 
     landmark_en = {}
@@ -689,7 +735,9 @@ def build():
         if floor:
             parts.append(T("UG ", "B") + floor[1:-1] + T("", "F") if floor.startswith("B") else FLOOR.get(floor, (floor, floor))[i_])
         parts = [p for p in parts if p and p != base]
-        return base + (" · " + " ".join(parts) if parts else "")
+        if c == "UNDERGROUND_PATH":
+            return T("Tunnelpfad", "Underground Path")
+        return (base + (" · " + " ".join(parts) if parts else "")).lstrip(" ·")
 
     # ---------------------------------------------------------------- map scripts per version
     def map_texts(v):
@@ -745,6 +793,11 @@ def build():
         return parties
     parties = {"gs": trainer_tables(gs), "c": trainer_tables(cr)}
 
+    def class_pics(tree, side):
+        classes = re.findall(r"^\s*trainerclass\s+(\w+)", tree["constants/trainer_constants.asm"], re.M)
+        return {c: gfx[side][1][i - 1] for i, c in enumerate(classes) if 0 < i <= len(gfx[side][1])}
+    pics = {"gs": class_pics(gs, "gs"), "c": class_pics(cr, "c")}
+
     def trainers(v):
         side = VERSIONS[v][0]
         found = {}
@@ -774,7 +827,7 @@ def build():
             else:
                 cn = CLASS.get(cls, (cls.replace("_", " ").title(), cls.replace("_", " ").title()))[i]
                 name = cn if LANG == "de" else f"{cn} {pname}".strip()
-            out[k] = {"cls": cls, "name": name, "team": p["team"], "where": "", "boss": boss, "maps": maps}
+            out[k] = {"cls": cls, "name": name, "team": p["team"], "where": "", "boss": boss, "maps": maps, "gfx": pics[side].get(cls, "")}
             if LANG == "de" and pname and not boss:
                 out[k]["en"] = pname
         return out
@@ -1155,11 +1208,17 @@ def build():
         return open(p, encoding="utf-8").read() if os.path.exists(p) else default
     tips = g1.parse_tips(read("tips." + LANG + ".txt"))
     games = g1.localize(json.load(open(os.path.join(content, "games.json"), encoding="utf-8")))
-    guide = g1.parse_guide(read("guide." + LANG + ".txt"))
+    # the shared parser knows [rb]/[y]: @boss[gs] and @boss[c] go through it under those names
+    guide = g1.parse_guide(read("guide." + LANG + ".txt").replace("@boss[gs]", "@boss[rb]").replace("@boss[c]", "@boss[y]"))
     for ch in guide:
-        ch["games"] = "gs c" if ch["games"] == "rb y" else ch["games"].replace("rb", "gs").replace("y", "c")
+        ch["games"] = "gs c" if ch["games"] == "rb y" else ch["games"]
         b = ch.pop("bosses", {})
-        ch["bosses"] = {"gs": b.get("rb", []), "c": b.get("y", b.get("rb", []))}
+        ch["bosses"] = {"gs": b.get("rb", []), "c": b.get("y", [])}
+        gym = next((i + 1 for i, x in enumerate(GYMS + KANTO_GYMS) if ch["badge"] and T(x[4], x[5]) == ch["badge"]), 0)
+        if ch["badge"] and not gym:
+            raise SystemExit(f"Kapitel {ch['title']}: unbekannter Orden {ch['badge']}")
+        if gym:
+            ch["gym"] = gym
     for p in pokemon:
         p["tips"] = auto_tips(p, moves) + tips.get(p["no"], [])
     for g in games["games"]:
@@ -1177,6 +1236,8 @@ def build():
             for t in ch["bosses"][side]:
                 if t not in tr["crystal" if side == "c" else "gold"]:
                     raise SystemExit(f"Kapitel {ch['title']}: unbekannter Trainer {t}")
+        if ch["music"] and ch["music"][2:] not in music_label.values():
+            raise SystemExit(f"Kapitel {ch['title']}: unbekannte Musik {ch['music']}")
         for c in ch["maps"]:
             if c not in map_info["c"] and c not in map_info["gs"]:
                 raise SystemExit(f"Kapitel {ch['title']}: unbekannte Karte {c}")
@@ -1194,14 +1255,20 @@ def build():
             m = re.match(r"\s*object_event\s+(.*)", l)
             if not m:
                 continue
+            # object_event x, y, sprite, movement, rx, ry, hour1, hour2, palette, type, sight, script, flag
             a = args(m.group(1))
-            e = {"x": num(a[0]), "y": num(a[1]), "s": a[2].replace("SPRITE_", "").lower()}
-            body = code(secs.get(a[10], "")) if len(a) > 10 else []
-            if a[8] == "OBJECTTYPE_ITEMBALL":
+            spr, dpal = gfx[side][0].get(a[2], ("", 0))
+            e = {"x": num(a[0]), "y": num(a[1]), "s": spr}
+            if len(a) > 8 and a[8] != "0":
+                dpal = {"RED": 0, "BLUE": 1, "GREEN": 2, "BROWN": 3, "PINK": 4, "EMOTE": 5, "SILVER": 5, "TREE": 6, "ROCK": 7}.get(a[8].replace("PAL_NPC_", ""), dpal)
+            if dpal:
+                e["p"] = dpal
+            body = code(secs.get(a[11], "")) if len(a) > 11 else []
+            if a[9] == "OBJECTTYPE_ITEMBALL":
                 it = next((re.match(r"\s*itemball (\w+)", x) for x in body if re.match(r"\s*itemball (\w+)", x)), None)
                 if it:
                     e["item"] = item_name(it.group(1))
-            if a[8] == "OBJECTTYPE_TRAINER":
+            if a[9] == "OBJECTTYPE_TRAINER":
                 tm = next((re.match(r"\s*trainer (\w+),\s*(\w+)", x) for x in body if re.match(r"\s*trainer (\w+),\s*(\w+)", x)), None)
                 e["t"] = [f"{tm.group(1)}:{tm.group(2)}"] if tm and f"{tm.group(1)}:{tm.group(2)}" in tr[v] else []
             objs.append(e)
@@ -1212,8 +1279,12 @@ def build():
                 it = next((re.match(r"\s*hiddenitem (\w+)", x) for x in code(secs.get(m.group(3), "")) if re.match(r"\s*hiddenitem (\w+)", x)), None)
                 if it:
                     hidden.append([int(m.group(1)), int(m.group(2)), item_name(it.group(1))])
+        ts = i["tileset"].replace("TILESET_", "").lower()
+        ts = "johto" if ts == "0" else ts
+        roof = gfx[side][2].get(i["grp"], "") if ts in ("johto", "johto_modern", "battle_tower_outside") else ""
         return {"label": i["label"], "name": map_name(c, side), "w": i["w"], "h": i["h"], "tileset": i["tileset"], "blk": i["blk"],
-                "music": i["music"], "env": i["env"], "palette": i["palette"], "objs": objs, "hidden": hidden, "conn": i["conn"]}
+                "tiles": ts, "grp": i["grp"], "roof": roof,
+                "music": "C:" + music_label[i["music"]] if i["music"] in music_label else "", "env": i["env"], "palette": i["palette"], "objs": objs, "hidden": hidden, "conn": i["conn"]}
     outdoor = ("TOWN", "ROUTE")
     maps = {side: {c: map_entry(c, side) for c in sorted(map_info[side]) if c in used or map_info[side][c]["env"] in outdoor}
             for side in ("gs", "c")}
