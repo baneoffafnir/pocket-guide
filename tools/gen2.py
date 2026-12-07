@@ -292,16 +292,31 @@ PART = {"POKECENTER_1F": ("Pokémon-Center", "Pokémon Center"), "POKECENTER_2F"
         "MR_PSYCHICS_HOUSE": ("Haus von Mr. Psycho", "Mr. Psychic's house"), "TOWER": ("Turm", "Tower"), "BOSS_ROOM": ("Raum des Bosses", "Boss room"),
         "HALL_OF_FAME": ("Ruhmeshalle", "Hall of Fame"), "WILLS_ROOM": ("Willis Raum", "Will's room"), "KOGAS_ROOM": ("Kogas Raum", "Koga's room"),
         "BRUNOS_ROOM": ("Brunos Raum", "Bruno's room"), "KARENS_ROOM": ("Melanies Raum", "Karen's room"), "LANCES_ROOM": ("Siegfrieds Raum", "Lance's room"),
+        "OAKS_LAB": ("Eichs Labor", "Oak's Lab"), "REDS_HOUSE": ("Rots Haus", "Red's house"), "BLUES_HOUSE": ("Blaus Haus", "Blue's house"),
+        "MR_POKEMONS_HOUSE": ("Haus von Mr. Pokémon", "Mr. Pokémon's house"), "POKEMON_FAN_CLUB": ("Pokémon-Fanclub", "Pokémon Fan Club"),
+        "MR_FUJIS_HOUSE": ("Mr. Fujis Haus", "Mr. Fuji's house"), "EARLS_POKEMON_ACADEMY": ("Trainerschule", "Earl's Pokémon Academy"),
+        "KURTS_HOUSE": ("Kurts Haus", "Kurt's house"), "BILLS_HOUSE": ("Bills Haus", "Bill's house"), "MOVE_DELETERS_HOUSE": ("Attacken-Verlerner", "Move Deleter"),
+        "BLACKTHORN_SIDE": ("Seite Ebenholz City", "Blackthorn side"), "MAHOGANY_SIDE": ("Seite Mahagonia City", "Mahogany side"),
+        "VIOLET_ENTRANCE": ("Eingang Viola City", "Violet entrance"), "BLACKTHORN_ENTRANCE": ("Eingang Ebenholz City", "Blackthorn entrance"),
+        "POKECENTER": ("Pokémon-Center", "Pokémon Center"), "ROOM": ("Raum", "Room"), "ITEM_ROOMS": ("Itemräume", "Item rooms"),
+        "ITEM_ROOM": ("Itemraum", "item room"), "WORD_ROOM": ("Inschriftenraum", "word room"), "INNER_CHAMBER": ("Innere Kammer", "Inner chamber"),
+        "CAVE": ("Höhle", "Cave"), "BATTLE_ROOM": ("Kampfraum", "Battle room"), "WISE_TRIOS_ROOM": ("Raum der Weisen", "Wise Trio's room"),
+        "SWITCH_ROOM_ENTRANCES": ("Schalterraum", "Switch room"), "CHARCOAL_KILN": ("Köhlerei", "Charcoal Kiln"),
+        "DRAGON_SHRINE": ("Drachenschrein", "Dragon Shrine"), "FIGHTING_DOJO": ("Kampf-Dojo", "Fighting Dojo"), "SILPH_CO": ("Silph Co.", "Silph Co."),
+        "CABINS_SE_SSE_CAPTAINS_CABIN": ("Kabinen und Kapitänskajüte", "Cabins and captain's cabin"),
+        "CABINS_NNW_NNE_NE": ("Kabinen Nord", "Cabins north"), "CABINS_SW_SSW_NW": ("Kabinen West", "Cabins west"), "BUG_CONTEST": ("Käferturnier", "Bug-Catching Contest"),
+        "TEAM_ROCKET_BASE": ("Team Rocket-Hauptquartier", "Team Rocket HQ"), "SQUARE": ("Platz", "Square"), "GIFT_SHOP": ("Andenkenladen", "Gift shop"), "CABINS": ("Kabinen", "Cabins"), "SIDE": ("Seite", "side"),
         "BACK": ("hinten", "back"), "FRONT": ("vorne", "front"), "NORTH": ("Nord", "North"), "SOUTH": ("Süd", "South"),
-        "EAST": ("Ost", "East"), "WEST": ("West", "West"), "CENTER": ("Mitte", "Center"), "UNDERGROUND_PATH": ("Tunnelpfad", "Underground path")}
+        "EAST": ("Ost", "East"), "WEST": ("West", "West"), "NW": ("Nordwest", "Northwest"), "NE": ("Nordost", "Northeast"),
+        "SW": ("Südwest", "Southwest"), "SE": ("Südost", "Southeast"), "CENTER": ("Mitte", "Center"), "UNDERGROUND_PATH": ("Tunnelpfad", "Underground path")}
 FLOOR = {"1F": ("EG", "1F"), "2F": ("1. OG", "2F"), "3F": ("2. OG", "3F"), "4F": ("3. OG", "4F"), "5F": ("4. OG", "5F"), "6F": ("5. OG", "6F"),
          "7F": ("6. OG", "7F"), "8F": ("7. OG", "8F"), "9F": ("8. OG", "9F"), "10F": ("9. OG", "10F"), "11F": ("10. OG", "11F")}
 # Places PokeAPI names differently (or not at all): landmark constant -> PokeAPI identifier or (German, English)
-LANDMARK_API = {"TIN_TOWER": "bell-tower", "LIGHTHOUSE": "johto-lighthouse", "ROCKET_BASE": "team-rocket-hq", "FAST_SHIP": "ss-aqua",
+LANDMARK_API = {"SILVER_CAVE": "mt-silver-cave", "TIN_TOWER": "bell-tower", "LIGHTHOUSE": "johto-lighthouse", "ROCKET_BASE": "team-rocket-hq", "FAST_SHIP": "ss-aqua",
                 "MT_SILVER": "mt-silver", "UNDERGROUND": "goldenrod-tunnel", "INDIGO_PLATEAU": "indigo-plateau", "VICTORY_ROAD": "kanto-victory-road-2",
                 "DIGLETTS_CAVE": "digletts-cave", "MT_MOON": "mt-moon", "ROCK_TUNNEL": "rock-tunnel", "POWER_PLANT": "power-plant",
                 "SILPH_CO": "silph-co", "POKEMON_TOWER": "pokemon-tower", "SEAFOAM_ISLANDS": "seafoam-islands"}
-LANDMARK_NAME = {"SPECIAL": ("", ""), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
+LANDMARK_NAME = {"SPECIAL": ("", ""), "LAV_RADIO_TOWER": ("Radioturm Lavandia", "Lavender Radio Tower"), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
                  "KURTS_HOUSE": ("Kurts Haus", "Kurt's house"), "POKEMON_LEAGUE": ("Pokémon-Liga", "Pokémon League"),
                  "DRAGONS_DEN": ("Drachenhöhle", "Dragon's Den"), "BATTLE_TOWER": ("Duellturm", "Battle Tower")}
 
@@ -551,6 +566,8 @@ def build():
         return out
 
     cries = [args(l.strip()[8:]) for l in code(cr["data/pokemon/cries.asm"]) if l.strip().startswith("mon_cry ")]
+    # the cry's header label: CRY_* constants in the order of the Cries table (audio/cry_pointers.asm)
+    cry_head = dict(zip(re.findall(r"const (CRY_\w+)", cr["constants/cry_constants.asm"]), re.findall(r"dba (Cry_\w+)", cr["audio/cry_pointers.asm"])))
 
     # ---------------------------------------------------------------- maps
     def map_tables(tree):
@@ -603,39 +620,70 @@ def build():
         en = lm_en.get(lm, lm.replace("_", " ").title()).title().replace("'S", "'s").replace("Pokemon", "Pokémon")
         return en
 
+    # landmarks by constant, and the cities by their short name (BLACKTHORN): words inside map constants
+    city_short = {lm.rsplit("_", 1)[0]: lm for lm in landmark_consts if lm.endswith(("_CITY", "_TOWN"))}
+    city_short.update({"NEW_BARK": "NEW_BARK_TOWN", "CINNABAR": "CINNABAR_ISLAND"})
+
+    def words_name(toks):
+        """Map constant words in the language: landmarks and cities by their names, the rest by PART or as written."""
+        i_, out, k = (0 if LANG == "de" else 1), [], 0
+        while k < len(toks):
+            for j in range(len(toks), k, -1):
+                seq = "_".join(toks[k:j]).replace("MOUNT_", "MT_")
+                if seq in landmark_consts and seq != "SPECIAL":
+                    out.append(landmark_name(seq)); k = j; break
+                if seq in city_short:
+                    out.append(landmark_name(city_short[seq])); k = j; break
+                if seq in PART and j - k > 1:
+                    out.append(PART[seq][i_]); k = j; break
+            else:
+                w = toks[k]
+                out.append(PART.get(w, (w.title(), w.title()))[i_])
+                k += 1
+        return " ".join(x for x in out if x)
+
     def map_name(c, side="c"):
         i = map_info[side].get(c) or map_info["c"].get(c) or map_info["gs"][c]
-        base = landmark_name(i["landmark"])
         lm = i["landmark"]
-        rest = c
-        for pre in sorted({lm, lm.replace("_CITY", ""), lm.replace("_TOWN", ""), lm.replace("_ISLAND", ""), lm.replace("ROUTE_", "ROUTE_"),
-                           "GOLDENROD", "OLIVINE", "ECRUTEAK", "CIANWOOD", "AZALEA", "VIOLET", "CHERRYGROVE", "NEW_BARK", "MAHOGANY",
-                           "BLACKTHORN", "PALLET", "VIRIDIAN", "PEWTER", "CERULEAN", "VERMILION", "LAVENDER", "CELADON", "SAFFRON",
-                           "FUCHSIA", "CINNABAR"}, key=len, reverse=True):
+        base = landmark_name(lm)
+        rest = c.replace("MOUNT_", "MT_")
+        for pre in sorted({lm, lm.replace("_CITY", ""), lm.replace("_TOWN", ""), lm.replace("_ISLAND", "")} | set(city_short), key=len, reverse=True):
             if rest == pre or rest.startswith(pre + "_"):
                 rest = rest[len(pre):].lstrip("_")
                 break
+        for pre in (lm, lm.rstrip("S")):   # OLIVINE_LIGHTHOUSE_1F in the Lighthouse, WHIRL_ISLAND_... in the Whirl Islands
+            if rest == pre or rest.startswith(pre + "_"):
+                rest = rest[len(pre):].lstrip("_")
+                break
+        rest = re.sub(r"_?BETA$", "", rest)
         if not rest:
             return base
         i_ = 0 if LANG == "de" else 1
-        if rest in PART:
-            p = PART[rest][i_]
-            return base + (" · " + p if p else "")
         toks = rest.split("_")
         floor = next((t for t in toks if re.fullmatch(r"B?\d+F", t)), None)
         toks = [t for t in toks if t != floor]
         rest = "_".join(toks)
+        if rest == "POKECENTER" and floor == "1F":
+            floor = None
         parts = []
-        if rest:
-            if rest in PART:
-                parts.append(PART[rest][i_])
-            elif key(rest) in key(base):
-                pass
-            else:
-                parts.append(" ".join(PART.get(w, (w.title(), w.title()))[i_] for w in toks))
+        cham = re.match(r"(\w+?)_(CHAMBER|ITEM_ROOM|WORD_ROOM)$", rest)
+        if rest in PART:
+            parts.append(PART[rest][i_])
+        elif cham and cham.group(1) in const_no:   # the chambers and rooms of the Ruins of Alph, Lugia's chamber
+            sp = sp_names[str(const_no[cham.group(1)])]["name"]
+            kind = {"CHAMBER": ("Kammer", "chamber")}.get(cham.group(2)) or PART[cham.group(2)]
+            parts.append(T(sp + "-" + kind[0], sp + " " + kind[1]))
+        elif rest.endswith("HOUSE"):
+            parts.append(T("Haus", "House"))
+        elif rest.endswith("GATE"):
+            parts.append(T("Tor", "Gate"))
+        elif rest:
+            name = words_name(toks)
+            if name != base:
+                parts.append(name)
         if floor:
             parts.append(T("UG ", "B") + floor[1:-1] + T("", "F") if floor.startswith("B") else FLOOR.get(floor, (floor, floor))[i_])
-        parts = [p for p in parts if p]
+        parts = [p for p in parts if p and p != base]
         return base + (" · " + " ".join(parts) if parts else "")
 
     # ---------------------------------------------------------------- map scripts per version
@@ -756,8 +804,10 @@ def build():
                     lv, sp = rows[ti * 7 + slot]
                     if sp in const_no and sp not in normal.get(mp, set()):
                         add(v, const_no[sp], {"map": mp, "how": "swarm", "lv": [num(lv)] * 2, "p": grass_p[slot] / 100, "t": time})
+        water_maps = set()
         for f in ("data/wild/johto_water.asm", "data/wild/kanto_water.asm"):
             for mp, body in re.findall(r"def_water_wildmons (\w+)(.*?)end_water_wildmons", t[f], re.S):
+                water_maps.add(mp)
                 rows = [args(l.strip()[3:]) for l in code(body) if l.strip().startswith("db ")][1:]
                 for slot, (lv, sp) in enumerate(rows):
                     add(v, const_no[sp], {"map": mp, "how": "water", "lv": [num(lv)] * 2, "p": water_p[slot] / 100})
@@ -787,8 +837,8 @@ def build():
         side = VERSIONS[v][0]
         for c, i in map_info[side].items():
             g = i["fish"].replace("FISHGROUP_", "")
-            if g in ("NONE",) or g not in fishtables:
-                continue
+            if g in ("NONE",) or g not in fishtables or c not in water_maps:
+                continue   # every map names a fish group, but only maps with water (where you can surf) have fish
             for rod, how in (("Old", "old"), ("Good", "good"), ("Super", "super")):
                 for sp, lv, p, time in fishtables[g][rod]:
                     if sp in const_no:
@@ -906,7 +956,8 @@ def build():
              "female": GENDER[s["gender"]], "eggGroups": s["egg"], "hatch": s["hatch"],
              "height": int(sz["height"]) / 10, "weight": int(sz["weight"]) / 10, "dex": dex,
              "learn": {"gs": learn_gs[c]}, "tm": {"gs": [tm_of_move[x] for x in sg["tm"] if x in tm_of_move]},
-             "egg": eggs[c], "evo": evo_list(c), "cry": [cries[no - 1][0].replace("CRY_", "").lower(), num(cries[no - 1][1]), num(cries[no - 1][2])]}
+             "egg": eggs[c], "evo": evo_list(c), "cry": [cry_head[cries[no - 1][0]], int(cries[no - 1][1]), int(cries[no - 1][2])],
+             "gfx": "unown_a" if c == "UNOWN" else c.lower()}   # the picture folder in pret: gfx/pokemon/<gfx>/
         if learn_c[c] != learn_gs[c]:
             p["learn"]["c"] = learn_c[c]
         tmc = [tm_of_move[x] for x in s["tm"] if x in tm_of_move]
