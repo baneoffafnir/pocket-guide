@@ -41,7 +41,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The region map: Kanto of this edition (Red/Blue or Yellow) as one world. Zoomed out it is a soft, modern overview
+ * The region map: Kanto of this edition (Red/Blue, Yellow, FireRed/LeafGreen with Sevii) or Johto and Kanto of Gold/Silver/Crystal as one world. Zoomed out it is a soft, modern overview
  * with town labels, gyms and dungeons; zooming in turns it into the game's own map in its Super Game Boy colours,
  * with animated water and flowers. Type a Pokémon to
  * see where it lives, tap a place for details, or a badge below to fly to its gym.
@@ -66,9 +66,14 @@ public final class RegionScreen extends Screen {
         this.mon = mon == null ? 0 : mon;
     }
 
-    @Override protected String title() { return L.t("Karte ", "Map of ") + (Data.gba(game) ? L.t("Kanto und Sevii", "Kanto and Sevii") : "Kanto"); }
+    @Override protected String title() {
+        return Data.gen2(game) ? L.t("Johto und Kanto", "Johto and Kanto") : L.t("Karte ", "Map of ") + (Data.gba(game) ? L.t("Kanto und Sevii", "Kanto and Sevii") : "Kanto");
+    }
 
-    @Override protected String music() { return "Music_Routes4"; }
+    @Override protected String music() { return Data.gen2(game) ? "C:Music_Route29" : "Music_Routes4"; }
+
+    /** The badge emblem of gym n: Gold/Silver/Crystal count Johto 1-8 and Kanto 9-16, the emblems are the other way round. */
+    private int emblem(int n) { return !Data.gen2(game) ? n : n <= 8 ? n + 8 : n - 8; }
 
     @Override protected String game() { return game; }
 
@@ -112,21 +117,27 @@ public final class RegionScreen extends Screen {
         f.addView(top, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
         top.setElevation(dp(6));
 
-        LinearLayout gyms = Ui.row(a);   // all eight badges in one row: nothing scrolls sideways
+        LinearLayout gyms = Ui.col(a);   // eight badges per row (Gold/Silver/Crystal: Johto, then Kanto): nothing scrolls sideways
         gyms.setPadding(dp(10), dp(6), dp(10), dp(10));
         JSONArray gs = Data.get().gyms();
         int done = Prefs.chapter(a, game);
+        LinearLayout row = null;
+        final int per = Ui.land(a) ? 16 : 8;   // landscape: all sixteen in one row
         for (int i = 0; i < gs.length(); i++) {
+            if (i % per == 0) {
+                row = Ui.row(a);
+                gyms.addView(row, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, i == 0 ? 0 : dp(4), 0, 0));
+            }
             final JSONObject g = gs.optJSONObject(i);
-            final int n = g.optInt("n");
+            final int n = emblem(g.optInt("n"));
             boolean have = badgeChapter(g.optString("badge")) <= done && badgeChapter(g.optString("badge")) >= 0;
             Key k = new Key(a, have ? Ui.mix(Ui.KEY, GuideScreen.BADGE_COLORS[n - 1], 0.22f) : Ui.KEY);
             View b = GuideScreen.badge(a, n, have);
             k.addView(b, Ui.flp(dp(28), dp(28), Gravity.CENTER));
             k.setPadding(dp(2), dp(6), dp(2), dp(11));
-            k.setContentDescription(String.valueOf(n));
+            k.setContentDescription(g.optString("badge"));
             k.onTap(new Runnable() { @Override public void run() { openPlace(placeOfMap(g.optString("city")), true); } });
-            gyms.addView(k, Ui.margins(Ui.lp(0, dp(46), 1), i == 0 ? 0 : dp(2), 0, i == gs.length() - 1 ? 0 : dp(2), 0));
+            row.addView(k, Ui.margins(Ui.lp(0, dp(46), 1), i % per == 0 ? 0 : dp(2), 0, i % per == per - 1 ? 0 : dp(2), 0));
         }
         f.addView(gyms, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM));
         gyms.setElevation(dp(6));
@@ -174,9 +185,23 @@ public final class RegionScreen extends Screen {
                 if (k == null) k = r; else k.union(r);
             }
             view.start(k);
+        } else if (Data.gen2(game)) {   // Gold/Silver/Crystal: start on Johto, Kanto lies to the right
+            Set<String> johto = new HashSet<String>();
+            for (int i = 0; i < places.length(); i++)
+                if ("johto".equals(places.optJSONObject(i).optString("region"))) {
+                    JSONArray ms = places.optJSONObject(i).optJSONArray("maps");
+                    for (int j = 0; j < ms.length(); j++) johto.add(ms.optString(j));
+                }
+            RectF k = null;
+            for (World.Area ar : world.areas) {
+                if (!johto.contains(ar.id) || ar.id.equals("ROUTE_28") || ar.id.equals("SILVER_CAVE_OUTSIDE")) continue;
+                RectF r = new RectF(ar.x * World.BLOCK, ar.y * World.BLOCK, (ar.x + ar.w) * World.BLOCK, (ar.y + ar.h) * World.BLOCK);
+                if (k == null) k = r; else k.union(r);
+            }
+            if (k != null) view.start(k);
         }
         view.overview(ov[0], ov[1]);
-        view.insets(dp(76), dp(70));
+        view.insets(dp(76), dp(Data.gen2(game) && !Ui.land(a) ? 120 : 70));
         view.overlay(new WorldView.Overlay() { @Override public void draw(Canvas c, Matrix m, float s) { markers(c, m, s); } });
         view.onTap(new WorldView.Tap() { @Override public void at(float x, float y) { tapped(x, y); } });
         frame.addView(view, 0, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
@@ -197,18 +222,25 @@ public final class RegionScreen extends Screen {
         return null;
     }
 
-    /** Where each place sits in the world: outdoor places on their maps, the rest fitted from the Town Map. */
+    /**
+     * Where each place sits in the world: outdoor places on their maps, the rest fitted from the Town Map (one fit per
+     * Town Map: Gold/Silver/Crystal have one for Johto and one for Kanto).
+     */
     private void places() {
-        List<float[]> pairs = new ArrayList<float[]>();
+        Map<String, List<float[]>> pairs = new HashMap<String, List<float[]>>();
         for (int i = 0; i < places.length(); i++) {
             JSONObject pl = places.optJSONObject(i);
+            List<float[]> l = pairs.get(pl.optString("region"));
+            if (l == null) pairs.put(pl.optString("region"), l = new ArrayList<float[]>());
             float[] c = center(pl);
-            if (c != null) { pos.put(pl.optString("id"), c); pairs.add(new float[]{pl.optInt("x"), pl.optInt("y"), c[0], c[1]}); }
+            if (c != null) { pos.put(pl.optString("id"), c); l.add(new float[]{pl.optInt("x"), pl.optInt("y"), c[0], c[1]}); }
         }
-        float[] fx = fit(pairs, 0), fy = fit(pairs, 1);
         for (int i = 0; i < places.length(); i++) {
             JSONObject pl = places.optJSONObject(i);
-            if (!pos.containsKey(pl.optString("id"))) pos.put(pl.optString("id"), new float[]{fx[0] * pl.optInt("x") + fx[1], fy[0] * pl.optInt("y") + fy[1]});
+            if (pos.containsKey(pl.optString("id"))) continue;
+            List<float[]> l = pairs.get(pl.optString("region"));
+            float[] fx = fit(l, 0), fy = fit(l, 1);
+            pos.put(pl.optString("id"), new float[]{fx[0] * pl.optInt("x") + fx[1], fy[0] * pl.optInt("y") + fy[1]});
         }
     }
 
@@ -341,7 +373,7 @@ public final class RegionScreen extends Screen {
                     pt[1] = pt[1] + (q[1] + 22 * dens - pt[1]) * near;
                 }
                 if (block < 6) name = name.replaceAll(" (City|Town)$", "").replaceAll("^(Indigo Plateau)$", "Indigo");
-                pill(c, name, pt[0], pt[1], gym == null ? 0 : GuideScreen.BADGE_COLORS[gym.optInt("n") - 1], gym == null ? 0 : gym.optInt("n"), 1, dens);
+                pill(c, name, pt[0], pt[1], gym == null ? 0 : GuideScreen.BADGE_COLORS[emblem(gym.optInt("n")) - 1], gym == null ? 0 : gym.optInt("n"), 1, dens);
             } else if ("route".equals(kind)) {
                 float al = Math.max(0, Math.min(1, (block - 2.2f) / 2f)) * Math.max(labels, 0.0f);
                 if (nest) al = 1;
@@ -465,9 +497,9 @@ public final class RegionScreen extends Screen {
         if (gym != null) {
             JSONObject leader = d.trainers(game).optJSONObject(gym.optString("leader"));
             LinearLayout g = Ui.row(a);
-            g.setBackground(Ui.panel(a, GuideScreen.BADGE_COLORS[gym.optInt("n") - 1]));
+            g.setBackground(Ui.panel(a, GuideScreen.BADGE_COLORS[emblem(gym.optInt("n")) - 1]));
             g.setPadding(dp(12), dp(10), dp(12), dp(10));
-            g.addView(GuideScreen.badge(a, gym.optInt("n"), true), Ui.lp(dp(36), dp(36)));
+            g.addView(GuideScreen.badge(a, emblem(gym.optInt("n")), true), Ui.lp(dp(36), dp(36)));
             LinearLayout gt = Ui.col(a);
             gt.addView(Ui.text(a, L.t("Arena ", "Gym ") + gym.optInt("n") + ": " + (leader == null ? "" : leader.optString("name")), 15, Ui.TEXT, Ui.BLACK));
             gt.addView(Ui.text(a, gym.optString("badge"), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));

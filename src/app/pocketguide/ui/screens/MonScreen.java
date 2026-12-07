@@ -763,7 +763,6 @@ public final class MonScreen extends Screen {
             c.addView(Ui.body(a, why));
         } else {
             for (int i = 0; i < list.length(); i++) c.addView(locRow(list.optJSONObject(i)));
-            if (Data.gen2(game)) { tabBox.addView(c); return; }   // no region map of Johto yet
             Key show = Key.glyph(a, Glyph.MAP, L.t("Auf der Karte zeigen", "Show on the map"), 0xFF3DDC84, false, new Runnable() {
                 @Override public void run() { a.push(new RegionScreen(game, no), MainActivity.Anim.SLIDE); }
             });
