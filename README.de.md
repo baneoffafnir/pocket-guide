@@ -33,7 +33,7 @@
 
 ## Was ist neu in 0.1.6?
 
-- **Gold, Silber und Kristall (erster Teil):** Johto ist da, mit Pokédex und Items aller drei Editionen: 251 Pokémon mit Fundorten nach Tageszeit, Kopfnuss-Bäumen, Schwärmen und Käferturnier, dazu 192 Items mit allen Fundorten und der Kampf-Helfer mit Stahl und Unlicht. Lösung, Regionskarte und Sound folgen.
+- **Gold, Silber und Kristall (erster Teil):** Johto ist da, mit Pokédex und Items aller drei Editionen: 251 Pokémon mit Fundorten nach Tageszeit, Kopfnuss-Bäumen, Schwärmen und Käferturnier, dazu 192 Items mit allen Fundorten und der Kampf-Helfer mit Stahl und Unlicht. Musik und Rufe kommen aus einem Nachbau der Gen-2-Soundengine, die Einträge zeigen die Original-Sprites von Gold, Silber und Kristall in Farbe. Lösung und Regionskarte folgen.
 - **Querformat:** Gedreht nutzt jede Seite die Breite. Einträge zeigen links das Bild und rechts die Infos, der Kampf-Helfer das Typ-Rad neben den Stärken. Regionen, Kapitel und Abenteuer stehen in zwei Spalten, alle Module einer Region in einer Reihe. Beim Drehen bleibt die Seite offen, wo sie war.
 - **Fortschritt pro Edition:** Markiere Pokémon als gesehen oder gefangen und hake jedes Item ab, das du eingesammelt hast, im Item-Eintrag oder direkt im Kapitel. Das Pokédex-Rad zeigt Markierungen und filtert nach Fortschritt, Spielseite und Abenteuer zählen mit. In den Einstellungen lässt sich jede Edition neu starten.
 
@@ -56,7 +56,7 @@
 | 🗺️ **Komplettlösung** | Kapitel für Kapitel, mit Originalkarten, Trainern und Items. |
 | 🧭 **Regionskarte** | Kanto zum Zoomen, von der Übersicht bis zur Originalkarte; Fundorte jedes Pokémon. |
 | ⚔️ **Kampf-Helfer** | Typen-Mindmap für jede Ära, Konter für jedes Pokémon. |
-| 🔊 **Original-Sound** | Musik, Effekte und Rufe aus nachgebauten GB- und GBA-Soundengines. |
+| 🔊 **Original-Sound** | Musik, Effekte und Rufe aus nachgebauten Soundengines von GB, GBC und GBA. |
 | 🌍 **Englisch und Deutsch** | Umschaltbar in den Einstellungen, samt aller Namen. |
 | 🕹️ **Controller** | Für Handhelds gemacht: A, B, Start, L/R und Querformat. |
 
@@ -64,7 +64,7 @@
 
 1. Die APK aus dem [neuesten Release](https://github.com/baneoffafnir/pocket-guide/releases/latest) herunterladen.
 2. Öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.
-3. Beim ersten Start lädt die App die Spieldaten für Musik und Karten (etwa 11 MB), danach läuft fast alles offline.
+3. Beim ersten Start lädt die App die Spieldaten für Musik und Karten (etwa 16 MB), danach läuft fast alles offline.
 
 Benötigt Android 12 oder neuer. Getestet auf aktuellen Android-Smartphones und im Android-16-Emulator.
 

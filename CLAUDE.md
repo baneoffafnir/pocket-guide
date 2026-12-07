@@ -2,7 +2,7 @@
 
 Android companion app for playing through every Pokémon generation: Pokédex and items, walkthrough, region map,
 battle helper, edition differences. Designed to look and feel like a Pokédex. Red, Blue, Yellow and FireRed/LeafGreen
-are done; Gold/Silver/Crystal have Pokédex, items and battle helper (walkthrough, region map, sound still to come).
+are done; Gold/Silver/Crystal have Pokédex, items, battle helper and sound (walkthrough and region map still to come).
 `assets/data/generations.json` is one entry per region (not per release year): its games carry their own `gen`, so
 remakes sit with their region (FireRed/LeafGreen and Let's Go in Kanto, HGSS in Johto, ORAS in Hoenn, BDSP and
 Legends: Arceus in Sinnoh, Legends: Z-A in Kalos); games with an `id` are playable, the rest are teasers.
@@ -56,7 +56,9 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   note hangs on (`./build.sh test` checks every effect and cry ends silent). `Sound.holdMusic()` pauses the music
   in place while an entry's cry or jingle plays (MonScreen, ItemScreen). `Mp2k` rebuilds the GBA driver (m4a) of
   pokefirered: MIDI songs converted like mid2agb, voice groups, samples mixed at 13379 Hz with m4a's envelopes and
-  reverb, CGB channels. Songs named `mus_*` play there; on FireRed/LeafGreen pages (`Sound.gba(true)`, set by
+  reverb, CGB channels. `GbcEngine` ports pokecrystal's audio/engine.asm (GbAsm with `gen2` assembles its dialect):
+  "C:" songs and Gen 2 cries (`cry` = [header label, pitch, length]); on Gold/Silver/Crystal pages (`Sound.gen2(true)`)
+  the pages' Red/Blue labels map to Johto songs. Songs named `mus_*` play there; on FireRed/LeafGreen pages (`Sound.gba(true)`, set by
   MainActivity.focus) Red/Blue labels the pages use are mapped to FireRed songs/effects, cries are the WAVs.
   `core/io/Png` reads indexed PNGs as colour indices plus JASC palettes.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
@@ -66,7 +68,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
   repo URLs), `World` (the region map, see below), `GbaMaps` (FireRed/LeafGreen maps from layouts, metatiles and
   indexed tilesets; used by World and MapArt). Pret sides: rb, y, frlg (pokefirered, 8.6 MB, keeps sound, tilesets,
-  layouts, Pokémon/trainer/object pictures).
+  layouts, Pokémon/trainer/object pictures), gs (pokegold), c (pokecrystal); `Pret.SIDES` lists them in download order.
 - `Sprites` kinds: `HD` (512 px HOME renders, the Pokédex entry), `THUMB` (same file at 256 px: Dex list, tiles,
   game page; `HD` starts from a cached `THUMB` so the entry opens seamlessly), `STATIC`/`ANIM` (fallbacks), `ART`
   (official artwork, generation tiles), `GB_RB`/`GB_Y` (from pret). One look everywhere: no pixel sprites in lists.
