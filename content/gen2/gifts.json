@@ -1,0 +1,18 @@
+{
+  "all": [
+    {"no": 243, "map": "BURNED_TOWER_B1F", "how": "roam", "lv": 40, "note": "Flieht aus der Turmruine und wandert danach durch Johto", "note_en": "Flees the Burned Tower, then roams Johto"},
+    {"no": 244, "map": "BURNED_TOWER_B1F", "how": "roam", "lv": 40, "note": "Flieht aus der Turmruine und wandert danach durch Johto", "note_en": "Flees the Burned Tower, then roams Johto"}
+  ],
+  "gs": [
+    {"no": 245, "map": "BURNED_TOWER_B1F", "how": "roam", "lv": 40, "note": "Flieht aus der Turmruine und wandert danach durch Johto", "note_en": "Flees the Burned Tower, then roams Johto"}
+  ],
+  "crystal": [
+    {"no": 172, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 173, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 174, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 236, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 238, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 239, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"},
+    {"no": 240, "map": "DAY_CARE", "how": "egg", "note": "Kurios-Ei aus der Pension", "note_en": "Odd Egg from the Day Care"}
+  ]
+}

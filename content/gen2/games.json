@@ -1,0 +1,38 @@
+{
+  "gen": 2,
+  "region": "Johto",
+  "games": [
+    {"id": "gold", "cover": {"de": "gbc:Pokemon - Goldene Edition (Germany) (SGB Enhanced) (GB Compatible)", "en": "gbc:Pokemon - Gold Version (USA, Europe) (SGB Enhanced) (GB Compatible)"},
+     "name": {"de": "Pokémon Goldene Edition", "en": "Pokémon Gold Version"}, "short": {"de": "Gold", "en": "Gold"}, "guide": "gs",
+     "color": "#C9A227", "dark": "#5E4A0A", "mascot": 250, "year": 2001,
+     "release": {"de": "6. April 2001 (Europa)", "en": "October 2000 (North America), April 2001 (Europe)"},
+     "platform": {"de": "Game Boy Color (läuft auch auf dem Game Boy)", "en": "Game Boy Color (also runs on the Game Boy)"},
+     "tagline": {"de": "Ho-Oh auf dem Cover. Menki, Fukano, Webarak, Skorgla, Teddiursa und Mantax nur hier.",
+                 "en": "Ho-Oh on the cover; Mankey, Growlithe, Spinarak, Gligar, Teddiursa and Mantine only here."}},
+    {"id": "silver", "cover": {"de": "gbc:Pokemon - Silberne Edition (Germany) (SGB Enhanced) (GB Compatible)", "en": "gbc:Pokemon - Silver Version (USA, Europe) (SGB Enhanced) (GB Compatible)"},
+     "name": {"de": "Pokémon Silberne Edition", "en": "Pokémon Silver Version"}, "short": {"de": "Silber", "en": "Silver"}, "guide": "gs",
+     "color": "#8C9AA8", "dark": "#3B4652", "mascot": 249, "year": 2001,
+     "release": {"de": "6. April 2001 (Europa)", "en": "October 2000 (North America), April 2001 (Europe)"},
+     "platform": {"de": "Game Boy Color (läuft auch auf dem Game Boy)", "en": "Game Boy Color (also runs on the Game Boy)"},
+     "tagline": {"de": "Lugia auf dem Cover. Mauzi, Vulpix, Ledyba, Panzaeron und Phanpy nur hier.",
+                 "en": "Lugia on the cover; Meowth, Vulpix, Ledyba, Skarmory and Phanpy only here."}},
+    {"id": "crystal", "cover": {"de": "gbc:Pokemon - Kristall-Edition (Germany)", "en": "gbc:Pokemon - Crystal Version (USA, Europe) (Rev 1)"},
+     "name": {"de": "Pokémon Kristall-Edition", "en": "Pokémon Crystal Version"}, "short": {"de": "Kristall", "en": "Crystal"}, "guide": "c",
+     "color": "#3FA7D6", "dark": "#164E66", "mascot": 245, "year": 2001,
+     "release": {"de": "2. November 2001 (Europa)", "en": "July 2001 (North America), November 2001 (Europe)"},
+     "platform": "Game Boy Color",
+     "tagline": {"de": "Suicune auf dem Cover. Erstmals auch als Mädchen spielbar, dazu Duellturm und Attacken-Lehrer.",
+                 "en": "Suicune on the cover. For the first time you can play as a girl, plus the Battle Tower and move tutors."}}
+  ],
+  "differences": [
+    {"title": {"de": "Was unterscheidet Gold und Silber?", "en": "How do Gold and Silver differ?"}, "games": ["gold", "silver"],
+     "text": {"de": "Die Geschichte ist gleich. Auf dem Cover ist Ho-Oh (Gold) oder Lugia (Silber), und einige Pokémon gibt es nur in einer Edition: Gold hat Menki, Fukano, Webarak, Skorgla, Teddiursa und Mantax mit ihren Entwicklungen, Silber dafür Mauzi, Vulpix, Ledyba, Panzaeron, Phanpy und ihre Entwicklungen. Die fehlenden bekommst du nur durch Tauschen.",
+              "en": "The story is the same. Ho-Oh (Gold) or Lugia (Silver) is on the cover, and some Pokémon live in one edition only: Gold has Mankey, Growlithe, Spinarak, Gligar, Teddiursa and Mantine with their evolutions, Silver has Meowth, Vulpix, Ledyba, Skarmory, Phanpy and theirs. The missing ones come only by trading."}},
+    {"title": {"de": "Was ist in Kristall neu?", "en": "What is new in Crystal?"}, "games": ["gold", "silver", "crystal"],
+     "text": {"de": "Du kannst erstmals ein Mädchen spielen. Pokémon bewegen sich zu Beginn eines Kampfes, beim Betreten eines Ortes erscheint sein Name, und es gibt Attacken-Lehrer und den Duellturm. Die Geschichte dreht sich mehr um Suicune und den Trainer Eusin, einige Trainer und Orte haben sich verschoben.",
+              "en": "For the first time you can play as a girl. Pokémon move at the start of a battle, place names appear when you enter, and there are move tutors and the Battle Tower. The story centres more on Suicune and Eusine; some trainers and places moved."}},
+    {"title": {"de": "Wie spielen Tag und Nacht mit?", "en": "How do day and night work?"}, "games": ["gold", "silver", "crystal"],
+     "text": {"de": "Die Spiele haben eine Uhr mit Morgen, Tag und Nacht. Manche Pokémon erscheinen nur zu bestimmten Zeiten; der Pokédex-Eintrag zeigt bei jedem Fundort, wann.",
+              "en": "The games have a clock with morning, day and night. Some Pokémon appear only at certain times; the Pokédex entry shows when for each place."}}
+  ]
+}
