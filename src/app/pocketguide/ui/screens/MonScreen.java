@@ -17,12 +17,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
 import app.pocketguide.ui.kit.Flow;
 import app.pocketguide.ui.kit.Glyph;
+import app.pocketguide.ui.kit.GlyphView;
 import app.pocketguide.ui.kit.Grid;
 import app.pocketguide.ui.kit.Key;
 import app.pocketguide.ui.kit.Sheet;
@@ -83,7 +85,7 @@ public final class MonScreen extends Screen {
             a.root.addView(fly, lp);
             fly.setElevation(Ui.dp(a, 30));
             boolean land = Ui.land(a);   // landscape: the picture sits in the header column on the left
-            float size = Ui.dp(a, land ? 140 : 170), mid = land ? Ui.dp(a, Page.ENTRY_SIDE_DP + 12) / 2f : a.stack.getWidth() / 2f;
+            float size = Ui.dp(a, land ? 120 : 170), mid = land ? Ui.dp(a, Page.ENTRY_SIDE_DP + 12) / 2f : a.stack.getWidth() / 2f;
             float tx = st[0] + mid - size / 2f - at[0], ty = st[1] + Ui.dp(a, land ? 30 : 40) - at[1];
             float sc = size / Math.max(1, from.getWidth());
             fly.setPivotX(0);
@@ -187,18 +189,20 @@ public final class MonScreen extends Screen {
         ((FrameLayout.LayoutParams) plat.getLayoutParams()).bottomMargin = dp(8);
         sprite = new ImageView(a);
         sprite.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int pic = entry.side != null ? 140 : 170;   // landscape: the whole header fits the display's height
+        boolean land = entry.side != null;
+        int pic = land ? 120 : 170;   // landscape: the whole header fits the display's height
         stage.addView(sprite, Ui.flp(dp(pic), dp(pic), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
         Sprites.into(sprite, no, Sprites.Kind.HD);
         Ui.hover(sprite, 2200);
         center.addView(stage, Ui.lp(dp(240), dp(pic + 30)));
         center.addView(Ui.label(a, L.t("NR.", "NO.") + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
-        center.addView(Ui.heading(a, m.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
+        center.addView(Ui.heading(a, m.optString("name"), land ? 28 : 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(land ? 6 : 8), 0, dp(4)));
         center.addView(Ui.text(a, m.optString("genus") + (L.de() && !m.optString("en").equals(m.optString("name")) ? "  ·  " + m.optString("en") : ""), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(Ui.WRAP, Ui.WRAP));
         LinearLayout types = Ui.row(a);
         JSONArray ts = m.optJSONArray("types");
         for (int i = 0; i < ts.length(); i++) types.addView(TypeTag.of(a, ts.optString(i), false), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(3), 0, dp(3), 0));
-        center.addView(types, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, 0));
+        center.addView(types, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(land ? 8 : 12), 0, 0));
+        center.addView(status(), Ui.margins(Ui.lp(Ui.WRAP, dp(42)), 0, dp(land ? 8 : 12), 0, 0));
         LinearLayout acts = Ui.row(a);
         Key prev = Key.glyph(a, Glyph.PREV, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(-1); } });
         Key cry = Key.glyph(a, Glyph.SOUND, L.t("Ruf", "Cry"), Ui.BLUE, false, new Runnable() { @Override public void run() { cry(); } });
@@ -219,7 +223,7 @@ public final class MonScreen extends Screen {
             acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, dp(8), 0));
             acts.addView(next, Ui.lp(dp(52), dp(50)));
         }
-        center.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(16), 0, 0));
+        center.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(land ? 10 : 16), 0, 0));
         hero.addView(center, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
         entry.header().addView(hero);
 
@@ -255,6 +259,42 @@ public final class MonScreen extends Screen {
             a.main.postDelayed(new Runnable() { @Override public void run() { cry(); } }, 380);
             Ui.enter(center, 80);
         } else if (!quiet) cry();
+    }
+
+    /**
+     * Seen or caught in this edition: a key that steps through not seen, seen and caught, like ticking the entry off
+     * in the game's Pokédex. The Pokédex dial and the game page count them.
+     */
+    private Key status() {
+        final Key k = new Key(a, Ui.KEY);
+        k.radius(12).depth(4);
+        k.setPadding(dp(14), 0, dp(16), dp(4));
+        final LinearLayout l = Ui.row(a);
+        l.setGravity(Gravity.CENTER);
+        k.addView(l, Ui.flp(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
+        final Runnable paint = new Runnable() {
+            @Override public void run() {
+                int st = Progress.mon(a, game, no);
+                int c = st == Progress.CAUGHT ? Ui.SHELL : st == Progress.SEEN ? 0xFFCFE0FF : Ui.KEY;
+                k.setColor(c);
+                l.removeAllViews();
+                l.addView(new GlyphView(a, st == Progress.SEEN ? Glyph.SEARCH : Glyph.BALL, Ui.ink(c)), Ui.lp(dp(18), dp(18)));
+                String s = st == Progress.CAUGHT ? L.t("Gefangen", "Caught") : st == Progress.SEEN ? L.t("Gesehen", "Seen") : L.t("Nicht gesehen", "Not seen");
+                l.addView(Ui.text(a, s, 14, Ui.ink(c), Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
+            }
+        };
+        paint.run();
+        k.sound(null);
+        k.onTap(new Runnable() {
+            @Override public void run() {
+                int next = (Progress.mon(a, game, no) + 1) % 3;
+                Progress.mon(a, game, no, next);
+                Sound.get().sfx(next == Progress.CAUGHT ? "SFX_Get_Item1_1" : "SFX_Press_AB_1");
+                if (next == Progress.CAUGHT) a.pulse();
+                paint.run();
+            }
+        });
+        return k;
     }
 
     private void cry() {

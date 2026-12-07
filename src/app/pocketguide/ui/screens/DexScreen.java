@@ -17,6 +17,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.Screen;
@@ -44,6 +45,9 @@ public final class DexScreen extends Screen {
     private final List<Integer> shown = new ArrayList<Integer>();
     private final List<JSONObject> shownItems = new ArrayList<JSONObject>();
     private String query = "", type = null, cat = null;
+    /** Progress filter: ALL, or Progress.CAUGHT/SEEN, or MISSING (not caught; items: still to pick up). */
+    private int have = ALL;
+    private static final int ALL = -1, MISSING = 3;
     /** The dial shows the items instead of the Pokémon. */
     private boolean items;
     private Key monKey, itemKey;
@@ -60,6 +64,9 @@ public final class DexScreen extends Screen {
     @Override protected String title() { return (items ? "Items " : "Pokédex ") + Data.get().game(game).optString("short"); }
 
     @Override protected String music() { return "Music_OaksLab"; }
+
+    /** Back from an entry: its seen/caught mark or picked-up items may have changed. */
+    @Override protected void shown() { if (adapter != null) adapter.notifyDataSetChanged(); }
 
     @Override protected String game() { return game; }
 
@@ -189,6 +196,7 @@ public final class DexScreen extends Screen {
     private void mode(final boolean toItems) {
         if (toItems == items) return;
         items = toItems;
+        have = ALL;   // the progress filters of Pokémon and items differ
         Sound.get().sfx("SFX_Swap_1");
         a.retitle();
         paintModes();
@@ -373,7 +381,9 @@ public final class DexScreen extends Screen {
 
     private void pickType() {
         LinearLayout c = Ui.col(a);
-        c.addView(Ui.heading(a, L.t("Nach Typ filtern", "Filter by type"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
+        c.addView(Ui.heading(a, L.t("Filtern", "Filter"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
+        progressChoices(c);
+        c.addView(Ui.label(a, L.t("TYP", "TYPE"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(16), 0, dp(10)));
         Flow f = new Flow(a, dp(8));
         f.addView(typeChoice(null));
         for (String t : Data.get().typeIds(Data.get().era(Data.get().eraId()))) f.addView(typeChoice(t));
@@ -383,12 +393,44 @@ public final class DexScreen extends Screen {
 
     private void pickCat() {
         LinearLayout c = Ui.col(a);
-        c.addView(Ui.heading(a, L.t("Nach Kategorie filtern", "Filter by category"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
+        c.addView(Ui.heading(a, L.t("Filtern", "Filter"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(14)));
+        progressChoices(c);
+        c.addView(Ui.label(a, L.t("KATEGORIE", "CATEGORY"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(16), 0, dp(10)));
         Flow f = new Flow(a, dp(8));
         f.addView(catChoice(null));
         for (String k : Data.get().itemCats()) f.addView(catChoice(k));
         c.addView(f);
         Sheet.show(a, c);
+    }
+
+    /** The progress filter on top of the filter sheet: Pokémon caught, seen or missing; items picked up or not. */
+    private void progressChoices(LinearLayout c) {
+        c.addView(Ui.label(a, L.t("FORTSCHRITT", "PROGRESS"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(10)));
+        Flow f = new Flow(a, dp(8));
+        int[] ids = items ? new int[]{ALL, Progress.CAUGHT, MISSING} : new int[]{ALL, Progress.CAUGHT, Progress.SEEN, MISSING};
+        for (final int id : ids) {
+            Key k = Key.text(a, haveName(id), id == ALL ? Ui.SHELL : id == MISSING ? Ui.KEY : id == Progress.SEEN ? 0xFFCFE0FF : Ui.GREEN, new Runnable() {
+                @Override public void run() {
+                    have = id;
+                    paintTypeKey();
+                    filter();
+                    if (a.sheetClose != null) a.sheetClose.run();
+                }
+            });
+            k.setPadding(dp(14), dp(8), dp(14), dp(13));
+            ((TextView) k.getChildAt(0)).setTextSize(14);
+            k.setLayoutParams(Ui.lp(Ui.WRAP, dp(46)));
+            k.selected(id == have);
+            f.addView(k);
+        }
+        c.addView(f);
+    }
+
+    private String haveName(int id) {
+        if (id == ALL) return L.t("Alle", "All");
+        if (id == MISSING) return items ? L.t("Noch offen", "Still to get") : L.t("Nicht gefangen", "Not caught");
+        if (id == Progress.SEEN) return L.t("Nur gesehen", "Seen only");
+        return items ? L.t("Eingesammelt", "Picked up") : L.t("Gefangen", "Caught");
     }
 
     private View catChoice(final String k) {
@@ -427,12 +469,14 @@ public final class DexScreen extends Screen {
 
     private void paintTypeKey() {
         String f = items ? cat : type;
-        int c = f == null ? Ui.SHELL : items ? Data.catColor(cat) : Data.get().typeColor(type);
+        int c = f == null ? (have == ALL ? Ui.SHELL : Ui.TEAL) : items ? Data.catColor(cat) : Data.get().typeColor(type);
         typeKey.setColor(c);
         LinearLayout l = (LinearLayout) typeKey.getChildAt(0);
         ((GlyphView) l.getChildAt(0)).set(items ? Glyph.BAG : Glyph.TYPES, Ui.ink(c));
         TextView t = (TextView) l.getChildAt(1);
-        t.setText(f == null ? (items ? L.t("Kategorie", "Category") : L.t("Typ", "Type")) : items ? Data.itemCatShort(cat) : Data.get().typeName(type));
+        String label = f == null ? null : items ? Data.itemCatShort(cat) : Data.get().typeName(type);
+        if (have != ALL) label = label == null ? haveName(have) : label + " · " + haveName(have);
+        t.setText(label == null ? (items ? L.t("Kategorie", "Category") : L.t("Typ", "Type")) : label);
         t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setMaxWidth(dp(110));
@@ -451,6 +495,10 @@ public final class DexScreen extends Screen {
             for (JSONObject it : all) {
                 if (cat != null && !cat.equals(it.optString("cat"))) continue;
                 if (!query.isEmpty() && !(it.optString("name") + " " + it.optString("tm")).toLowerCase(Locale.ROOT).contains(query)) continue;
+                if (have != ALL) {   // only items with places to pick up count here
+                    int[] n = Progress.item(a, game, it);
+                    if (n[1] == 0 || (have == MISSING) == (n[0] == n[1])) continue;
+                }
                 shownItems.add(it);
             }
             count.setText(shownItems.size() + "/" + all.size());
@@ -463,6 +511,10 @@ public final class DexScreen extends Screen {
         for (int n : d.nos()) {
             JSONObject m = d.mon(n);
             if (type != null && !m.optJSONArray("types").toString().contains("\"" + type + "\"")) continue;
+            if (have != ALL) {
+                int st = Progress.mon(a, game, n);
+                if (have == MISSING ? st == Progress.CAUGHT : st != have) continue;
+            }
             if (!query.isEmpty()) {
                 String hay = (m.optString("name") + " " + m.optString("en") + " " + n + " " + Ui.no(n)).toLowerCase(Locale.ROOT);
                 if (!hay.contains(query)) continue;
@@ -497,6 +549,8 @@ public final class DexScreen extends Screen {
         final ImageView img = new ImageView(a);
         final TextView no = Ui.label(a, "", 8, Ui.FAINT), name = Ui.text(a, "", 21, Ui.TEXT, Ui.BLACK), badge = Ui.label(a, "", 5, Ui.INK);
         final TextView types = Ui.text(a, "", 12, Ui.DIM, Ui.CONDENSED);
+        /** Caught or seen (a ball), all of an item picked up (a check). */
+        final GlyphView mark = new GlyphView(a, Glyph.BALL, Ui.SHELL);
         int mon, color, pos;
         JSONObject item;
         float lit = -1;
@@ -509,7 +563,8 @@ public final class DexScreen extends Screen {
             img.setScaleType(ImageView.ScaleType.FIT_CENTER);
             card.addView(img, Ui.lp(dp(PIC), dp(PIC)));
             LinearLayout t = Ui.col(a);
-            LinearLayout line = Ui.row(a);   // number, and the trade or event tag right after it
+            LinearLayout line = Ui.row(a);   // progress mark, number, and the trade or event tag right after it
+            line.addView(mark, Ui.margins(Ui.lp(dp(14), dp(14)), 0, 0, dp(6), 0));
             line.addView(no);
             badge.setPadding(dp(5), dp(3), dp(5), dp(3));
             badge.setBackground(Ui.round(Ui.GOLD, dp(4)));
@@ -562,6 +617,9 @@ public final class DexScreen extends Screen {
                     if (differs.contains(gs.optJSONObject(i).optString("id"))) g.append(g.length() == 0 ? "" : "/").append(gs.optJSONObject(i).optString("short"));
                 badge.setText(("≠ " + g).toUpperCase(Locale.ROOT));   // "≠ GELB": Yellow hands it out elsewhere
             }
+            int[] got = Progress.item(a, game, it);
+            mark.setVisibility(got[0] > 0 ? View.VISIBLE : View.GONE);
+            mark.set(Glyph.CHECK, got[0] == got[1] ? Ui.GREEN : Ui.FAINT);
             ItemScreen.picture(img, it);
             focus(0f);
         }
@@ -587,6 +645,9 @@ public final class DexScreen extends Screen {
             boolean has = Data.get().has(game, n);
             badge.setVisibility(has ? View.GONE : View.VISIBLE);
             badge.setText(Data.get().event(n) ? "EVENT" : L.t("TAUSCH", "TRADE"));
+            int st = Progress.mon(a, game, n);
+            mark.setVisibility(st == Progress.NONE ? View.GONE : View.VISIBLE);
+            mark.set(Glyph.BALL, st == Progress.CAUGHT ? Ui.SHELL : Ui.FAINT);
             Sprites.into(img, n, Sprites.Kind.THUMB);
             focus(0f);
         }

@@ -110,6 +110,9 @@ public final class Data {
     /** How many Pokémon the current pack has. */
     public int count() { return cur.nos.length; }
 
+    /** How many Pokémon a game's Pokédex holds (its pack's, whichever pack is in use). */
+    public int count(String game) { Pack p = byGame.get(game); return (p == null ? cur : p).nos.length; }
+
     /** The national numbers of the current pack's Pokémon, in order (FireRed/LeafGreen skips Hoenn). */
     public int[] nos() { return cur.nos; }
 
@@ -332,10 +335,10 @@ public final class Data {
     /** All items of the pack (every one a game hands out), sorted by category. */
     public JSONArray items() { return cur.json.optJSONArray("items"); }
 
-    /** The items one game hands out. */
+    /** The items one game hands out (from that game's pack, whichever pack is in use). */
     public List<JSONObject> items(String game) {
         List<JSONObject> out = new ArrayList<JSONObject>();
-        JSONArray all = items();
+        JSONArray all = pack(game).optJSONArray("items");
         for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optJSONObject("where").has(game)) out.add(all.optJSONObject(i));
         return out;
     }
