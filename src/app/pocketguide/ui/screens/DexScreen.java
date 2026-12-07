@@ -65,6 +65,19 @@ public final class DexScreen extends Screen {
 
     @Override protected Section section() { return Section.DEX; }
 
+    /** Turning the device: the dial comes back on the same entry. */
+    @Override protected View rebuild() {
+        final int keep = centered;
+        View v = create();
+        if (keep > 0) wheel.post(new Runnable() {
+            @Override public void run() {
+                wheel.setSelectionFromTop(keep + wheel.getHeaderViewsCount(), wheel.getHeight() / 2 - dp(ROW) / 2);
+                wheel.post(new Runnable() { @Override public void run() { bend(); } });
+            }
+        });
+        return v;
+    }
+
     @Override protected View create() {
         int color = Data.get().gameColor(game);
         LinearLayout col = Ui.col(a);
@@ -76,11 +89,17 @@ public final class DexScreen extends Screen {
         itemKey = Key.glyph(a, Glyph.BAG, "Items", Ui.KEY, false, new Runnable() { @Override public void run() { mode(true); } });
         monKey.sound(null);
         itemKey.sound(null);
-        modes.addView(monKey, Ui.margins(Ui.lp(0, dp(48), 1), 0, 0, dp(4), 0));
-        modes.addView(itemKey, Ui.margins(Ui.lp(0, dp(48), 1), dp(4), 0, 0, 0));
-        col.addView(modes);
         LinearLayout head = Ui.row(a);
-        head.setPadding(dp(12), dp(10), dp(12), dp(6));
+        if (Ui.land(a)) {   // landscape: the display is low, modes, search and type share one row
+            head.setPadding(dp(12), dp(10), dp(12), dp(4));
+            head.addView(monKey, Ui.margins(Ui.lp(dp(136), dp(48)), 0, 0, dp(4), 0));
+            head.addView(itemKey, Ui.margins(Ui.lp(dp(136), dp(48)), dp(4), 0, dp(10), 0));
+        } else {
+            modes.addView(monKey, Ui.margins(Ui.lp(0, dp(48), 1), 0, 0, dp(4), 0));
+            modes.addView(itemKey, Ui.margins(Ui.lp(0, dp(48), 1), dp(4), 0, 0, 0));
+            col.addView(modes);
+            head.setPadding(dp(12), dp(10), dp(12), dp(6));
+        }
         col.addView(head);
 
         LinearLayout search = Ui.row(a);
@@ -97,6 +116,7 @@ public final class DexScreen extends Screen {
         field.setSingleLine(true);
         field.setBackground(null);
         field.setPadding(dp(10), dp(12), dp(4), dp(12));
+        field.setText(query);   // built again after a turn: the search stays
         field.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
