@@ -9,6 +9,7 @@ import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
 import app.pocketguide.data.Prefs;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
@@ -26,13 +27,15 @@ public final class GameScreen extends Screen {
     private JSONObject g;
     private int color;
     private View fill;
-    private TextView count;
+    private TextView count, stats;
     private int shownDone = -1;
 
     /** The progress bar follows the walkthrough when the page shows again, e.g. after a chapter was finished. */
     @Override protected void shown() { if (fill != null) progress(0); }
 
     private void progress(long delay) {
+        int[] got = Progress.items(a, game, Data.get().items(game));
+        stats.setText("POKÉDEX " + Progress.caught(a, game) + "/" + Data.get().count(game) + "  ·  ITEMS " + got[0] + "/" + got[1]);
         int done = Prefs.chapter(a, game) + 1, total = Math.max(1, Data.get().guide().length());
         if (done == shownDone) return;
         shownDone = done;
@@ -77,8 +80,11 @@ public final class GameScreen extends Screen {
         prog.addView(track, Ui.lp(0, dp(8), 1));
         count = Ui.label(a, "", 7, Ui.DIM);
         prog.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(10), 0, 0, 0));
+        // what is caught and picked up in this edition (ticked in the Pokédex entries, item entries and chapters)
+        stats = Ui.label(a, "", 7, Ui.DIM);
         progress(Ui.ms(300));
         ht.addView(prog, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
+        ht.addView(stats, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
         hero.addView(ht);
         ImageView mascot = new ImageView(a);
         mascot.setScaleType(ImageView.ScaleType.FIT_CENTER);

@@ -13,6 +13,7 @@ import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
 import app.pocketguide.data.Prefs;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
@@ -197,14 +198,18 @@ public final class GenScreen extends Screen {
         fill.setScaleX(0);
         track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
         t.addView(track, Ui.lp(Ui.MATCH, dp(8)));
-        final TextView sum = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
+        final TextView sum = Ui.label(a, "", Ui.LABEL, Ui.FAINT), dex = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
         t.addView(sum, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        t.addView(dex, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
         Runnable r = new Runnable() {
             private int shown = -1;
 
             @Override public void run() {
-                JSONArray guide = Data.get().guide(gm.optString("id"));
-                int total = guide.length(), done = Prefs.chapter(a, gm.optString("id")) + 1, badges = 0;
+                String id = gm.optString("id");
+                int[] got = Progress.items(a, id, Data.get().items(id));
+                dex.setText("POKÉDEX " + Progress.caught(a, id) + "/" + Data.get().count(id) + " · ITEMS " + got[0] + "/" + got[1]);
+                JSONArray guide = Data.get().guide(id);
+                int total = guide.length(), done = Prefs.chapter(a, id) + 1, badges = 0;
                 if (done == shown) return;
                 long delay = shown < 0 ? Ui.ms(300) : 0;
                 shown = done;

@@ -107,6 +107,8 @@ public final class SettingsScreen extends Screen {
         if (Sound.get().gbaReady()) edition(box, L.t("Feuerrot und Blattgrün", "FireRed and LeafGreen"), 0xFFE8541C, FRLG);
         col.addView(box);
 
+        col.addView(progress());
+
         LinearLayout data = card(L.t("Spieldaten", "Game data"));
         content = Ui.body(a, "");
         data.addView(content);
@@ -246,6 +248,62 @@ public final class SettingsScreen extends Screen {
 
     private String version() {
         try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
+    }
+
+    /**
+     * What has been done in each edition (chapters, caught Pokémon, picked-up items), and a key to start an edition
+     * over. The key asks once more before it forgets anything.
+     */
+    private View progress() {
+        LinearLayout c = card(L.t("Fortschritt", "Progress"));
+        org.json.JSONArray gens = Data.get().generations;
+        for (int i = 0; i < gens.length(); i++) {
+            org.json.JSONArray gs = gens.optJSONObject(i).optJSONArray("games");
+            for (int j = 0; gs != null && j < gs.length(); j++) {
+                final String id = gs.optJSONObject(j).optString("id");
+                if (id.isEmpty() || Data.get().game(id) == null) continue;
+                LinearLayout r = Ui.row(a);
+                r.setPadding(0, dp(8), 0, dp(8));
+                LinearLayout t = Ui.col(a);
+                t.addView(Ui.text(a, "Pokémon " + gs.optJSONObject(j).optString(L.lang()), 16, Ui.TEXT, Ui.BLACK));
+                final TextView sub = Ui.body(a, "");
+                t.addView(sub, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));
+                r.addView(t, Ui.lp(0, Ui.WRAP, 1));
+                final Runnable paint = new Runnable() {
+                    @Override public void run() {
+                        int[] got = app.pocketguide.data.Progress.items(a, id, Data.get().items(id));
+                        sub.setText((app.pocketguide.data.Prefs.chapter(a, id) + 1) + "/" + Data.get().guide(id).length() + L.t(" Kapitel · ", " chapters · ")
+                            + app.pocketguide.data.Progress.caught(a, id) + "/" + Data.get().count(id) + L.t(" gefangen · ", " caught · ") + got[0] + "/" + got[1] + " Items");
+                    }
+                };
+                paint.run();
+                final Key k = Key.text(a, L.t("Neu starten", "Start over"), Ui.KEY, null);
+                ((TextView) k.getChildAt(0)).setTextSize(13);
+                k.setPadding(dp(12), 0, dp(12), dp(4));
+                final boolean[] armed = {false};
+                k.onTap(new Runnable() {
+                    @Override public void run() {
+                        if (!armed[0]) {   // first tap: ask
+                            armed[0] = true;
+                            k.setColor(Ui.SHELL);
+                            ((TextView) k.getChildAt(0)).setText(L.t("Wirklich?", "Sure?"));
+                            ((TextView) k.getChildAt(0)).setTextColor(Ui.ink(Ui.SHELL));
+                            return;
+                        }
+                        armed[0] = false;
+                        app.pocketguide.data.Progress.reset(a, id);
+                        k.setColor(Ui.KEY);
+                        ((TextView) k.getChildAt(0)).setText(L.t("Neu starten", "Start over"));
+                        ((TextView) k.getChildAt(0)).setTextColor(Ui.ink(Ui.KEY));
+                        paint.run();
+                        a.toast(L.t("Fortschritt gelöscht", "Progress cleared"));
+                    }
+                });
+                r.addView(k, Ui.margins(Ui.lp(Ui.WRAP, dp(44)), dp(10), 0, 0, 0));
+                c.addView(r);
+            }
+        }
+        return c;
     }
 
     private View langKey(final String code, String name) {
