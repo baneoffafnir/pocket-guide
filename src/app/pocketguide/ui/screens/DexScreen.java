@@ -613,8 +613,12 @@ public final class DexScreen extends Screen {
             if (!differs.isEmpty()) {
                 StringBuilder g = new StringBuilder();
                 JSONArray gs = d.games();
+                // the middle row is narrow: one edition by name ("≠ GELB"), several by their initials ("≠ G/S")
                 for (int i = 0; i < gs.length(); i++)
-                    if (differs.contains(gs.optJSONObject(i).optString("id"))) g.append(g.length() == 0 ? "" : "/").append(gs.optJSONObject(i).optString("short"));
+                    if (differs.contains(gs.optJSONObject(i).optString("id"))) {
+                        String sh = gs.optJSONObject(i).optString("short");
+                        g.append(g.length() == 0 ? "" : "/").append(differs.size() > 1 ? sh.substring(0, 1) : sh);
+                    }
                 badge.setText(("≠ " + g).toUpperCase(Locale.ROOT));   // "≠ GELB": Yellow hands it out elsewhere
             }
             int[] got = Progress.item(a, game, it);
@@ -644,6 +648,7 @@ public final class DexScreen extends Screen {
             types.setText(sb);
             boolean has = Data.get().has(game, n);
             badge.setVisibility(has ? View.GONE : View.VISIBLE);
+            if (!has) no.setText(Ui.no(n));   // with the trade tag "NR." would push it off the narrow middle row
             badge.setText(Data.get().event(n) ? "EVENT" : L.t("TAUSCH", "TRADE"));
             int st = Progress.mon(a, game, n);
             mark.setVisibility(st == Progress.NONE ? View.GONE : View.VISIBLE);
