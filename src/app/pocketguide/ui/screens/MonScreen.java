@@ -412,8 +412,8 @@ public final class MonScreen extends Screen {
         tr.addView(tv);
         st.addView(tr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         st.addView(Ui.text(a, split
-            ? L.t("In Gen 3 entscheidet der Typ einer Attacke, ob sie physisch (Angriff) oder speziell (Sp. Ang.) ist.",
-                "In Gen 3 a move's type decides whether it is physical (Attack) or special (Sp. Atk).")
+            ? L.t("In Gen " + d.gen() + " entscheidet der Typ einer Attacke, ob sie physisch (Angriff) oder speziell (Sp. Ang.) ist.",
+                "In Gen " + d.gen() + " a move's type decides whether it is physical (Attack) or special (Sp. Atk).")
             : L.t("Gen 1 kennt nur einen Spezial-Wert: für spezielle Angriffe und deren Abwehr.",
                 "Gen 1 has a single Special stat: for special attacks and defending against them."), 12, Ui.FAINT, Ui.REGULAR), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         tabBox.addView(st);
@@ -426,6 +426,7 @@ public final class MonScreen extends Screen {
         addEff(eff, L.t("Keine Wirkung", "No effect"), era, ts, -1, 0.001);
         tabBox.addView(eff);
 
+        if (Data.gen2(game)) return;   // the Gold/Silver/Crystal sprites come with their pret archives (not loaded yet)
         LinearLayout orig = card(L.t("Original-Sprites", "Original sprites"));
         LinearLayout r = Ui.row(a);
         if (Data.gba(game)) {
@@ -557,6 +558,7 @@ public final class MonScreen extends Screen {
     private void moves() {
         Data d = Data.get();
         LinearLayout lv = card(L.t("Level-Aufstieg · ", "Level up · ") + ("yellow".equals(game) ? L.t("Gelb", "Yellow")
+            : Data.gen2(game) ? (d.mon(no).optJSONObject("learn").has("c") && "crystal".equals(game) ? L.t("Kristall", "Crystal") : L.t("Gold/Silber", "Gold/Silver"))
             : Data.gba(game) ? (d.mon(no).optJSONObject("learn").has("lg") ? d.game(game).optString("short") : L.t("Feuerrot/Blattgrün", "FireRed/LeafGreen"))
             : L.t("Rot/Blau", "Red/Blue")));
         JSONArray l = d.learn(no, game);
@@ -573,7 +575,8 @@ public final class MonScreen extends Screen {
         }
         if (t.length() == 0) tm.addView(Ui.body(a, L.t("Kann keine TM oder VM lernen.", "Can't learn any TM or HM.")));
         tabBox.addView(tm);
-        movesCard(L.t("Attacken-Lehrer", "Move tutors"), d.mon(no).optJSONArray("tutor"), L.t("LEHRER", "TUTOR"));
+        if (!Data.gen2(game) || "crystal".equals(game))   // Gold and Silver have no move tutor
+            movesCard(L.t("Attacken-Lehrer", "Move tutors"), d.mon(no).optJSONArray("tutor"), L.t("LEHRER", "TUTOR"));
         movesCard(L.t("Ei-Attacken", "Egg moves"), d.mon(no).optJSONArray("egg"), L.t("EI", "EGG"));
     }
 
@@ -638,7 +641,7 @@ public final class MonScreen extends Screen {
         JSONArray evo = d.mon(n).optJSONArray("evo");
         for (int i = 0; i < evo.length(); i++) {
             JSONObject e = evo.optJSONObject(i);
-            String how = evoHow(e);
+            String how = evoHow(e, game);
             TextView arrow = Ui.label(a, "▼ " + how.toUpperCase(Locale.ROOT), 7, Ui.HI);
             arrow.setPadding(dp(depth * 22 + 26), dp(8), 0, dp(8));
             into.addView(arrow);
@@ -647,7 +650,7 @@ public final class MonScreen extends Screen {
     }
 
     /** How an evolution happens, in a few words: "ab Level 16", "mit Feuerstein", "Tausch mit King-Stein". */
-    private static String evoHow(JSONObject e) {
+    private static String evoHow(JSONObject e, String game) {
         String cond = e.optString("cond");
         switch (e.optString("how")) {
             case "level": {
@@ -663,8 +666,8 @@ public final class MonScreen extends Screen {
             case "friend": {
                 String w = e.optString("when");
                 return L.t("bei großer Freundschaft", "with high friendship")
-                    + (w.equals("day") ? L.t(", tagsüber (nicht in Feuerrot/Blattgrün)", ", by day (not in FireRed/LeafGreen)")
-                    : w.equals("night") ? L.t(", nachts (nicht in Feuerrot/Blattgrün)", ", at night (not in FireRed/LeafGreen)") : "");
+                    + (w.equals("day") ? (Data.gba(game) ? L.t(", tagsüber (nicht in Feuerrot/Blattgrün)", ", by day (not in FireRed/LeafGreen)") : L.t(", tagsüber", ", by day"))
+                    : w.equals("night") ? (Data.gba(game) ? L.t(", nachts (nicht in Feuerrot/Blattgrün)", ", at night (not in FireRed/LeafGreen)") : L.t(", nachts", ", at night")) : "");
             }
             case "beauty": return L.t("bei hoher Schönheit", "with high Beauty");
             case "trade": return e.has("item") ? L.t("Tausch mit ", "trade holding ") + e.optString("item") : L.t("durch Tausch", "by trade");
@@ -700,12 +703,14 @@ public final class MonScreen extends Screen {
             JSONArray breed = m.optJSONArray("breed");
             String why = m.has("from") ? L.t("Entwickle ", "Evolve ") + d.name(m.optInt("from")) + L.t(" oder tausche mit einer anderen Edition.", " or trade with another edition.")
                 : breed != null && breed.length() > 0 && d.has(game, no) ? L.t("Schlüpft aus einem Ei: Gib ", "Hatches from an Egg: leave ") + parents(breed)
-                    + L.t(" mit einem passenden Partner (z. B. Ditto) in die Pension auf Eiland Vier.", " with a fitting partner (e.g. Ditto) at the Day Care on Four Island.")
+                    + (Data.gen2(game) ? L.t(" mit einem passenden Partner (z. B. Ditto) in die Pension auf Route 34.", " with a fitting partner (e.g. Ditto) at the Day Care on Route 34.")
+                    : L.t(" mit einem passenden Partner (z. B. Ditto) in die Pension auf Eiland Vier.", " with a fitting partner (e.g. Ditto) at the Day Care on Four Island."))
                 : L.t("Nur per Tausch mit einer anderen Edition.", "Only by trading with another edition.");
             if (d.event(no)) why = d.name(no) + L.t(" gab es nur auf offiziellen Events.", " was only given out at official events.");
             c.addView(Ui.body(a, why));
         } else {
             for (int i = 0; i < list.length(); i++) c.addView(locRow(list.optJSONObject(i)));
+            if (Data.gen2(game)) { tabBox.addView(c); return; }   // no region map of Johto yet
             Key show = Key.glyph(a, Glyph.MAP, L.t("Auf der Karte zeigen", "Show on the map"), 0xFF3DDC84, false, new Runnable() {
                 @Override public void run() { a.push(new RegionScreen(game, no), MainActivity.Anim.SLIDE); }
             });
@@ -735,6 +740,7 @@ public final class MonScreen extends Screen {
         JSONArray lv = e.optJSONArray("lv");
         if (lv != null && lv.optInt(0) > 0) sub += "  ·  Lv. " + lv.optInt(0) + (lv.optInt(1) != lv.optInt(0) ? "–" + lv.optInt(1) : "");
         if (e.has("coins")) sub += "  ·  " + e.optInt("coins") + L.t(" Münzen", " coins");
+        if (e.has("t")) sub += "  ·  " + times(e.optString("t"));
         if (e.has("give")) sub += "  ·  " + L.t("gegen ", "for ") + d.name(e.optInt("give")) + " (" + e.optString("nick") + ")";
         if (e.has("note") && !e.optString("note").isEmpty()) sub += "\n" + e.optString("note");
         c.addView(Ui.body(a, sub), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));
@@ -747,6 +753,18 @@ public final class MonScreen extends Screen {
             r.addView(pc);
         }
         return r;
+    }
+
+    /** "mdn" letters of Gold/Silver/Crystal's clock: morning, day, night. */
+    private static String times(String t) {
+        StringBuilder b = new StringBuilder();
+        for (char ch : t.toCharArray()) {
+            String w = ch == 'm' ? L.t("morgens", "morning") : ch == 'd' ? L.t("tagsüber", "day") : ch == 'n' ? L.t("nachts", "night") : "";
+            if (w.isEmpty()) continue;
+            if (b.length() > 0) b.append(t.length() == 2 ? L.t(" und ", " and ") : ", ");
+            b.append(w);
+        }
+        return L.t("nur ", "") + b + L.t("", " only");
     }
 
     private void tips() {

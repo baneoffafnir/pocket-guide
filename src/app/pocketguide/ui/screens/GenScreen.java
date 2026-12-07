@@ -58,7 +58,9 @@ public final class GenScreen extends Screen {
             LinearLayout stats = Ui.col(a);
             int chapters = 0;
             for (JSONObject gm : playable()) chapters = Math.max(chapters, Data.get().guide(gm.optString("id")).length());
-            stats.addView(stat(Data.get().allNos().length, "POKÉMON"));
+            java.util.Set<Integer> mons = new java.util.HashSet<Integer>();   // the Pokémon of this region's games
+            for (JSONObject gm : playable()) for (int n : Data.get().nos(gm.optString("id"))) mons.add(n);
+            stats.addView(stat(mons.size(), "POKÉMON"));
             stats.addView(stat(chapters, L.t("KAPITEL", "CHAPTERS")));
             hero.addView(stats);
         } else {
@@ -167,7 +169,10 @@ public final class GenScreen extends Screen {
         final TextView count = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
         box.addView(count, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(5), 0, 0));
         Runnable paint = new Runnable() {
-            @Override public void run() { count.setText((Prefs.chapter(a, gm.optString("id")) + 1) + "/" + Data.get().guide(gm.optString("id")).length()); }
+            @Override public void run() {
+                int total = Data.get().guide(gm.optString("id")).length();
+                count.setText(total == 0 ? L.t("LÖSUNG FOLGT", "GUIDE SOON") : (Prefs.chapter(a, gm.optString("id")) + 1) + "/" + total);
+            }
         };
         paint.run();
         progress.add(paint);
@@ -217,7 +222,8 @@ public final class GenScreen extends Screen {
                 st.setText(done == 0 ? L.t("Noch nicht begonnen", "Not started yet") : done >= total ? L.t("Durchgespielt!", "Finished!")
                     : L.t("Kapitel ", "Chapter ") + Math.min(total, done + 1) + ": " + guide.optJSONObject(Math.min(total - 1, done)).optString("title"));
                 fill.animate().scaleX(Math.max(0.02f, done / (float) Math.max(1, total))).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
-                sum.setText(done + "/" + total + L.t(" KAPITEL  ·  ", " CHAPTERS  ·  ") + badges + L.t("/8 ORDEN", "/8 BADGES"));
+                int all = Data.gen2(id) ? 16 : 8;   // Gold/Silver/Crystal: Johto's eight and Kanto's eight
+                sum.setText((total == 0 ? L.t("LÖSUNG FOLGT", "GUIDE SOON") : done + "/" + total + L.t(" KAPITEL", " CHAPTERS")) + "  ·  " + badges + "/" + all + L.t(" ORDEN", " BADGES"));
             }
         };
         r.run();

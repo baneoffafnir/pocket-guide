@@ -15,7 +15,8 @@ import org.json.JSONObject;
 
 /**
  * Everything in assets/data: the generations, the type charts of all eras, and one pack per group of games in the
- * current language: gen1 (Red, Blue, Yellow; built by tools/gen1.py) and frlg (FireRed, LeafGreen; tools/frlg.py).
+ * current language: gen1 (Red, Blue, Yellow; built by tools/gen1.py), frlg (FireRed, LeafGreen; tools/frlg.py) and gen2
+ * (Gold, Silver, Crystal; tools/gen2.py).
  * Both packs have the same shape. The pages of a game read the pack of that game: {@link #use(String)} picks it
  * (MainActivity calls it before a page of a game is built or shown again); methods without a game read that pack.
  */
@@ -62,7 +63,7 @@ public final class Data {
     private Data(Context c) throws IOException, JSONException {
         generations = new JSONArray(read(c, "data/generations.json"));
         types = new JSONObject(read(c, "data/types.json"));
-        for (String id : new String[]{"gen1", "frlg"}) {
+        for (String id : new String[]{"gen1", "frlg", "gen2"}) {
             Pack p = new Pack(id, new JSONObject(read(c, "data/" + id + "." + L.lang() + ".json")));
             packs.put(id, p);
             JSONArray gs = p.json.optJSONObject("games").optJSONArray("games");
@@ -91,7 +92,7 @@ public final class Data {
     /** The generation of a game's pack. */
     public int gen(String game) { return pack(game).optInt("gen", 1); }
 
-    /** The type chart era of the current pack ("1" or "2"). */
+    /** The type chart era of the current pack ("1", or "2" for Gen 2 to 5). */
     public String eraId() { return gen() >= 2 ? "2" : "1"; }
 
     static String read(Context c, String path) throws IOException {
@@ -117,6 +118,9 @@ public final class Data {
     public int[] nos() { return cur.nos; }
 
     public JSONObject mon(int no) { return cur.mons.get(no); }
+
+    /** The national numbers of a game's pack. */
+    public int[] nos(String game) { Pack p = byGame.get(game); return (p == null ? cur : p).nos; }
 
     /** Every Pokémon number of all packs, in order: for downloading all pictures. */
     public int[] allNos() {
@@ -147,11 +151,16 @@ public final class Data {
         return null;
     }
 
-    /** The key of a game's own learnset where it differs from its twin's: "y" (Yellow), "lg" (LeafGreen). */
-    private static String own(String game) { return "yellow".equals(game) ? "y" : "leafgreen".equals(game) ? "lg" : ""; }
+    /** The key of a game's own learnset where it differs from its twin's: "y" (Yellow), "lg" (LeafGreen), "c" (Crystal). */
+    private static String own(String game) { return "yellow".equals(game) ? "y" : "leafgreen".equals(game) ? "lg" : "crystal".equals(game) ? "c" : ""; }
 
-    /** The key of the shared learnset: "rb" or "frlg". */
-    private static String base(String game) { return "firered".equals(game) || "leafgreen".equals(game) ? "frlg" : "rb"; }
+    /** The key of the shared learnset: "rb", "frlg" or "gs". */
+    private static String base(String game) {
+        return "firered".equals(game) || "leafgreen".equals(game) ? "frlg" : gen2(game) ? "gs" : "rb";
+    }
+
+    /** Gold, Silver or Crystal? */
+    public static boolean gen2(String game) { return "gold".equals(game) || "silver".equals(game) || "crystal".equals(game); }
 
     /** Learnset of a Pokémon for a game: Yellow and LeafGreen have their own where they differ. */
     public JSONArray learn(int no, String game) {
@@ -228,8 +237,10 @@ public final class Data {
 
     public int gameColor(String id) { return color(game(id).optString("color")); }
 
-    /** "rb", "y" or "frlg": which disassembly (maps, trainers, sound) belongs to a game. */
+    /** "rb", "y", "frlg", "gs" or "c": which disassembly (maps, trainers, sound) belongs to a game. */
     public static String side(String game) {
+        if ("crystal".equals(game)) return "c";
+        if ("gold".equals(game) || "silver".equals(game)) return "gs";
         return "yellow".equals(game) ? "y" : "firered".equals(game) || "leafgreen".equals(game) ? "frlg" : "rb";
     }
 
@@ -312,6 +323,9 @@ public final class Data {
             case "rock": return L.t("Zertrümmerer", "Rock Smash");
             case "egg": return L.t("Ei", "Egg");
             case "roam": return L.t("Wandert umher", "Roaming");
+            case "headbutt": return L.t("Kopfnuss an Bäumen", "Headbutt trees");
+            case "swarm": return L.t("Schwarm (nach einem Anruf)", "Swarm (after a phone call)");
+            case "contest": return L.t("Käferturnier", "Bug-Catching Contest");
             case "event": return L.t("Event", "Event");
             default: return how;
         }
@@ -408,6 +422,7 @@ public final class Data {
             case "prize": return L.t("Spielhalle", "Game Corner");
             case "vending": return L.t("Automat", "Vending machine");
             case "safari": return L.t("Safari-Zone", "Safari Zone");
+            case "tree": return L.t("Beerenbaum (täglich)", "Berry tree (daily)");
             default: return how;
         }
     }

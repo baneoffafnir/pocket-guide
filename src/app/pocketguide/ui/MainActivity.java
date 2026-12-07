@@ -462,6 +462,8 @@ public final class MainActivity extends Activity {
     }
 
     public static Screen section(String game, Screen.Section sec) {
+        // Gold/Silver/Crystal: walkthrough and map are still being built
+        if (Data.gen2(game) && (sec == Screen.Section.GUIDE || sec == Screen.Section.MAP)) return new app.pocketguide.ui.screens.SoonScreen(game, sec);
         switch (sec) {
             case DEX: return new DexScreen(game);
             case GUIDE: return new GuideScreen(game);

@@ -232,7 +232,7 @@ public final class Sound {
             return;
         }
         final JSONArray c = m.optJSONArray("cry");
-        if (c == null) return;
+        if (c == null || !(c.opt(0) instanceof Number)) return;   // Gold/Silver/Crystal cries need their own engine
         post(new Runnable() { @Override public void run() { effects.playCry(c.optInt(0), c.optInt(1), c.optInt(2)); } });
     }
 

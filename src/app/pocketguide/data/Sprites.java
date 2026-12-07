@@ -42,6 +42,8 @@ public final class Sprites {
     private static final String ITEMS = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/items/";
     /** Box art of the editions: libretro-thumbnails (pinned commit), loaded at runtime like the sprites. */
     private static final String COVERS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/";
+    /** The same for Game Boy Color games, named with a "gbc:" prefix in games.json. */
+    private static final String COVERS_GBC = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/0931985ba8a3a9f38fb87f006611a13dc094260f/Named_Boxarts/";
     /** The same for Game Boy Advance games, named with a "gba:" prefix in games.json. */
     private static final String COVERS_GBA = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/23b8665408e767fd3220bfb83fd5ad8dfe1a9aa1/Named_Boxarts/";
     private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(64L << 20, Runtime.getRuntime().maxMemory() / 5)) {
@@ -262,7 +264,7 @@ public final class Sprites {
         }
     }
 
-    /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)", "gba:..."). */
+    /** The box art of an edition, by its libretro name ("Pokemon - Rote Edition (Germany) (SGB Enhanced)", "gbc:...", "gba:..."). */
     public static void cover(final ImageView v, final String name) {
         final String key = "C:" + name;
         v.setTag(key);
@@ -275,9 +277,9 @@ public final class Sprites {
                 try {
                     File d = new File(app.getFilesDir(), "covers");
                     d.mkdirs();
-                    boolean gba = name.startsWith("gba:");
-                    String n = gba ? name.substring(4) : name;
-                    File f = download((gba ? COVERS_GBA : COVERS) + java.net.URLEncoder.encode(n + ".png", "UTF-8").replace("+", "%20"),
+                    boolean gba = name.startsWith("gba:"), gbc = name.startsWith("gbc:");
+                    String n = gba || gbc ? name.substring(4) : name;
+                    File f = download((gba ? COVERS_GBA : gbc ? COVERS_GBC : COVERS) + java.net.URLEncoder.encode(n + ".png", "UTF-8").replace("+", "%20"),
                         new File(d, name.replaceAll("[^A-Za-z0-9]+", "_") + ".png"));
                     if (f != null) b = BitmapFactory.decodeFile(f.getPath());
                 } catch (IOException | RuntimeException ignored) {

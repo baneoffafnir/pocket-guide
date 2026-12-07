@@ -39,6 +39,7 @@ public final class GameScreen extends Screen {
         int done = Prefs.chapter(a, game) + 1, total = Math.max(1, Data.get().guide().length());
         if (done == shownDone) return;
         shownDone = done;
+        if (Data.get().guide().length() == 0) { count.setText(L.t("LÖSUNG FOLGT", "GUIDE SOON")); return; }
         fill.animate().scaleX(Math.max(0.02f, done / (float) total)).setStartDelay(delay).setDuration(Ui.ms(800)).setInterpolator(Ui.DECEL).start();
         count.setText(done + "/" + total);
     }
