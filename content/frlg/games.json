@@ -72,8 +72,8 @@
     "leafgreen"
    ],
    "text": {
-    "de": "Fähigkeiten, Wesen, getragene Items und Doppelkämpfe. Physisch oder speziell hängt am Typ der Attacke, Spezial ist in Sp. Angriff und Sp. Verteidigung geteilt. Dazu kommen die Typen Unlicht und Stahl.",
-    "en": "Abilities, natures, held items and double battles. Physical or special depends on a move's type, Special is split into Sp. Atk and Sp. Def. The Dark and Steel types join in."
+    "de": "Vieles aus der dritten Generation:\n- Fähigkeiten, Wesen, getragene Items und Doppelkämpfe\n- Ob eine Attacke physisch oder speziell ist, hängt an ihrem Typ\n- Spezial ist in Sp. Angriff und Sp. Verteidigung geteilt\n- Neue Typen: Unlicht und Stahl",
+    "en": "Much of the third generation:\n- Abilities, natures, held items and double battles\n- Whether a move is physical or special depends on its type\n- Special is split into Sp. Atk and Sp. Def\n- New types: Dark and Steel"
    }
   },
   {
@@ -86,8 +86,8 @@
     "leafgreen"
    ],
    "text": {
-    "de": "Sieben Inseln südlich von Kanto mit eigener Geschichte, Johto-Pokémon wie Wiesor, Ledyba oder Larvitar und den Tanibo-Ruinen mit Icognito. Den Großteil erkundest du nach der Liga.",
-    "en": "Seven islands south of Kanto with their own story, Johto Pokémon such as Sentret, Ledyba or Larvitar, and the Tanoby Ruins with Unown. Most of them open up after the League."
+    "de": "Sieben Inseln südlich von Kanto mit eigener Geschichte:\n- Johto-Pokémon wie Wiesor, Ledyba oder Larvitar\n- die Tanibo-Ruinen mit Icognito\nDen Großteil erkundest du nach der Liga.",
+    "en": "Seven islands south of Kanto with their own story:\n- Johto Pokémon such as Sentret, Ledyba or Larvitar\n- the Tanoby Ruins with Unown\nMost of them open up after the League."
    }
   },
   {
@@ -100,8 +100,8 @@
     "leafgreen"
    ],
    "text": {
-    "de": "Turbotreter ab Marmoria City, der Kampffahnder für Revanchen, der Lehrkanal mit Lektionen und die Ruhmesdatei. Mit dem Wireless-Adapter tauschst du kabellos.",
-    "en": "Running Shoes from Pewter City on, the VS Seeker for rematches, the Teachy TV with lessons and the Fame Checker. The Wireless Adapter trades without a cable."
+    "de": "- **Turbotreter** ab Marmoria City\n- **Kampffahnder** für Revanchen\n- **Lehrkanal** mit Lektionen\n- **Ruhmesdatei**\n- Mit dem **Wireless-Adapter** tauschst du kabellos",
+    "en": "- **Running Shoes** from Pewter City on\n- **VS Seeker** for rematches\n- **Teachy TV** with lessons\n- **Fame Checker**\n- The **Wireless Adapter** trades without a cable"
    }
   },
   {
@@ -114,8 +114,8 @@
     "leafgreen"
    ],
    "text": {
-    "de": "Nach der Liga und 60 gefangenen Arten wird der Pokédex national. Nach Celios Netzwerk tauschst du mit Rubin, Saphir und Smaragd, und ein legendärer Hund streift durch Kanto.",
-    "en": "After the League and 60 caught species the Pokédex goes national. After Celio's network you can trade with Ruby, Sapphire and Emerald, and a legendary dog roams Kanto."
+    "de": "Nach der Liga und 60 gefangenen Arten wird der Pokédex national. Nach Celios Netzwerk:\n- tauschst du mit Rubin, Saphir und Smaragd\n- streift ein legendärer Hund durch Kanto",
+    "en": "After the League and 60 caught species the Pokédex goes national. After Celio's network:\n- you can trade with Ruby, Sapphire and Emerald\n- a legendary dog roams Kanto"
    }
   },
   {
@@ -128,8 +128,8 @@
     "leafgreen"
    ],
    "text": {
-    "de": "Feuerrot hat z. B. Rettan, Fukano, Sichlor, Elektek und Kramurx, Blattgrün Sandan, Vulpix, Pinsir, Magmar und Sniebel. Auch die Pokédex-Texte und einige Preise in der Spielhalle unterscheiden sich.",
-    "en": "FireRed has e.g. Ekans, Growlithe, Scyther, Electabuzz and Murkrow, LeafGreen Sandshrew, Vulpix, Pinsir, Magmar and Sneasel. The Pokédex texts and some Game Corner prices differ too."
+    "de": "- **Feuerrot** hat z. B. Rettan, Fukano, Sichlor, Elektek und Kramurx\n- **Blattgrün** hat z. B. Sandan, Vulpix, Pinsir, Magmar und Sniebel\nAuch die Pokédex-Texte und einige Preise in der Spielhalle unterscheiden sich.",
+    "en": "- **FireRed** has e.g. Ekans, Growlithe, Scyther, Electabuzz and Murkrow\n- **LeafGreen** has e.g. Sandshrew, Vulpix, Pinsir, Magmar and Sneasel\nThe Pokédex texts and some Game Corner prices differ too."
    }
   },
   {

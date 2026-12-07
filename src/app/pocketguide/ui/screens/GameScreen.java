@@ -117,8 +117,8 @@ public final class GameScreen extends Screen {
         }
         // what this edition lacks, and where those Pokémon are instead
         col.addView(Page.section(a, L.t("Nicht in ", "Not in ") + g.optString("short"), color));
-        col.addView(Ui.body(a, L.t("Diese Pokémon fängst du hier nicht. Die Ecke zeigt, in welchen Editionen es sie gibt; sonst hilft nur Tauschen.",
-            "You can't catch these here. The corner shows which editions have them; otherwise only trading helps.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
+        col.addView(Ui.body(a, L.t("Diese Pokémon fängst du hier nicht. Unter dem Namen steht, in welchen Editionen es sie gibt; sonst hilft nur Tauschen.",
+            "You can't catch these here. Below the name you see which editions have them; otherwise only trading helps.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
         List<View> tiles = new ArrayList<View>();
         for (int n : list(g.optJSONArray("missing"))) tiles.add(missing(n));
         Page.grid(a, col, tiles, Page.columns(a, 102), 8);
@@ -142,7 +142,8 @@ public final class GameScreen extends Screen {
         box.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
         final LinearLayout body = Ui.col(a);
         body.setPadding(dp(14), dp(8), dp(14), dp(4));
-        TextView ans = Ui.body(a, answer);
+        TextView ans = Ui.body(a, "");
+        ans.setText(Ui.prose(a, answer, Ui.darker(color, 0.25f)));   // bullet points in the game's colour
         ans.setLineSpacing(0, 1.25f);
         body.addView(ans, Ui.lp(Ui.MATCH, Ui.WRAP));
         body.setVisibility(View.GONE);
@@ -157,24 +158,23 @@ public final class GameScreen extends Screen {
         return l;
     }
 
-    /** A Pokémon tile with small chips in the corner: the editions that have it, or "trade". */
+    /**
+     * A Pokémon tile with small chips under its name: the editions that have it, or "trade". Below the name, not on
+     * the picture: a corner chip covered the Pokémon.
+     */
     private View missing(int n) {
-        FrameLayout f = new FrameLayout(a);
-        View tile = Page.mon(a, n, game, 80, null);
-        f.addView(tile, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
+        LinearLayout tile = (LinearLayout) Page.mon(a, n, game, 80, null);
         LinearLayout chips = Ui.col(a);
-        chips.setGravity(Gravity.END);
+        chips.setGravity(Gravity.CENTER_HORIZONTAL);
         JSONArray gs = Data.get().games();
         for (int i = 0; i < gs.length(); i++) {
             JSONObject o = gs.optJSONObject(i);
             if (o.optString("id").equals(game) || !Data.get().has(o.optString("id"), n)) continue;
-            chips.addView(chip(o.optString("short"), Data.color(o.optString("color"))), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(3)));
+            chips.addView(chip(o.optString("short"), Data.color(o.optString("color"))), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
         }
-        if (chips.getChildCount() == 0) chips.addView(chip(Data.get().event(n) ? "EVENT" : L.t("Tausch", "Trade"), Ui.FAINT));
-        FrameLayout.LayoutParams lp = Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.TOP | Gravity.END);
-        lp.setMargins(0, dp(5), dp(5), 0);
-        f.addView(chips, lp);
-        return f;
+        if (chips.getChildCount() == 0) chips.addView(chip(Data.get().event(n) ? "EVENT" : L.t("Tausch", "Trade"), Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
+        tile.addView(chips, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(2), 0, 0));
+        return tile;
     }
 
     private View chip(String s, int c) {

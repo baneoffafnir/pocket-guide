@@ -69,9 +69,22 @@ public final class HomeScreen extends Screen {
         TextView region = Ui.heading(a, L.of(g, "region"), 28);
         region.setTextColor(ink);
         t.addView(region, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
-        StringBuilder games = new StringBuilder();
+        // the editions the app covers stand out (bold, full ink); the others are still to come and stay faint
+        android.text.SpannableStringBuilder games = new android.text.SpannableStringBuilder();
         JSONArray gs = g.optJSONArray("games");
-        for (int i = 0; i < gs.length(); i++) games.append(i == 0 ? "" : " · ").append(gs.optJSONObject(i).optString(L.lang()));
+        for (int i = 0; i < gs.length(); i++) {
+            JSONObject gm = gs.optJSONObject(i);
+            if (i > 0) {
+                int s0 = games.length();
+                games.append(" · ");
+                games.setSpan(new android.text.style.ForegroundColorSpan(Ui.alpha(ink, 0.45f)), s0, games.length(), 0);
+            }
+            int st = games.length();
+            games.append(gm.optString(L.lang()));
+            boolean built = !gm.optString("id").isEmpty();
+            games.setSpan(new android.text.style.ForegroundColorSpan(built ? ink : Ui.alpha(ink, 0.5f)), st, games.length(), 0);
+            if (built) games.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, games.length(), 0);
+        }
         TextView names = Ui.text(a, games, 13, Ui.alpha(ink, 0.85f), Ui.MEDIUM);
         names.setLineSpacing(0, 1.2f);
         t.addView(names);

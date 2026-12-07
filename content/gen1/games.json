@@ -104,8 +104,8 @@
         "blue"
       ],
       "text": {
-        "de": "Die Geschichte ist gleich, nur einige Pokémon gibt es jeweils nur in einer Edition. Rot hat Rettan, Myrapla, Menki, Fukano, Sichlor und Elektek mit ihren Entwicklungen, Blau dafür Sandan, Vulpix, Mauzi, Knofensa, Magmar und Pinsir. Die fehlenden bekommst du nur durch Tauschen.",
-        "en": "The story is the same; only some Pokémon live in one edition alone. Red has Ekans, Oddish, Mankey, Growlithe, Scyther and Electabuzz with their evolutions, Blue has Sandshrew, Vulpix, Meowth, Bellsprout, Magmar and Pinsir instead. The missing ones only come by trading."
+        "de": "Die Geschichte ist gleich, nur einige Pokémon gibt es jeweils nur in einer Edition:\n- **Nur in Rot:** Rettan, Myrapla, Menki, Fukano, Sichlor und Elektek mit ihren Entwicklungen\n- **Nur in Blau:** Sandan, Vulpix, Mauzi, Knofensa, Magmar und Pinsir\nDie fehlenden bekommst du nur durch Tauschen.",
+        "en": "The story is the same; only some Pokémon live in one edition alone:\n- **Red only:** Ekans, Oddish, Mankey, Growlithe, Scyther and Electabuzz with their evolutions\n- **Blue only:** Sandshrew, Vulpix, Meowth, Bellsprout, Magmar and Pinsir\nThe missing ones only come by trading."
       }
     },
     {
@@ -118,8 +118,8 @@
         "blue"
       ],
       "text": {
-        "de": "Gelb folgt dem Anime: Pikachu ist dein Starter und läuft hinter dir her, Jessie und James tauchen auf, die Arenaleiter haben andere Teams und manche Pokémon leben an anderen Orten.",
-        "en": "Yellow follows the anime: Pikachu is your starter and walks behind you, Jessie and James show up, the Gym Leaders have other teams and some Pokémon live in other places."
+        "de": "Gelb folgt dem Anime:\n- Pikachu ist dein Starter und läuft hinter dir her\n- Jessie und James tauchen auf\n- Die Arenaleiter haben andere Teams\n- Manche Pokémon leben an anderen Orten",
+        "en": "Yellow follows the anime:\n- Pikachu is your starter and walks behind you\n- Jessie and James show up\n- The Gym Leaders have other teams\n- Some Pokémon live in other places"
       }
     },
     {
@@ -159,8 +159,8 @@
         "yellow"
       ],
       "text": {
-        "de": "Bisasam (ein Mädchen in Azuria City, wenn Pikachu gut gelaunt ist), Glumanda (Route 24) und Schiggy (Officer Rocky in Orania City, nach dem Donnerorden).",
-        "en": "Bulbasaur (a girl in Cerulean City, if Pikachu is happy), Charmander (Route 24) and Squirtle (Officer Jenny in Vermilion City, after the Thunder Badge)."
+        "de": "Ja, alle drei, an verschiedenen Orten:\n- **Bisasam:** von einem Mädchen in Azuria City, wenn Pikachu gut gelaunt ist\n- **Glumanda:** auf Route 24\n- **Schiggy:** von Officer Rocky in Orania City, nach dem Donnerorden",
+        "en": "Yes, all three, in different places:\n- **Bulbasaur:** from a girl in Cerulean City, if Pikachu is happy\n- **Charmander:** on Route 24\n- **Squirtle:** from Officer Jenny in Vermilion City, after the Thunder Badge"
       }
     },
     {
@@ -172,8 +172,8 @@
         "yellow"
       ],
       "text": {
-        "de": "Das Team-Rocket-Duo aus dem Anime kämpft im Mondberg, im Rocket-Versteck, im Pokémon-Turm und in Silph Co. gegen dich.",
-        "en": "The Team Rocket duo from the anime battles you in Mt. Moon, the Rocket Hideout, the Pokémon Tower and Silph Co."
+        "de": "Das Team-Rocket-Duo aus dem Anime kämpft an vier Orten gegen dich:\n- im Mondberg\n- im Rocket-Versteck\n- im Pokémon-Turm\n- in Silph Co.",
+        "en": "The Team Rocket duo from the anime battles you in four places:\n- Mt. Moon\n- the Rocket Hideout\n- the Pokémon Tower\n- Silph Co."
       }
     },
     {
@@ -185,8 +185,8 @@
         "yellow"
       ],
       "text": {
-        "de": "Dein Rivale wählt Evoli. Gewinnst du im Labor und auf Route 22, wird es Blitza; gewinnst du nur im Labor, Flamara; sonst Aquana.",
-        "en": "Your rival picks Eevee. Win in the lab and on Route 22 and it becomes Jolteon; win only in the lab and it becomes Flareon; otherwise Vaporeon."
+        "de": "Dein Rivale wählt Evoli. Wozu es sich entwickelt, hängt von euren ersten Kämpfen ab:\n- **Blitza:** du gewinnst im Labor und auf Route 22\n- **Flamara:** du gewinnst nur im Labor\n- **Aquana:** in allen anderen Fällen",
+        "en": "Your rival picks Eevee. What it evolves into depends on your first battles:\n- **Jolteon:** you win in the lab and on Route 22\n- **Flareon:** you win only in the lab\n- **Vaporeon:** in every other case"
       }
     },
     {
@@ -198,8 +198,8 @@
         "yellow"
       ],
       "text": {
-        "de": "Die Arenaleiter haben andere Teams und Level, angelehnt an den Anime: Major Bob kämpft nur mit Raichu, Rocko mit Kleinstein (Lv. 10) und Onix (Lv. 12).",
-        "en": "The gym leaders have different teams and levels, inspired by the anime: Lt. Surge uses only Raichu, Brock uses Geodude (Lv. 10) and Onix (Lv. 12)."
+        "de": "Die Arenaleiter haben andere Teams und Level, angelehnt an den Anime. Zum Beispiel:\n- **Major Bob** kämpft nur mit Raichu\n- **Rocko** setzt Kleinstein (Lv. 10) und Onix (Lv. 12) ein",
+        "en": "The gym leaders have different teams and levels, inspired by the anime. For example:\n- **Lt. Surge** uses only Raichu\n- **Brock** uses Geodude (Lv. 10) and Onix (Lv. 12)"
       }
     },
     {

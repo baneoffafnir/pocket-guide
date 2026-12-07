@@ -199,6 +199,11 @@ ITEM_SLUG = {"PARLYZ_HEAL": "paralyze-heal", "X_SPECIAL": "x-sp-atk", "X_DEFEND"
              "MAGNET": "magnet", "CHARCOAL": "charcoal", "SILK_SCARF": "silk-scarf", "BLACKBELT_I": "black-belt", "TINYMUSHROOM": "tiny-mushroom",
              "BIG_MUSHROOM": "big-mushroom", "BIG_PEARL": "big-pearl", "STARDUST": "stardust", "STAR_PIECE": "star-piece",
              "BRICK_PIECE": "brick-piece", "SQUIRTBOTTLE_": "squirt-bottle"}
+# The berries of Gold/Silver/Crystal have no artwork of their own; they show the berry that took their place from
+# Ruby/Sapphire on (same effect): PSNCureBerry -> Pecha Berry and so on.
+BERRY_ART = {"PSNCUREBERRY": "pecha-berry", "PRZCUREBERRY": "cheri-berry", "BURNT_BERRY": "aspear-berry", "ICE_BERRY": "rawst-berry",
+             "BITTER_BERRY": "persim-berry", "MINT_BERRY": "chesto-berry", "MIRACLEBERRY": "lum-berry", "MYSTERYBERRY": "leppa-berry",
+             "BERRY": "oran-berry", "GOLD_BERRY": "sitrus-berry"}
 EVO_ITEMS = {"MOON_STONE", "FIRE_STONE", "THUNDERSTONE", "WATER_STONE", "LEAF_STONE", "SUN_STONE", "KINGS_ROCK", "METAL_COAT", "DRAGON_SCALE", "UP_GRADE"}
 BOOST = {"HP_UP", "PROTEIN", "IRON", "CARBOS", "CALCIUM", "RARE_CANDY", "PP_UP"}
 BATTLE = {"X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL", "X_ACCURACY", "GUARD_SPEC", "DIRE_HIT", "POKE_DOLL"}
@@ -1129,7 +1134,8 @@ def build():
             text = text.replace("PokéBALL", "Pokéball").replace("POKéBALL", "Pokéball")
             if not text and LANG == "en":
                 text = desc_en.get(c, "")
-            e = {"c": c, "cat": category(c), "name": item_name(c), "img": slug, "hd": slug in hd, "text": text}
+            art = BERRY_ART.get(c, slug)
+            e = {"c": c, "cat": category(c), "name": item_name(c), "img": art, "hd": art in hd, "text": text}
             if not text:
                 print("  Item ohne Beschreibung:", c)
             price = item_attr[c]["price"]

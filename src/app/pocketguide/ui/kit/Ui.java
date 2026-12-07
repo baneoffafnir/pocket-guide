@@ -223,9 +223,36 @@ public final class Ui {
         o.setRepeatCount(ValueAnimator.INFINITE);
         o.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
         o.start();
+        o.setCurrentFraction(0.5f);   // start in the middle (no offset): no jump when the picture has just landed
     }
 
     /** Light markup of the hand-written texts: **bold**. */
+    /**
+     * Text with paragraphs and bullet points: lines starting with "- " become bullets with a hanging indent, the
+     * others are paragraphs (a little space between them); **bold** as in {@link #rich}.
+     */
+    public static CharSequence prose(Context c, String s, int bullet) {
+        SpannableStringBuilder b = new SpannableStringBuilder();
+        String[] lines = s.split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String l = lines[i].trim();
+            if (l.isEmpty()) continue;
+            boolean item = l.startsWith("- ");
+            if (b.length() > 0) {
+                b.append("\n");
+                if (!item || !lines[i - 1].trim().startsWith("- ")) {   // space before a paragraph and around a list
+                    int st = b.length();
+                    b.append("\n");
+                    b.setSpan(new android.text.style.RelativeSizeSpan(0.45f), st, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+            }
+            int st = b.length();
+            b.append(rich(item ? l.substring(2) : l));
+            if (item) b.setSpan(new android.text.style.BulletSpan(dp(c, 10), bullet, dp(c, 2.5f)), st, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return b;
+    }
+
     public static CharSequence rich(String s) {
         SpannableStringBuilder b = new SpannableStringBuilder();
         int i = 0;
