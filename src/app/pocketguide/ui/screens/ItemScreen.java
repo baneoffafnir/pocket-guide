@@ -40,10 +40,11 @@ public final class ItemScreen extends Screen {
     private final List<JSONObject> order;
     private int at;
     private FrameLayout root;
+    private Page.Entry entry;
     private ScrollView scroll;
     private LinearLayout page;
     private ImageView pic;
-    private boolean first = true;
+    private boolean first = true, quiet;
 
     public ItemScreen(String game, List<JSONObject> order, int at) {
         this.game = game;
@@ -93,14 +94,13 @@ public final class ItemScreen extends Screen {
         return false;
     }
 
+    /** Turning the device builds the entry again: without the sound. */
+    @Override protected View rebuild() {
+        quiet = true;
+        try { return create(); } finally { quiet = false; }
+    }
+
     @Override protected View create() {
-        root = new FrameLayout(a);
-        scroll = new ScrollView(a);
-        scroll.setClipToPadding(false);
-        scroll.setVerticalScrollBarEnabled(false);
-        page = Ui.col(a);
-        scroll.addView(page);
-        root.addView(scroll);
         final GestureDetector gd = new GestureDetector(a, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
                 if (e1 == null || Math.abs(vx) < Math.abs(vy) * 1.6f || Math.abs(e2.getX() - e1.getX()) < dp(70)) return false;
@@ -108,9 +108,10 @@ public final class ItemScreen extends Screen {
                 return true;
             }
         });
-        scroll.setOnTouchListener(new View.OnTouchListener() {
-            @Override public boolean onTouch(View v, MotionEvent e) { return gd.onTouchEvent(e); }
-        });
+        entry = new Page.Entry(a, gd);
+        root = entry.root;
+        scroll = entry.scroll;
+        page = entry.page;
         fill();
         return root;
     }
@@ -122,11 +123,11 @@ public final class ItemScreen extends Screen {
         Sound.get().sfx("SFX_Swap_1");
         final int d = dir;
         if (Ui.motion >= 0.5f) {
-            page.animate().translationX(-d * root.getWidth() * 0.2f).alpha(0f).setDuration(Ui.ms(120)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
+            entry.moving.animate().translationX(-d * root.getWidth() * 0.2f).alpha(0f).setDuration(Ui.ms(120)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
                 @Override public void run() {
                     fill();
-                    page.setTranslationX(d * root.getWidth() * 0.2f);
-                    page.animate().translationX(0).alpha(1f).setDuration(Ui.ms(240)).setInterpolator(Ui.DECEL).start();
+                    entry.moving.setTranslationX(d * root.getWidth() * 0.2f);
+                    entry.moving.animate().translationX(0).alpha(1f).setDuration(Ui.ms(240)).setInterpolator(Ui.DECEL).start();
                 }
             }).start();
         } else fill();
@@ -151,12 +152,11 @@ public final class ItemScreen extends Screen {
         JSONObject it = it();
         int color = d.itemColor(it);
         root.setBackground(new Grid(color, dp(18)));
-        page.removeAllViews();
-        scroll.scrollTo(0, 0);
+        entry.clear();
 
         LinearLayout center = Ui.col(a);
         center.setGravity(Gravity.CENTER_HORIZONTAL);
-        center.setPadding(dp(12), dp(10), dp(12), 0);
+        center.setPadding(dp(12), dp(10), entry.side != null ? 0 : dp(12), 0);
         FrameLayout stage = new FrameLayout(a);
         View glow = new View(a);
         GradientDrawable gl = new GradientDrawable();
@@ -193,7 +193,7 @@ public final class ItemScreen extends Screen {
         acts.addView(play, Ui.margins(Ui.lp(0, dp(50), 1), dp(8), 0, dp(8), 0));
         acts.addView(next, Ui.lp(dp(52), dp(50)));
         center.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(16), 0, 0));
-        page.addView(center);
+        entry.header().addView(center);
 
         LinearLayout box = Ui.col(a);
         box.setPadding(dp(12), dp(16), dp(12), dp(24));
@@ -269,7 +269,7 @@ public final class ItemScreen extends Screen {
             first = false;
             a.main.postDelayed(new Runnable() { @Override public void run() { jingle(); } }, 380);
             Ui.enter(center, 80);
-        } else jingle();
+        } else if (!quiet) jingle();
     }
 
     /** "Gelb" or "Rot/Blau": the editions in games (in = true) or all the others (in = false), in the games' order. */

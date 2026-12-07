@@ -174,4 +174,64 @@ final class Page {
         });
         v.start();
     }
+
+    /** Width of the fixed header column of an entry page in landscape. */
+    static final int ENTRY_SIDE_DP = 290;
+
+    /**
+     * The frame of an entry page (Pokémon, item). Portrait: header and details scroll together. Landscape: the header
+     * (picture, name, keys) stays in a column on the left, the details scroll on the right, so both are in view.
+     */
+    static final class Entry {
+        final android.widget.FrameLayout root;
+        final ScrollView scroll;
+        /** The details; in portrait the header goes on top of them. */
+        final LinearLayout page;
+        /** The header column in landscape, else null. */
+        final LinearLayout side;
+        /** What slides when the entry changes. */
+        final View moving;
+
+        Entry(MainActivity a, final android.view.GestureDetector swipe) {
+            root = new android.widget.FrameLayout(a);
+            scroll = new ScrollView(a);
+            scroll.setClipToPadding(false);
+            scroll.setVerticalScrollBarEnabled(false);
+            page = Ui.col(a);
+            scroll.addView(page);
+            View.OnTouchListener t = new View.OnTouchListener() {
+                @Override public boolean onTouch(View v, android.view.MotionEvent e) { return swipe.onTouchEvent(e); }
+            };
+            scroll.setOnTouchListener(t);
+            if (Ui.land(a)) {
+                ScrollView sideScroll = new ScrollView(a);
+                sideScroll.setFillViewport(true);
+                sideScroll.setVerticalScrollBarEnabled(false);
+                sideScroll.setOnTouchListener(t);
+                side = Ui.col(a);
+                side.setGravity(android.view.Gravity.CENTER);
+                side.setPadding(0, Ui.dp(a, 4), 0, Ui.dp(a, 12));
+                sideScroll.addView(side, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
+                LinearLayout two = new LinearLayout(a);
+                two.addView(sideScroll, Ui.lp(Ui.dp(a, ENTRY_SIDE_DP), Ui.MATCH));
+                two.addView(scroll, Ui.lp(0, Ui.MATCH, 1));
+                root.addView(two);
+                moving = two;
+            } else {
+                side = null;
+                root.addView(scroll);
+                moving = page;
+            }
+        }
+
+        /** Where the header goes. */
+        LinearLayout header() { return side != null ? side : page; }
+
+        /** Empties the page for the next entry. */
+        void clear() {
+            page.removeAllViews();
+            if (side != null) side.removeAllViews();
+            scroll.scrollTo(0, 0);
+        }
+    }
 }

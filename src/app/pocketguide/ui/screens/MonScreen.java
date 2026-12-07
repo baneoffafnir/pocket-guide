@@ -40,11 +40,12 @@ public final class MonScreen extends Screen {
     private final List<Integer> order;
     private int no, tab;
     private FrameLayout root;
+    private Page.Entry entry;
     private ScrollView scroll;
     private LinearLayout page, tabBox;
     private final List<Key> tabKeys = new ArrayList<Key>();
     private ImageView sprite;
-    private boolean first = true;
+    private boolean first = true, quiet;
 
     public MonScreen(String game, int no, List<Integer> order) {
         this.game = game;
@@ -81,8 +82,9 @@ public final class MonScreen extends Screen {
             lp.topMargin = at[1];
             a.root.addView(fly, lp);
             fly.setElevation(Ui.dp(a, 30));
-            float size = Ui.dp(a, 170);
-            float tx = st[0] + a.stack.getWidth() / 2f - size / 2f - at[0], ty = st[1] + Ui.dp(a, 40) - at[1];
+            boolean land = Ui.land(a);   // landscape: the picture sits in the header column on the left
+            float size = Ui.dp(a, land ? 140 : 170), mid = land ? Ui.dp(a, Page.ENTRY_SIDE_DP + 12) / 2f : a.stack.getWidth() / 2f;
+            float tx = st[0] + mid - size / 2f - at[0], ty = st[1] + Ui.dp(a, land ? 30 : 40) - at[1];
             float sc = size / Math.max(1, from.getWidth());
             fly.setPivotX(0);
             fly.setPivotY(0);
@@ -112,14 +114,13 @@ public final class MonScreen extends Screen {
         return false;
     }
 
+    /** Turning the device builds the entry again: without the sound. */
+    @Override protected View rebuild() {
+        quiet = true;
+        try { return create(); } finally { quiet = false; }
+    }
+
     @Override protected View create() {
-        root = new FrameLayout(a);
-        scroll = new ScrollView(a);
-        scroll.setClipToPadding(false);
-        scroll.setVerticalScrollBarEnabled(false);
-        page = Ui.col(a);
-        scroll.addView(page);
-        root.addView(scroll);
         final GestureDetector gd = new GestureDetector(a, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
                 if (e1 == null || Math.abs(vx) < Math.abs(vy) * 1.6f || Math.abs(e2.getX() - e1.getX()) < dp(70)) return false;
@@ -127,9 +128,10 @@ public final class MonScreen extends Screen {
                 return true;
             }
         });
-        scroll.setOnTouchListener(new View.OnTouchListener() {
-            @Override public boolean onTouch(View v, MotionEvent e) { return gd.onTouchEvent(e); }
-        });
+        entry = new Page.Entry(a, gd);
+        root = entry.root;
+        scroll = entry.scroll;
+        page = entry.page;
         fill();
         return root;
     }
@@ -141,11 +143,11 @@ public final class MonScreen extends Screen {
         Sound.get().sfx("SFX_Swap_1");
         final int d = dir;
         if (Ui.motion >= 0.5f) {
-            page.animate().translationX(-d * root.getWidth() * 0.2f).alpha(0f).setDuration(Ui.ms(120)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
+            entry.moving.animate().translationX(-d * root.getWidth() * 0.2f).alpha(0f).setDuration(Ui.ms(120)).setInterpolator(Ui.ACCEL).withEndAction(new Runnable() {
                 @Override public void run() {
                     fill();
-                    page.setTranslationX(d * root.getWidth() * 0.2f);
-                    page.animate().translationX(0).alpha(1f).setDuration(Ui.ms(240)).setInterpolator(Ui.DECEL).start();
+                    entry.moving.setTranslationX(d * root.getWidth() * 0.2f);
+                    entry.moving.animate().translationX(0).alpha(1f).setDuration(Ui.ms(240)).setInterpolator(Ui.DECEL).start();
                 }
             }).start();
         } else fill();
@@ -159,12 +161,11 @@ public final class MonScreen extends Screen {
         JSONObject m = d.mon(no);
         int color = d.primaryColor(no);
         root.setBackground(new Grid(color, dp(18)));
-        page.removeAllViews();
-        scroll.scrollTo(0, 0);
+        entry.clear();
 
         // the entry header: picture on a lit platform, number, name, types
         FrameLayout hero = new FrameLayout(a);
-        hero.setPadding(dp(12), dp(10), dp(12), 0);
+        hero.setPadding(dp(12), dp(10), entry.side != null ? 0 : dp(12), 0);
         LinearLayout center = Ui.col(a);
         center.setGravity(Gravity.CENTER_HORIZONTAL);
         FrameLayout stage = new FrameLayout(a);
@@ -186,10 +187,11 @@ public final class MonScreen extends Screen {
         ((FrameLayout.LayoutParams) plat.getLayoutParams()).bottomMargin = dp(8);
         sprite = new ImageView(a);
         sprite.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        stage.addView(sprite, Ui.flp(dp(170), dp(170), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+        int pic = entry.side != null ? 140 : 170;   // landscape: the whole header fits the display's height
+        stage.addView(sprite, Ui.flp(dp(pic), dp(pic), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
         Sprites.into(sprite, no, Sprites.Kind.HD);
         Ui.hover(sprite, 2200);
-        center.addView(stage, Ui.lp(dp(240), dp(200)));
+        center.addView(stage, Ui.lp(dp(240), dp(pic + 30)));
         center.addView(Ui.label(a, L.t("NR.", "NO.") + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
         center.addView(Ui.heading(a, m.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
         center.addView(Ui.text(a, m.optString("genus") + (L.de() && !m.optString("en").equals(m.optString("name")) ? "  ·  " + m.optString("en") : ""), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(Ui.WRAP, Ui.WRAP));
@@ -205,13 +207,21 @@ public final class MonScreen extends Screen {
             @Override public void run() { Counters.show(a, game, no); }
         });
         Key next = Key.glyph(a, Glyph.NEXT, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(1); } });
-        acts.addView(prev, Ui.lp(dp(52), dp(50)));
-        acts.addView(cry, Ui.margins(Ui.lp(0, dp(50), 1), dp(8), 0, dp(4), 0));
-        acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, dp(8), 0));
-        acts.addView(next, Ui.lp(dp(52), dp(50)));
+        if (entry.side != null) {   // landscape: the column is narrow, so the arrows flank the picture instead
+            stage.addView(prev, Ui.flp(dp(46), dp(46), Gravity.START | Gravity.CENTER_VERTICAL));
+            stage.addView(next, Ui.flp(dp(46), dp(46), Gravity.END | Gravity.CENTER_VERTICAL));
+            stage.getLayoutParams().width = Ui.MATCH;
+            acts.addView(cry, Ui.margins(Ui.lp(0, dp(50), 1), 0, 0, dp(4), 0));
+            acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, 0, 0));
+        } else {
+            acts.addView(prev, Ui.lp(dp(52), dp(50)));
+            acts.addView(cry, Ui.margins(Ui.lp(0, dp(50), 1), dp(8), 0, dp(4), 0));
+            acts.addView(fight, Ui.margins(Ui.lp(0, dp(50), 1), dp(4), 0, dp(8), 0));
+            acts.addView(next, Ui.lp(dp(52), dp(50)));
+        }
         center.addView(acts, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(16), 0, 0));
         hero.addView(center, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
-        page.addView(hero);
+        entry.header().addView(hero);
 
         // the tabs share one row: each key is as wide as its word needs ("Entwicklung" gets more room than "Info"),
         // and only if the row is still too narrow do the labels shrink; nothing is cut off, nothing scrolls sideways
@@ -244,7 +254,7 @@ public final class MonScreen extends Screen {
             first = false;
             a.main.postDelayed(new Runnable() { @Override public void run() { cry(); } }, 380);
             Ui.enter(center, 80);
-        } else cry();
+        } else if (!quiet) cry();
     }
 
     private void cry() {
