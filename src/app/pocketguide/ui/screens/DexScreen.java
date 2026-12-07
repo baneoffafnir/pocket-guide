@@ -182,6 +182,7 @@ public final class DexScreen extends Screen {
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
         paintModes();
         filter();
+        Sprites.prefetchItems(Data.get().items(game));   // the item pictures load in the background, ready when you switch
         return col;
     }
 
@@ -610,6 +611,8 @@ public final class DexScreen extends Screen {
             types.setText(sb);
             List<String> differs = d.itemDiffers(game, it);
             badge.setVisibility(differs.isEmpty() ? View.GONE : View.VISIBLE);
+            // the middle row is narrow: with the tag the category label steps aside (the dot keeps its colour)
+            no.setVisibility(differs.isEmpty() ? View.VISIBLE : View.GONE);
             if (!differs.isEmpty()) {
                 StringBuilder g = new StringBuilder();
                 JSONArray gs = d.games();
@@ -634,6 +637,7 @@ public final class DexScreen extends Screen {
             lit = -1;
             JSONObject m = Data.get().mon(n);
             color = Data.get().primaryColor(n);
+            no.setVisibility(View.VISIBLE);
             no.setText(L.t("NR.", "NO.") + Ui.no(n));
             name.setText(m.optString("name"));
             android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();

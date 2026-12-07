@@ -268,16 +268,58 @@ public final class Sprites {
     private static final java.util.Set<String> PIXEL = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
 
     private static Bitmap itemBitmap(String slug, boolean hd, String key) {
+        File f = itemFile(slug, hd);
+        Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
+        if (b == null) return null;
+        if (f.getName().startsWith("hd_")) return b;
+        // no artwork: the small bag icon, smoothed with Scale2x twice (round edges instead of stairs), then shown
+        // filtered like the artwork, so it does not stand out as a block of pixels
+        return scale2x(scale2x(b));
+    }
+
+    /** The item's picture file: the Dream World artwork if there is one, else the bag icon. Downloads once. */
+    private static File itemFile(String slug, boolean hd) {
         File d = new File(app.getFilesDir(), "items");
         d.mkdirs();
         File f = hd ? download(ITEMS + "dream-world/" + slug + ".png", new File(d, "hd_" + slug + ".png")) : null;
-        Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
-        if (b != null) return b;
-        f = download(ITEMS + slug + ".png", new File(d, slug + ".png"));
-        b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
-        if (b == null) return null;
-        PIXEL.add(key);
-        return Bitmap.createScaledBitmap(b, b.getWidth() * 4, b.getHeight() * 4, false);
+        if (f != null) return f;
+        return download(ITEMS + slug + ".png", new File(d, slug + ".png"));
+    }
+
+    /** Loads the pictures of these items in the background, so the item dial shows them at once. */
+    public static void prefetchItems(final java.util.List<org.json.JSONObject> items) {
+        QUIET.execute(new Runnable() {
+            @Override public void run() {
+                for (org.json.JSONObject it : items) {
+                    String slug = it.optString("img");
+                    if (!slug.isEmpty() && !it.optString("cat").equals("tm") && !it.optString("cat").equals("hm")) itemFile(slug, it.optBoolean("hd"));
+                }
+            }
+        });
+    }
+
+    /** Scale2x (EPX): doubles a pixel picture and rounds its diagonal edges. */
+    static Bitmap scale2x(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] p = new int[w * h], o = new int[w * h * 4];
+        src.getPixels(p, 0, w, 0, 0, w, h);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int e = p[y * w + x];
+                int b = y > 0 ? p[(y - 1) * w + x] : e, hh = y < h - 1 ? p[(y + 1) * w + x] : e;
+                int d = x > 0 ? p[y * w + x - 1] : e, f = x < w - 1 ? p[y * w + x + 1] : e;
+                int e0 = e, e1 = e, e2 = e, e3 = e;
+                if (b != hh && d != f) {
+                    if (d == b) e0 = d;
+                    if (b == f) e1 = f;
+                    if (d == hh) e2 = d;
+                    if (hh == f) e3 = f;
+                }
+                int i = (2 * y) * (2 * w) + 2 * x;
+                o[i] = e0; o[i + 1] = e1; o[i + 2 * w] = e2; o[i + 2 * w + 1] = e3;
+            }
+        }
+        return Bitmap.createBitmap(o, 2 * w, 2 * h, Bitmap.Config.ARGB_8888);
     }
 
     private static void showItem(ImageView v, Bitmap b, boolean pixel, boolean fade) {
@@ -380,6 +422,13 @@ public final class Sprites {
         QUIET.execute(new Runnable() {
             @Override public void run() {
                 for (int i : nos) { fetch(Kind.STATIC, i); fetch(Kind.ANIM, i); fetch(Kind.HD, i); }
+                for (String g : new String[]{"red", "firered", "gold"}) {   // and every item picture of every pack
+                    org.json.JSONArray all = Data.get().pack(g).optJSONArray("items");
+                    for (int k = 0; all != null && k < all.length(); k++) {
+                        org.json.JSONObject it = all.optJSONObject(k);
+                        if (!it.optString("cat").equals("tm") && !it.optString("cat").equals("hm")) itemFile(it.optString("img"), it.optBoolean("hd"));
+                    }
+                }
                 if (done != null) MAIN.post(done);
             }
         });
