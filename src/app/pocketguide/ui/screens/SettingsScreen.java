@@ -64,6 +64,31 @@ public final class SettingsScreen extends Screen {
         {"mus_victory_trainer", "Sieg über Trainer", "Victory over a trainer"}, {"mus_victory_gym_leader", "Sieg über Arenaleiter", "Victory over a Gym Leader"},
         {"mus_hall_of_fame", "Ruhmeshalle", "Hall of Fame"}, {"mus_credits", "Abspann", "Credits"}};
 
+    /** Gold/Silver/Crystal songs ("C:" labels: the Gen 2 engine). */
+    private static final String[][] GSC = {
+        {"C:Music_TitleScreen", "Titelbild", "Title screen"}, {"C:Music_NewBarkTown", "Neuborkia", "New Bark Town"},
+        {"C:Music_ElmsLab", "Lindes Labor", "Elm's Lab"}, {"C:Music_Route29", "Route 29", "Route 29"},
+        {"C:Music_CherrygroveCity", "Rosalia City", "Cherrygrove City"}, {"C:Music_Route30", "Route 30", "Route 30"},
+        {"C:Music_VioletCity", "Viola City", "Violet City"}, {"C:Music_SproutTower", "Knofensa-Turm", "Sprout Tower"},
+        {"C:Music_UnionCave", "Einheitstunnel", "Union Cave"}, {"C:Music_AzaleaTown", "Azalea City", "Azalea Town"},
+        {"C:Music_GoldenrodCity", "Dukatia City", "Goldenrod City"}, {"C:Music_NationalPark", "Nationalpark", "National Park"},
+        {"C:Music_BugCatchingContest", "Käferturnier", "Bug-Catching Contest"}, {"C:Music_EcruteakCity", "Teak City", "Ecruteak City"},
+        {"C:Music_BurnedTower", "Turmruine", "Burned Tower"}, {"C:Music_DancingHall", "Tanztheater", "Dance Theater"},
+        {"C:Music_Lighthouse", "Leuchtturm", "Lighthouse"}, {"C:Music_LakeOfRage", "See des Zorns", "Lake of Rage"},
+        {"C:Music_TinTower", "Glockenturm", "Bell Tower"}, {"C:Music_DarkCave", "Dunkelhöhle", "Dark Cave"},
+        {"C:Music_DragonsDen", "Drachenhöhle", "Dragon's Den"}, {"C:Music_Route36", "Route 36", "Route 36"},
+        {"C:Music_Route37", "Route 37", "Route 37"}, {"C:Music_SSAqua", "M.S. Aqua", "S.S. Aqua"},
+        {"C:Music_PokemonCenter", "Pokémon-Center", "Pokémon Center"}, {"C:Music_Gym", "Arena", "Gym"},
+        {"C:Music_Bicycle", "Fahrrad", "Bicycle"}, {"C:Music_Surf", "Surfen", "Surfing"},
+        {"C:Music_IndigoPlateau", "Indigo-Plateau", "Indigo Plateau"}, {"C:Music_Route26", "Route 26", "Route 26"},
+        {"C:Music_VermilionCity", "Orania City", "Vermilion City"}, {"C:Music_CeladonCity", "Prismania City", "Celadon City"},
+        {"C:Music_JohtoWildBattle", "Kampf: Wild", "Wild battle"}, {"C:Music_JohtoWildBattleNight", "Kampf: Wild bei Nacht", "Wild battle at night"},
+        {"C:Music_JohtoTrainerBattle", "Kampf: Trainer", "Trainer battle"}, {"C:Music_JohtoGymBattle", "Kampf: Arenaleiter", "Gym Leader battle"},
+        {"C:Music_RivalBattle", "Kampf: Rivale", "Rival battle"}, {"C:Music_RocketBattle", "Kampf: Team Rocket", "Team Rocket battle"},
+        {"C:Music_SuicuneBattle", "Kampf: Suicune", "Suicune battle"}, {"C:Music_ChampionBattle", "Kampf: Champ", "Champion battle"},
+        {"C:Music_TrainerVictory", "Sieg über Trainer", "Victory over a trainer"}, {"C:Music_Evolution", "Entwicklung", "Evolution"},
+        {"C:Music_HallOfFame", "Ruhmeshalle", "Hall of Fame"}, {"C:Music_Credits", "Abspann", "Credits"}};
+
     private TextView content;
     private String playing;
 
@@ -105,6 +130,7 @@ public final class SettingsScreen extends Screen {
         edition(box, L.t("Rot und Blau", "Red and Blue"), 0xFFE3350D, RED_BLUE);
         if (Sound.get().yellowReady()) edition(box, L.t("Gelb", "Yellow"), 0xFFFFCB05, YELLOW);
         if (Sound.get().gbaReady()) edition(box, L.t("Feuerrot und Blattgrün", "FireRed and LeafGreen"), 0xFFE8541C, FRLG);
+        if (Sound.get().gen2Ready()) edition(box, L.t("Gold, Silber und Kristall", "Gold, Silver and Crystal"), 0xFFC9A227, GSC);
         col.addView(box);
 
         col.addView(progress());
@@ -121,9 +147,7 @@ public final class SettingsScreen extends Screen {
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
         data.addView(Key.glyph(a, Glyph.MUSIC, L.t("Musik und Karten neu laden", "Reload music and maps"), Ui.KEY, false, new Runnable() {
             @Override public void run() {
-                Pret.deleteTree(Pret.dir(a, "rb"));
-                Pret.deleteTree(Pret.dir(a, "y"));
-                Pret.deleteTree(Pret.dir(a, "frlg"));
+                for (String s : Pret.SIDES) Pret.deleteTree(Pret.dir(a, s));
                 Pret.deleteTree(new java.io.File(a.getCacheDir(), "maps"));
                 a.push(new SetupScreen(), MainActivity.Anim.FADE);
             }

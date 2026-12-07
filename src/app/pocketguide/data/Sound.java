@@ -8,6 +8,7 @@ import android.media.AudioManager;
 import android.media.AudioTrack;
 import app.pocketguide.core.audio.GbAsm;
 import app.pocketguide.core.audio.GbEngine;
+import app.pocketguide.core.audio.GbcEngine;
 import app.pocketguide.core.audio.Mp2k;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +25,8 @@ import org.json.JSONObject;
  * click never takes a channel away from the music. FireRed/LeafGreen play on the Game Boy Advance driver (Mp2k)
  * from the pokefirered archive: songs named "mus_..." go there, and while a page of those games is in front
  * ({@link #gba(boolean)}) the Red/Blue labels the pages use are swapped for their FireRed counterparts.
+ * Gold/Silver/Crystal play on their own engine (GbcEngine) from the pokecrystal archive: "C:..." songs, the pages'
+ * Red/Blue labels swapped for Johto songs while such a page is in front ({@link #gen2(boolean)}), and their cries.
  */
 public final class Sound {
     private static final Sound INSTANCE = new Sound();
@@ -38,6 +41,9 @@ public final class Sound {
     private Mp2k gbaMusic, gbaFx;
     private boolean musicGba;   // the music that plays now is on gbaMusic
     private volatile boolean style;   // a FireRed/LeafGreen page is in front
+    private GbcEngine gbc, gbcFx;   // Gold/Silver/Crystal: music ("C:" labels) and cries
+    private boolean musicGbc;   // the music that plays now is on gbc
+    private volatile boolean style2;   // a Gold/Silver/Crystal page is in front
     private final java.util.Map<String, byte[]> cries = new java.util.HashMap<String, byte[]>();
     private AudioTrack track;
     private Thread thread;
@@ -75,6 +81,9 @@ public final class Sound {
         f.apu.sfxGain = sfxOn() ? sfxVolume() : 0f;
         if (gbaMusic != null) gbaMusic.gain = e.apu.musicGain * 1.5f;   // the overworld songs are mixed quieter than Red/Blue's
         if (gbaFx != null) gbaFx.gain = f.apu.sfxGain * 1.3f;
+        GbcEngine g = gbc, gf = gbcFx;
+        if (g != null) g.apu.musicGain = e.apu.musicGain;
+        if (gf != null) gf.apu.sfxGain = f.apu.sfxGain;
     }
 
     /** (Re)builds the engine from the downloaded audio sources. Off the main thread. */
@@ -89,6 +98,8 @@ public final class Sound {
             f.effectsOnly = true;
             Mp2k.Bank b = null;
             try { b = gbaBank(); } catch (Exception ex) { android.util.Log.w("dex", "GBA-Audio nicht geladen", ex); }
+            GbAsm ca = null;
+            try { ca = assembleGbc(); } catch (Exception ex) { android.util.Log.w("dex", "Gen-2-Audio nicht geladen", ex); }
             synchronized (lock) {
                 engine = e;
                 yellow = y;
@@ -99,6 +110,9 @@ public final class Sound {
                 gbaMusic = b == null ? null : new Mp2k(b, rate);
                 gbaFx = b == null ? null : new Mp2k(b, rate);
                 musicGba = false;
+                gbc = ca == null ? null : new GbcEngine(ca, rate);
+                gbcFx = ca == null ? null : new GbcEngine(ca, rate);
+                musicGbc = false;
             }
             applyGains();
             start();
@@ -122,6 +136,45 @@ public final class Sound {
         }
         asm.link();
         return asm;
+    }
+
+    /** Gold/Silver/Crystal: songs, cries, drum kits, note frequencies and wave shapes of the pokecrystal archive. */
+    private GbAsm assembleGbc() throws java.io.IOException {
+        if (!Pret.ready(app, "c")) return null;
+        File dir = new File(Pret.dir(app, "c"), "audio");
+        GbAsm asm = new GbAsm("CRYSTAL", true);
+        List<File> files = new ArrayList<File>();
+        collect(dir, files);
+        java.util.Collections.sort(files);
+        for (File f : files) {
+            String rel = f.getPath().substring(dir.getPath().length() + 1);
+            if (rel.startsWith("music/") || rel.equals("cries.asm") || rel.equals("drumkits.asm") || rel.equals("notes.asm") || rel.equals("wave_samples.asm"))
+                asm.add("audio/" + rel, new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        }
+        asm.link();
+        return asm;
+    }
+
+    /** A Gold/Silver/Crystal page is in front (or not): Johto songs and the Gen 2 cries. */
+    public void gen2(boolean on) { style2 = on && gbc != null; }
+
+    /** Can the Gold/Silver/Crystal songs ("C:" labels) play? */
+    public boolean gen2Ready() { return gbc != null; }
+
+    /** Red/Blue music labels the pages use, as Gold/Silver/Crystal songs. */
+    private static String gbcMusic(String label) {
+        if (label == null || label.startsWith("C:")) return label;
+        switch (label) {
+            case "Music_PalletTown": return "C:Music_NewBarkTown";
+            case "Music_Routes1": return "C:Music_Route29";
+            case "Music_Routes3": return "C:Music_Route30";
+            case "Music_Routes4": return "C:Music_Route36";
+            case "Music_Dungeon2": return "C:Music_DarkCave";
+            case "Music_TrainerBattle": return "C:Music_JohtoTrainerBattle";
+            case "Music_OaksLab": return "C:Music_ElmsLab";
+            case "Music_Pokecenter": return "C:Music_PokemonCenter";
+            default: return label;
+        }
     }
 
     /** The FireRed/LeafGreen sound bank from the pokefirered archive; its samples are read once, here. */
@@ -192,6 +245,7 @@ public final class Sound {
     /** Switches the music with a short fade. Null fades out. "mus_..." labels are FireRed/LeafGreen songs. */
     public void music(String label) {
         if (style) label = gbaMusic(label);
+        else if (style2) label = gbcMusic(label);
         if (label != null && label.equals(wanted)) return;
         wanted = label;
     }
@@ -232,7 +286,12 @@ public final class Sound {
             return;
         }
         final JSONArray c = m.optJSONArray("cry");
-        if (c == null || !(c.opt(0) instanceof Number)) return;   // Gold/Silver/Crystal cries need their own engine
+        if (c == null) return;
+        if (c.opt(0) instanceof String) {   // Gold/Silver/Crystal: the cry's header, pitch and length
+            final GbcEngine g = gbcFx;
+            if (g != null) post(new Runnable() { @Override public void run() { g.playCry(c.optString(0), c.optInt(1), c.optInt(2)); } });
+            return;
+        }
         post(new Runnable() { @Override public void run() { effects.playCry(c.optInt(0), c.optInt(1), c.optInt(2)); } });
     }
 
@@ -277,7 +336,7 @@ public final class Sound {
             .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .build();
         track = t;
-        short[] buf = new short[frames * 2], fx = new short[frames * 2], gfx = new short[frames * 2];
+        short[] buf = new short[frames * 2], fx = new short[frames * 2], gfx = new short[frames * 2], gcx = new short[frames * 2];
         t.play();
         while (running) {
             Runnable[] cmds;
@@ -295,8 +354,11 @@ public final class Sound {
                         boolean y = w != null && w.startsWith("Y:") && yellow != null;
                         current.playMusic(null);
                         if (gbaMusic != null) gbaMusic.play(null);
+                        if (gbc != null) gbc.playMusic(null);
+                        musicGbc = w != null && w.startsWith("C:") && gbc != null;
                         musicGba = w != null && w.startsWith("mus_") && gbaMusic != null;
                         if (musicGba) gbaMusic.play(w);
+                        else if (musicGbc) gbc.playMusic(w.substring(2));
                         else {
                             current = y ? yellow : e;
                             current.playMusic(y ? w.substring(2) : w);
@@ -307,17 +369,22 @@ public final class Sound {
                     gain = Math.min(1, gain + 0.04f);
                 }
                 long now = android.os.SystemClock.uptimeMillis();
-                if (holding && (f.sfxPlaying() || gbaFx != null && gbaFx.busy())) holdUntil = Math.max(holdUntil, now + 120);   // a short breath after it
+                if (holding && (f.sfxPlaying() || gbaFx != null && gbaFx.busy() || gbcFx != null && gbcFx.sfxPlaying())) holdUntil = Math.max(holdUntil, now + 120);   // a short breath after it
                 boolean held = holding && now < holdUntil;
                 if (!held) holding = false;
                 duck = held ? Math.max(0f, duck - 0.34f) : Math.min(1f, duck + 0.05f);   // ~30 ms out, ~200 ms back in
                 applyGains();
                 if (held && duck == 0f) java.util.Arrays.fill(buf, (short) 0);   // paused: the song keeps its place
                 else if (musicGba) gbaMusic.render(buf, frames);
+                else if (musicGbc) gbc.render(buf, frames);
                 else current.render(buf, frames);
                 f.render(fx, frames);
                 if (gbaFx != null && gbaFx.busy()) gbaFx.render(gfx, frames);
                 else java.util.Arrays.fill(gfx, (short) 0);
+                if (gbcFx != null && gbcFx.sfxPlaying()) {   // a Gold/Silver/Crystal cry, on top of the other effects
+                    gbcFx.render(gcx, frames);
+                    for (int i = 0; i < gfx.length; i++) gfx[i] = (short) Math.max(-32767, Math.min(32767, gfx[i] + gcx[i]));
+                }
             }
             for (int i = 0; i < buf.length; i++) buf[i] = (short) Math.max(-32767, Math.min(32767, buf[i] + fx[i] + gfx[i]));
             t.write(buf, 0, buf.length);

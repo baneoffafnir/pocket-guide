@@ -60,15 +60,20 @@ public final class SetupScreen extends Screen {
     private void go() {
         retry.setVisibility(View.GONE);
         skip.setVisibility(View.GONE);
-        status.setText(L.t("Musik, Karten und Sprites aus den Original-Spieldaten werden geladen (einmalig etwa 11 MB).",
-            "Loading music, maps and sprites from the original game data (about 11 MB, once)."));
+        status.setText(L.t("Musik, Karten und Sprites aus den Original-Spieldaten werden geladen (einmalig etwa 16 MB).",
+            "Loading music, maps and sprites from the original game data (about 16 MB, once)."));
         ball.wobble = true;
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    Pret.fetch(a, "rb", new Pret.Progress() { @Override public void update(String w, float d) { progress = d * 0.11f; } });
-                    Pret.fetch(a, "y", new Pret.Progress() { @Override public void update(String w, float d) { progress = 0.11f + d * 0.11f; } });
-                    Pret.fetch(a, "frlg", new Pret.Progress() { @Override public void update(String w, float d) { progress = 0.22f + d * 0.78f; } });
+                    // shares of the whole download by archive size: rb, y, frlg, gs, c (about 1.3, 1.3, 8.6, 1.9, 2.4 MB)
+                    final float[] share = {0.08f, 0.08f, 0.55f, 0.13f, 0.16f};
+                    float from = 0;
+                    for (int i = 0; i < Pret.SIDES.length; i++) {
+                        final float base = from, part = share[i];
+                        Pret.fetch(a, Pret.SIDES[i], new Pret.Progress() { @Override public void update(String w, float d) { progress = base + d * part; } });
+                        from += part;
+                    }
                     Sound.get().load();
                     a.main.post(new Runnable() { @Override public void run() { caught(); } });
                 } catch (final Exception e) {

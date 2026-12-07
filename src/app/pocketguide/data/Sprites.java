@@ -35,7 +35,7 @@ public final class Sprites {
      * HD: smooth 512 px renders (Pokémon HOME), the Pokédex entry; THUMB: the same render at 256 px for lists and
      * tiles, so every picture of a Pokémon looks alike; ANIM and STATIC: Black/White pixel sprites (fallbacks).
      */
-    public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y, GBA, GBA_SHINY }
+    public enum Kind { HD, THUMB, ANIM, STATIC, ART, GB_RB, GB_Y, GBA, GBA_SHINY, GBC_GOLD, GBC_SILVER, GBC_CRYSTAL }
 
     private static final String BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/0d6e185f8fae244c5b0defb4d0e5b9aca4db9ed1/sprites/pokemon/";
     /** Item pictures, same commit: smooth Dream World artwork where there is one, else the small bag icon. */
@@ -144,6 +144,14 @@ public final class Sprites {
                 MEM.put(key, b);
                 return new BitmapDrawable(c.getResources(), b);
             }
+            if (kind == Kind.GBC_GOLD || kind == Kind.GBC_SILVER || kind == Kind.GBC_CRYSTAL) {
+                String dir = "gfx/pokemon/" + Data.get().mon(no).optString("gfx") + "/";
+                Bitmap b = gbc(kind == Kind.GBC_CRYSTAL ? Pret.file(c, "c", dir + "front.png")
+                    : Pret.file(c, "gs", dir + (kind == Kind.GBC_GOLD ? "front_gold.png" : "front_silver.png")), 4);
+                if (b == null) return null;
+                MEM.put(key, b);
+                return new BitmapDrawable(c.getResources(), b);
+            }
             if (kind == Kind.GBA || kind == Kind.GBA_SHINY) {
                 Bitmap b = gba(c, no, kind == Kind.GBA_SHINY, 3);
                 if (b == null) return null;
@@ -199,6 +207,24 @@ public final class Sprites {
     }
 
     /** Decodes a 2-bit Game Boy picture from pret, maps its four grays to a palette and scales it up crisply. */
+    /**
+     * A Gold/Silver/Crystal picture: the PNG carries the Game Boy Color palette; Crystal's is a strip of animation
+     * frames (the first one is the picture). The white background becomes transparent, the pixels stay sharp.
+     */
+    public static Bitmap gbc(File f, int scale) {
+        if (!f.exists()) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        Bitmap src = BitmapFactory.decodeFile(f.getPath(), o);
+        if (src == null) return null;
+        int w = src.getWidth(), h = Math.min(src.getHeight(), w);
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) if ((px[i] & 0xFFFFFF) == 0xFFFFFF) px[i] = 0;
+        Bitmap out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+        return Bitmap.createScaledBitmap(out, w * scale, h * scale, false);
+    }
+
     public static Bitmap gb(File f, int[] pal, boolean clearWhite, int scale) {
         if (!f.exists()) return null;
         BitmapFactory.Options o = new BitmapFactory.Options();

@@ -426,10 +426,13 @@ public final class MonScreen extends Screen {
         addEff(eff, L.t("Keine Wirkung", "No effect"), era, ts, -1, 0.001);
         tabBox.addView(eff);
 
-        if (Data.gen2(game)) return;   // the Gold/Silver/Crystal sprites come with their pret archives (not loaded yet)
         LinearLayout orig = card(L.t("Original-Sprites", "Original sprites"));
         LinearLayout r = Ui.row(a);
-        if (Data.gba(game)) {
+        if (Data.gen2(game)) {   // Gold and Silver have their own pictures, Crystal its animated ones (first frame)
+            r.addView(gbSprite("Gold", Sprites.Kind.GBC_GOLD), Ui.margins(Ui.lp(0, Ui.WRAP, 1), 0, 0, dp(4), 0));
+            r.addView(gbSprite(L.t("Silber", "Silver"), Sprites.Kind.GBC_SILVER), Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(4), 0, dp(4), 0));
+            r.addView(gbSprite(L.t("Kristall", "Crystal"), Sprites.Kind.GBC_CRYSTAL), Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(4), 0, 0, 0));
+        } else if (Data.gba(game)) {
             r.addView(gbSprite(L.t("Normal", "Normal"), Sprites.Kind.GBA), Ui.lp(0, Ui.WRAP, 1));
             r.addView(gbSprite(L.t("Schillernd", "Shiny"), Sprites.Kind.GBA_SHINY), Ui.lp(0, Ui.WRAP, 1));
         } else {
@@ -545,12 +548,15 @@ public final class MonScreen extends Screen {
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         ImageView i = new ImageView(a);
         i.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        GradientDrawable bg = Ui.gradient(0xFFE4EED8, 0xFFC9DBB8, GradientDrawable.Orientation.TOP_BOTTOM, dp(8));
+        boolean color = k.name().startsWith("GBC_");   // Game Boy Color pictures have their colours: a neutral screen behind them
+        GradientDrawable bg = color ? Ui.gradient(0xFFFBFBF7, 0xFFE8EAE2, GradientDrawable.Orientation.TOP_BOTTOM, dp(8))
+            : Ui.gradient(0xFFE4EED8, 0xFFC9DBB8, GradientDrawable.Orientation.TOP_BOTTOM, dp(8));
         bg.setStroke(dp(3), 0xFF3A4A35);
         i.setBackground(bg);
         i.setPadding(dp(8), dp(8), dp(8), dp(8));
         Sprites.into(i, no, k);
-        c.addView(i, Ui.lp(dp(120), dp(120)));
+        int size = color ? 96 : 120;   // three Game Boy Color pictures share the row
+        c.addView(i, Ui.lp(dp(size), dp(size)));
         c.addView(Ui.label(a, label.toUpperCase(Locale.ROOT), Ui.LABEL, Ui.DIM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, 0));
         return c;
     }

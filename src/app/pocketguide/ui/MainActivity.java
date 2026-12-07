@@ -398,6 +398,7 @@ public final class MainActivity extends Activity {
     private void focus(Screen s) {
         Data.get().use(s.game());
         Sound.get().gba(s.game() != null && Data.gba(s.game()));
+        Sound.get().gen2(s.game() != null && Data.gen2(s.game()));
     }
 
     /** Closes the top page. */

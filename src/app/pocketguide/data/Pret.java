@@ -24,9 +24,9 @@ public final class Pret {
 
     public static File dir(Context c, String side) { return new File(c.getFilesDir(), "pret/" + side); }
 
-    /** The pinned archive of a side ("rb", "y", "frlg"), from whichever pack names it. */
+    /** The pinned archive of a side ("rb", "y", "frlg", "gs", "c"), from whichever pack names it. */
     private static JSONObject info(String side) {
-        for (String g : new String[]{"red", "firered"}) {
+        for (String g : new String[]{"red", "firered", "gold"}) {
             JSONObject p = Data.get().pack(g).optJSONObject("pret").optJSONObject(side);
             if (p != null) return p;
         }
@@ -43,7 +43,13 @@ public final class Pret {
         catch (IOException e) { return false; }
     }
 
-    public static boolean allReady(Context c) { return ready(c, "rb") && ready(c, "y") && ready(c, "frlg"); }
+    /** Every archive the app plays and draws from, in download order. */
+    public static final String[] SIDES = {"rb", "y", "frlg", "gs", "c"};
+
+    public static boolean allReady(Context c) {
+        for (String s : SIDES) if (!ready(c, s)) return false;
+        return true;
+    }
 
     public static boolean want(String p) {
         return (p.startsWith("audio/") && p.endsWith(".asm"))
@@ -61,7 +67,11 @@ public final class Pret {
             || (p.startsWith("graphics/pokemon/") && (p.endsWith("/front.png") || p.endsWith("/front_def.png") || p.endsWith(".pal")))
             || (p.startsWith("graphics/trainers/") && (p.endsWith("_front_pic.png") || p.endsWith(".pal")))
             || (p.startsWith("graphics/object_events/") && (p.endsWith(".png") || p.endsWith(".pal")))
-            || (p.startsWith("graphics/region_map/") && (p.endsWith(".png") || p.endsWith(".pal") || p.endsWith(".bin")));
+            || (p.startsWith("graphics/region_map/") && (p.endsWith(".png") || p.endsWith(".pal") || p.endsWith(".bin")))
+            // Gold/Silver/Crystal: Pokémon pictures (Gold and Silver have their own), tileset colours, the Pokégear's map
+            || (p.startsWith("gfx/pokemon/") && (p.endsWith("/front.png") || p.endsWith("/front_gold.png") || p.endsWith("/front_silver.png") || p.endsWith(".pal")))
+            || (p.startsWith("gfx/tilesets/") && (p.endsWith(".pal") || p.endsWith("_palette_map.asm")))
+            || (p.startsWith("gfx/pokegear/") && p.endsWith(".png"));
     }
 
     /** Downloads and unpacks one archive. Blocks. */
@@ -75,7 +85,8 @@ public final class Pret {
         h.setConnectTimeout(15000);
         h.setReadTimeout(30000);
         h.setRequestProperty("User-Agent", "PocketGuide");
-        final long total = Math.max(1, h.getContentLengthLong() > 0 ? h.getContentLengthLong() : "frlg".equals(side) ? 8_600_000 : 1_300_000);
+        final long total = Math.max(1, h.getContentLengthLong() > 0 ? h.getContentLengthLong()
+            : "frlg".equals(side) ? 8_600_000 : "c".equals(side) ? 2_400_000 : "gs".equals(side) ? 1_900_000 : 1_300_000);
         final long[] got = {0};
         try (InputStream raw = h.getInputStream()) {
             InputStream counting = new java.io.FilterInputStream(raw) {
