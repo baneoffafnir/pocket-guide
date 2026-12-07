@@ -32,9 +32,11 @@ public final class HomeScreen extends Screen {
         col.addView(Ui.label(a, "POCKÉTGUIDE", 9, Ui.HI));
         col.addView(Ui.heading(a, L.t("Wo spielt dein Abenteuer?", "Where does your adventure take place?"), 26), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, dp(6)));
         col.addView(Ui.body(a, L.t("Pokédex, Komplettlösung, Karte und Kampf-Helfer für jede Edition.",
-            "Pokédex, walkthrough, map and battle helper for every edition.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+            "Pokédex, walkthrough, map and battle helper for every edition.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(22)));
         JSONArray gens = Data.get().generations;
-        for (int i = 0; i < gens.length(); i++) col.addView(tile(gens.optJSONObject(i)), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
+        java.util.List<View> tiles = new java.util.ArrayList<View>();
+        for (int i = 0; i < gens.length(); i++) tiles.add(tile(gens.optJSONObject(i)));
+        Page.cards(a, col, tiles, 12);
         Ui.stagger(col, 60, 50);
         p.reveal();
         return p.scroll;

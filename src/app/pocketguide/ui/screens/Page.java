@@ -73,7 +73,8 @@ final class Page {
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int j = 0; j < cols; j++) {
                 View v = i + j < items.size() ? items.get(i + j) : new View(c);
-                row.addView(v, Ui.margins(Ui.lp(0, Ui.WRAP, 1), j == 0 ? 0 : gap / 2, 0, j == cols - 1 ? 0 : gap / 2, 0));
+                // MATCH: the tiles of a row are as tall as the tallest one
+                row.addView(v, Ui.margins(Ui.lp(0, Ui.MATCH, 1), j == 0 ? 0 : gap / 2, 0, j == cols - 1 ? 0 : gap / 2, 0));
             }
             into.addView(row, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, i == 0 ? 0 : gap, 0, 0));
         }
@@ -83,6 +84,17 @@ final class Page {
     static int columns(MainActivity a, int minDp) {
         float w = a.stack.getWidth() > 0 ? a.stack.getWidth() : a.getResources().getDisplayMetrics().widthPixels;
         return Math.max(2, (int) (w / Ui.dp(a, minDp)));
+    }
+
+    /**
+     * Big cards (regions, chapters) added straight to into, gapDp apart: two side by side in landscape,
+     * else one under the other. Each card or row stays its own child, so stagger and reveal see them one by one.
+     */
+    static void cards(MainActivity a, android.view.ViewGroup into, java.util.List<View> cards, int gapDp) {
+        int gap = Ui.dp(a, gapDp), from = into.getChildCount();
+        if (Ui.land(a)) grid(a, into, cards, 2, gapDp);
+        else for (View c : cards) into.addView(c, Ui.lp(Ui.MATCH, Ui.WRAP));
+        for (int i = from + 1; i < into.getChildCount(); i++) ((android.view.ViewGroup.MarginLayoutParams) into.getChildAt(i).getLayoutParams()).topMargin = gap;
     }
 
     /** A section title: a pixel label with a short colored bar. */

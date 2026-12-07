@@ -86,13 +86,15 @@ public final class GameScreen extends Screen {
         Ui.hover(mascot, 2200);
         col.addView(hero);
 
-        LinearLayout r1 = Ui.row(a), r2 = Ui.row(a);
-        r1.addView(big(Glyph.DEX, "Pokédex/Items", 0xFF2A75FF, Section.DEX), Ui.margins(Ui.lp(0, dp(104), 1), 0, 0, dp(5), 0));
-        r1.addView(big(Glyph.GUIDE, L.t("Lösung", "Walkthrough"), 0xFFFFCB05, Section.GUIDE), Ui.margins(Ui.lp(0, dp(104), 1), dp(5), 0, 0, 0));
-        r2.addView(big(Glyph.MAP, L.t("Karte", "Map"), 0xFF3DDC84, Section.MAP), Ui.margins(Ui.lp(0, dp(104), 1), 0, 0, dp(5), 0));
-        r2.addView(big(Glyph.BATTLE, L.t("Kampf", "Battle"), 0xFFFF7A1A, Section.BATTLE), Ui.margins(Ui.lp(0, dp(104), 1), dp(5), 0, 0, 0));
-        col.addView(r1, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, dp(10)));
-        col.addView(r2);
+        // the four sections: two rows of two, or one row of four in landscape (the display is wide and low there)
+        View[] keys = {big(Glyph.DEX, "Pokédex/Items", 0xFF2A75FF, Section.DEX), big(Glyph.GUIDE, L.t("Lösung", "Walkthrough"), 0xFFFFCB05, Section.GUIDE),
+            big(Glyph.MAP, L.t("Karte", "Map"), 0xFF3DDC84, Section.MAP), big(Glyph.BATTLE, L.t("Kampf", "Battle"), 0xFFFF7A1A, Section.BATTLE)};
+        int perRow = Ui.land(a) ? 4 : 2;
+        for (int r = 0; r < keys.length / perRow; r++) {
+            LinearLayout row = Ui.row(a);
+            for (int i = 0; i < perRow; i++) row.addView(keys[r * perRow + i], Ui.margins(Ui.lp(0, dp(104), 1), i == 0 ? 0 : dp(5), 0, i == perRow - 1 ? 0 : dp(5), 0));
+            col.addView(row, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(r == 0 ? 14 : 10), 0, 0));
+        }
 
         // questions about this edition and how it differs, each one folds open
         JSONObject gamesJson = Data.get().pack(game).optJSONObject("games");

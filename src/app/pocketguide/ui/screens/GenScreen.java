@@ -74,13 +74,21 @@ public final class GenScreen extends Screen {
             col.addView(Page.section(a, L.t("Wähle dein Spiel", "Choose your game"), color));
             List<View> carts = new ArrayList<View>(), gba = new ArrayList<View>();
             for (JSONObject gm : playable()) (Data.gba(gm.optString("id")) ? gba : carts).add(gameCart(gm));
-            if (!carts.isEmpty()) Page.grid(a, col, carts, 3, 12);
-            if (!gba.isEmpty()) {   // the Game Boy Advance modules in a row of their own
-                if (!carts.isEmpty()) col.addView(new View(a), Ui.lp(1, dp(14)));
-                Page.grid(a, col, gba, 3, 12);
+            if (Ui.land(a)) {   // landscape: all cartridges in one row, so they fit the display's height and fill its width
+                List<View> all = new ArrayList<View>(carts);
+                all.addAll(gba);
+                Page.grid(a, col, all, Math.max(5, all.size()), 12);
+            } else {
+                if (!carts.isEmpty()) Page.grid(a, col, carts, 3, 12);
+                if (!gba.isEmpty()) {   // the Game Boy Advance modules in a row of their own
+                    if (!carts.isEmpty()) col.addView(new View(a), Ui.lp(1, dp(14)));
+                    Page.grid(a, col, gba, 3, 12);
+                }
             }
             col.addView(Page.section(a, L.t("Deine Abenteuer", "Your adventures"), color));
-            for (JSONObject gm : playable()) col.addView(adventure(gm), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+            List<View> adv = new ArrayList<View>();
+            for (JSONObject gm : playable()) adv.add(adventure(gm));
+            Page.cards(a, col, adv, 10);
         }
         // Games set in this region that the app does not cover yet, remakes of later generations included.
         List<View> soon = new ArrayList<View>();
@@ -91,7 +99,7 @@ public final class GenScreen extends Screen {
         }
         if (!soon.isEmpty()) {
             col.addView(Page.section(a, L.t("Bald verfügbar", "Coming soon"), color));
-            Page.grid(a, col, soon, 3, 12);
+            Page.grid(a, col, soon, Ui.land(a) ? 5 : 3, 12);
         }
         Ui.stagger(col, 60, 60);
         p.reveal();
@@ -126,7 +134,7 @@ public final class GenScreen extends Screen {
     private View gameCart(final JSONObject gm) {
         int c = Data.color(gm.optString("color")), dk = Data.color(gm.optString("dark"));
         LinearLayout box = Ui.col(a);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);   // GB and GBA in one row: the names line up
         Cartridge cart = new Cartridge(a, c, dk);
         boolean gba = Data.gba(gm.optString("id"));
         cart.gba(gba).squareLabel();
