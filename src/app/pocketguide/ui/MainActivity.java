@@ -251,6 +251,9 @@ public final class MainActivity extends Activity {
             if (longest > room) sp = Math.max(Ui.TAG, (float) Math.floor(9 * room / longest * 4) / 4);
         }
         lcd.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
+        // a word too long even at the smallest size (EINSTELLUNGEN) is split at a syllable, with a hyphen
+        lcd.setTextLocale(L.de() ? java.util.Locale.GERMAN : java.util.Locale.ENGLISH);
+        lcd.setHyphenationFrequency(Ui.land(this) ? android.text.Layout.HYPHENATION_FREQUENCY_FULL : android.text.Layout.HYPHENATION_FREQUENCY_NONE);
     }
 
     @Override public void onConfigurationChanged(Configuration c) {

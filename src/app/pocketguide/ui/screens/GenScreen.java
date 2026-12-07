@@ -39,6 +39,7 @@ public final class GenScreen extends Screen {
 
     @Override protected View create() {
         g = Data.get().generations.optJSONObject(gen - 1);
+        progress.clear();   // built again after a turn: only the new views follow the progress
         boolean ready = g.optBoolean("ready");
         int color = Data.color(g.optString("color"));
         Page p = new Page(a, color);

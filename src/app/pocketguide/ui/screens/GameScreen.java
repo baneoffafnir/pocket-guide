@@ -51,6 +51,7 @@ public final class GameScreen extends Screen {
     @Override protected View create() {
         g = Data.get().game(game);
         color = Data.color(g.optString("color"));
+        shownDone = -1;   // built again after a turn: the new bar starts empty
         Page p = new Page(a, color);
         LinearLayout col = p.col;
 
