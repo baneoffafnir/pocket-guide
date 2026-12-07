@@ -114,14 +114,14 @@ public final class ChapterScreen extends Screen {
         return p.scroll;
     }
 
-    /** The hand-written text: paragraphs, "- " lists, "> " tip boxes, and [rb]/[y]/[fr]/[lg] lines for one game only. */
+    /** The hand-written text: paragraphs, "- " lists, "> " tip boxes, and [rb]/[y]/[fr]/[lg]/[gs]/[g]/[s]/[c] lines for one game only. */
     private void text(LinearLayout body, String raw) {
         String side = Data.side(game);
         for (String line : raw.split("\n")) {
             String l = line.trim();
             if (l.isEmpty()) continue;
-            if (l.matches("^\\[(rb|y|fr|lg)\\].*")) {
-                String own = "firered".equals(game) ? "fr" : "leafgreen".equals(game) ? "lg" : side;
+            if (l.matches("^\\[(rb|y|fr|lg|gs|g|s|c)\\].*")) {
+                String own = "firered".equals(game) ? "fr" : "leafgreen".equals(game) ? "lg" : "gold".equals(game) ? "g" : "silver".equals(game) ? "s" : side;
                 if (!l.startsWith("[" + own + "]") && !l.startsWith("[" + side + "]")) continue;
                 l = l.substring(l.indexOf(']') + 1).trim();
             }
@@ -173,6 +173,7 @@ public final class ChapterScreen extends Screen {
             pic.setBackground(bg);
             pic.setPadding(dp(4), dp(4), dp(4), dp(4));
             if (t.has("pic")) Sprites.trainerGba(pic, t.optJSONArray("pic"));
+            else if (!t.optString("gfx").isEmpty()) Sprites.trainerGbc(pic, Data.side(game), t.optString("gfx"));
             else Sprites.trainer(pic, Data.side(game), cls, accent);
             head.addView(pic, Ui.margins(Ui.lp(dp(66), dp(66)), 0, 0, dp(12), 0));
         }

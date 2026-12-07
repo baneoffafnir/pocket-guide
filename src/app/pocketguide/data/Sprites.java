@@ -206,7 +206,6 @@ public final class Sprites {
         return new int[]{0xFFF8F8F0, Ui.mix(color, 0xFFFFFFFF, 0.35f), Ui.darker(color, 0.25f), 0xFF101018};
     }
 
-    /** Decodes a 2-bit Game Boy picture from pret, maps its four grays to a palette and scales it up crisply. */
     /**
      * A Gold/Silver/Crystal picture: the PNG carries the Game Boy Color palette; Crystal's is a strip of animation
      * frames (the first one is the picture). The white background becomes transparent, the pixels stay sharp.
@@ -225,6 +224,7 @@ public final class Sprites {
         return Bitmap.createScaledBitmap(out, w * scale, h * scale, false);
     }
 
+    /** Decodes a 2-bit Game Boy picture from pret, maps its four grays to a palette and scales it up crisply. */
     public static Bitmap gb(File f, int[] pal, boolean clearWhite, int scale) {
         if (!f.exists()) return null;
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -412,6 +412,23 @@ public final class Sprites {
                 if (fb != null) MEM.put(key, fb);
                 MAIN.post(new Runnable() {
                     @Override public void run() { if (key.equals(v.getTag()) && fb != null) { v.setImageBitmap(fb); v.setAlpha(0f); v.animate().alpha(1f).setDuration(Ui.ms(240)).start(); } }
+                });
+            }
+        });
+    }
+
+    /** A Gold/Silver/Crystal trainer picture in its own Game Boy Color colours (path in the pret archive). */
+    public static void trainerGbc(final ImageView v, final String side, final String path) {
+        final String key = "TC:" + side + path;
+        v.setTag(key);
+        Bitmap hit = MEM.get(key);
+        if (hit != null) { v.setImageBitmap(hit); return; }
+        POOL.execute(new Runnable() {
+            @Override public void run() {
+                final Bitmap b = gbc(Pret.file(v.getContext(), side, path), 3);
+                if (b != null) MEM.put(key, b);
+                MAIN.post(new Runnable() {
+                    @Override public void run() { if (key.equals(v.getTag()) && b != null) { v.setImageBitmap(b); v.setAlpha(0f); v.animate().alpha(1f).setDuration(Ui.ms(240)).start(); } }
                 });
             }
         });
