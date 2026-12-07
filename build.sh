@@ -34,17 +34,21 @@ if [ "${1:-}" = data ] || [ ! -s assets/data/gen1.de.json ] || [ ! -s assets/dat
 fi
 
 rm -rf $B/t && mkdir -p $B/t
-javac -nowarn --release 8 -Xlint:-options -encoding UTF-8 -d $B/t $(find src/app/pocketguide/core -name '*.java') test/AudioCheck.java test/GbaCheck.java
+javac -nowarn --release 8 -Xlint:-options -encoding UTF-8 -d $B/t $(find src/app/pocketguide/core -name '*.java') test/AudioCheck.java test/GbaCheck.java test/GbcCheck.java
 PRET_RB="$(ls $B/cache/pokered-*.tar.gz 2>/dev/null | head -1 || true)"
 PRET_FR="$(ls $B/cache/pokefirered-*.tar.gz 2>/dev/null | head -1 || true)"
+PRET_C="$(ls $B/cache/pokecrystal-*.tar.gz 2>/dev/null | head -1 || true)"
 if [ "${1:-}" = test ]; then
   [ -n "$PRET_RB" ] && [ -n "$PRET_FR" ] || { python3 -I tools/gen1.py $B/cache . && python3 -I tools/frlg.py $B/cache .; }
   PRET_RB="$(ls $B/cache/pokered-*.tar.gz | head -1)"; PRET_FR="$(ls $B/cache/pokefirered-*.tar.gz | head -1)"; mkdir -p $B/wav
   java -cp $B/t AudioCheck "$PRET_RB" $B/wav
+  [ -n "$PRET_C" ] || python3 -I tools/gen2.py $B/cache .
+  java -cp $B/t GbcCheck "$(ls $B/cache/pokecrystal-*.tar.gz | head -1)" $B/wav
   exec java -cp $B/t GbaCheck "$PRET_FR" $B/wav
 fi
 [ -n "$PRET_RB" ] && java -cp $B/t AudioCheck "$PRET_RB"
 [ -n "$PRET_FR" ] && java -cp $B/t GbaCheck "$PRET_FR"
+[ -n "$PRET_C" ] && java -cp $B/t GbcCheck "$PRET_C"
 
 rm -rf $B/apk && mkdir -p $B/apk/{gen,classes,dex}
 "$BT/aapt2" compile --dir res -o $B/apk/res.zip

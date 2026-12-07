@@ -30,10 +30,16 @@ public final class GbAsm {
     public final String game;
     private final java.util.ArrayDeque<Boolean> cond = new java.util.ArrayDeque<Boolean>();
 
+    /** The Gold/Silver/Crystal dialect (pret/pokecrystal macros/scripts/audio.asm): other command bytes, rest is note 0. */
+    public final boolean gen2;
+
     public GbAsm() { this("RED"); }
 
-    public GbAsm(String game) {
+    public GbAsm(String game) { this(game, false); }
+
+    public GbAsm(String game, boolean gen2) {
         this.game = game;
+        this.gen2 = gen2;
         retByte = size;
         mem[size++] = (byte) 0xFF;
     }
@@ -123,6 +129,7 @@ public final class GbAsm {
         String name = sp < 0 ? l : l.substring(0, sp);
         String[] a = sp < 0 ? new String[0] : l.substring(sp + 1).split(",");
         for (int i = 0; i < a.length; i++) a[i] = a[i].trim();
+        if (gen2) { op2(name, a, l); return; }
         switch (name) {
             case "channel_count": numChannels = n(a[0]) - 1; break;
             case "channel": dn(numChannels << 2, n(a[0]) - 1); ref(a[1]); numChannels = 0; break;
@@ -160,8 +167,64 @@ public final class GbAsm {
         }
     }
 
+    /** A pitch in the Gold/Silver/Crystal tables: C_ is 1 (0 is the rest), drum instruments are plain numbers. */
+    private static int pitch2(String s) {
+        for (int i = 0; i < NOTES.length; i++) if (NOTES[i].equals(s.trim())) return i + 1;
+        return n(s);
+    }
+
+    private static boolean isLabel(String s) { return s.matches("\\.?[A-Za-z_][\\w.]*") && !s.matches("[A-G][_#]"); }
+
+    /** Envelope nibbles: a negative change is written as %1000 | -change. */
+    private static int env(String vol, String change) { int c = n(change); return ((n(vol) & 0xF) << 4) | (c < 0 ? 0x8 | -c : c & 0xF); }
+
+    private void op2(String name, String[] a, String l) {
+        switch (name) {
+            case "channel_count": numChannels = n(a[0]) - 1; break;
+            case "channel": dn(numChannels << 2, n(a[0]) - 1); ref(a[1]); numChannels = 0; break;
+            case "note": case "drum_note": dn(pitch2(a[0]), n(a[1]) - 1); break;
+            case "rest": dn(0, n(a[0]) - 1); break;
+            case "square_note": b(n(a[0])); b(env(a[1], a[2])); w(n(a[3])); break;
+            case "noise_note": b(n(a[0])); b(env(a[1], a[2])); b(n(a[3])); break;
+            case "octave": b(0xD0 + 8 - n(a[0])); break;
+            case "note_type": b(0xD8); b(n(a[0])); if (a.length >= 3) b(env(a[1], a[2])); break;
+            case "drum_speed": b(0xD8); b(n(a[0])); break;
+            case "transpose": b(0xD9); dn(n(a[0]), n(a[1])); break;
+            case "tempo": b(0xDA); b((n(a[0]) >> 8) & 0xFF); b(n(a[0]) & 0xFF); break;
+            case "duty_cycle": b(0xDB); b(n(a[0])); break;
+            case "volume_envelope": b(0xDC); b(env(a[0], a[1])); break;
+            case "pitch_sweep": b(0xDD); b(env(a[0], a[1])); break;
+            case "duty_cycle_pattern": b(0xDE); b(n(a[0]) << 6 | n(a[1]) << 4 | n(a[2]) << 2 | n(a[3])); break;
+            case "toggle_sfx": b(0xDF); break;
+            case "pitch_slide": b(0xE0); b(n(a[0]) - 1); dn(8 - n(a[1]), pitch2(a[2]) % 12); break;
+            case "vibrato": b(0xE1); b(n(a[0])); if (a.length > 2) dn(n(a[1]), n(a[2])); else b(n(a[1])); break;
+            case "toggle_noise": b(0xE3); if (a.length > 0 && !a[0].isEmpty()) b(n(a[0])); break;
+            case "force_stereo_panning": b(0xE4); dn(n(a[0]) != 0 ? 15 : 0, n(a[1]) != 0 ? 15 : 0); break;
+            case "volume": b(0xE5); if (a.length > 1) dn(n(a[0]), n(a[1])); else b(n(a[0])); break;
+            case "pitch_offset": b(0xE6); b((n(a[0]) >> 8) & 0xFF); b(n(a[0]) & 0xFF); break;
+            case "tempo_relative": b(0xE9); b(n(a[0])); break;
+            case "stereo_panning": b(0xEF); dn(n(a[0]) != 0 ? 15 : 0, n(a[1]) != 0 ? 15 : 0); break;
+            case "sfx_toggle_noise": b(0xF0); if (a.length > 0 && !a[0].isEmpty()) b(n(a[0])); break;
+            case "set_condition": b(0xFA); b(n(a[0])); break;
+            case "sound_jump_if": b(0xFB); b(n(a[0])); ref(a[1]); break;
+            case "sound_jump": b(0xFC); ref(a[0]); break;
+            case "sound_loop": b(0xFD); b(n(a[0])); ref(a[1]); break;
+            case "sound_call": b(0xFE); ref(a[0]); break;
+            case "sound_ret": b(0xFF); break;
+            case "db": for (String x : a) b(n(x)); break;
+            case "dw": for (String x : a) { if (isLabel(x)) ref(x); else w(n(x)); } break;
+            case "table_width": case "assert_table_length": case "ASSERT": case "assert": case "SECTION": case "INCLUDE":
+            case "DEF": case "const_def": case "const": case "list_start": case "li":
+                break;
+            default:
+                throw new IllegalStateException("unbekannte Anweisung '" + l + "' in " + file);
+        }
+    }
+
     private static int n(String s) {
         s = s.trim();
+        if (s.equals("TRUE")) return 1;
+        if (s.equals("FALSE")) return 0;
         for (int i = 0; i < NOTES.length; i++) if (NOTES[i].equals(s)) return i;
         boolean neg = s.startsWith("-");
         if (neg) s = s.substring(1).trim();
