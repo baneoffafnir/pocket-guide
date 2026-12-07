@@ -69,36 +69,81 @@ public final class MonScreen extends Screen {
         a.push(new MonScreen(game, no, order), MainActivity.Anim.ZOOM);
     }
 
-    /** A copy of the tapped picture flies into the display, where the entry's picture will be. */
+    /** The copy of the tapped picture on its way into an entry (see {@link #land}), or null. */
+    private static ImageView flying;
+
+    /** A copy of the tapped picture lifts off where it was tapped; the entry that opens lands it on its picture. */
     static void fly(MainActivity a, ImageView from) {
+        if (flying != null && flying.getParent() != null) ((FrameLayout) flying.getParent()).removeView(flying);
+        flying = null;
         Drawable d = from == null ? null : from.getDrawable();
-        if (d != null && Ui.motion >= 0.5f && from.isAttachedToWindow()) {
-            int[] at = new int[2], st = new int[2];
-            from.getLocationInWindow(at);
-            a.stack.getLocationInWindow(st);
-            final ImageView fly = new ImageView(a);
-            fly.setImageDrawable(d.getConstantState() == null ? d : d.getConstantState().newDrawable());
-            fly.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(from.getWidth(), from.getHeight());
-            lp.leftMargin = at[0];
-            lp.topMargin = at[1];
-            a.root.addView(fly, lp);
-            fly.setElevation(Ui.dp(a, 30));
-            boolean land = Ui.land(a);   // landscape: the picture sits in the header column on the left
-            float size = Ui.dp(a, land ? 120 : 170), mid = land ? Ui.dp(a, Page.ENTRY_SIDE_DP + 12) / 2f : a.stack.getWidth() / 2f;
-            float tx = st[0] + mid - size / 2f - at[0], ty = st[1] + Ui.dp(a, land ? 30 : 40) - at[1];
-            float sc = size / Math.max(1, from.getWidth());
-            fly.setPivotX(0);
-            fly.setPivotY(0);
-            fly.animate().translationX(tx).translationY(ty).scaleX(sc).scaleY(sc).setDuration(Ui.ms(360)).setInterpolator(Ui.EMPHASIZED)
-                .withEndAction(new Runnable() {
-                    @Override public void run() {
-                        fly.animate().alpha(0f).setDuration(Ui.ms(200)).withEndAction(new Runnable() {
-                            @Override public void run() { if (fly.getParent() != null) ((FrameLayout) fly.getParent()).removeView(fly); }
-                        }).start();
-                    }
-                }).start();
-        }
+        if (d == null || Ui.motion < 0.5f || !from.isAttachedToWindow() || from.getWidth() == 0) return;
+        int[] at = new int[2], rt = new int[2];
+        from.getLocationInWindow(at);
+        a.root.getLocationInWindow(rt);
+        float sc = scaleOf(from);
+        ImageView fly = new ImageView(a);
+        fly.setImageDrawable(d.getConstantState() == null ? d : d.getConstantState().newDrawable());
+        fly.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(from.getWidth() * sc), Math.round(from.getHeight() * sc));
+        lp.leftMargin = at[0] - rt[0];
+        lp.topMargin = at[1] - rt[1];
+        a.root.addView(fly, lp);
+        fly.setElevation(Ui.dp(a, 30));
+        flying = fly;
+    }
+
+    /** The size factor of a view on screen: its own scale times its parents' (an entry still zooms in). */
+    private static float scaleOf(View v) {
+        float s = 1f;
+        for (Object p = v; p instanceof View; p = ((View) p).getParent()) s *= ((View) p).getScaleX();
+        return s;
+    }
+
+    /**
+     * Lands the flying picture on target: every frame it heads for where target is right now (the page is still
+     * zooming in), so it arrives exactly on it; then target shows and the copy is gone in the same frame. after runs
+     * then (the hover starts). False if nothing is flying.
+     */
+    static boolean land(final MainActivity a, final View target, final Runnable after) {
+        final ImageView fly = flying;
+        flying = null;
+        if (fly == null) return false;
+        target.setAlpha(0f);
+        final FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) fly.getLayoutParams();
+        final float x0 = lp.leftMargin, y0 = lp.topMargin, w0 = Math.max(1, lp.width);
+        final int[] at = new int[2], rt = new int[2];
+        final float[] last = {x0, y0, 1f};
+        fly.setPivotX(0);
+        fly.setPivotY(0);
+        ValueAnimator va = ValueAnimator.ofFloat(0f, 1f).setDuration(Ui.ms(420));
+        va.setInterpolator(Ui.EMPHASIZED);
+        va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator an) {
+                float t = (Float) an.getAnimatedValue();
+                if (target.isAttachedToWindow() && target.getWidth() > 0) {
+                    target.getLocationInWindow(at);
+                    a.root.getLocationInWindow(rt);
+                    last[0] = at[0] - rt[0];
+                    last[1] = at[1] - rt[1];
+                    last[2] = target.getWidth() * scaleOf(target) / w0;
+                }
+                fly.setTranslationX((last[0] - x0) * t);
+                fly.setTranslationY((last[1] - y0) * t);
+                float s = 1f + (last[2] - 1f) * t;
+                fly.setScaleX(s);
+                fly.setScaleY(s);
+            }
+        });
+        va.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator an) {
+                target.setAlpha(1f);
+                if (fly.getParent() != null) ((FrameLayout) fly.getParent()).removeView(fly);
+                if (after != null) after.run();
+            }
+        });
+        va.start();
+        return true;
     }
 
     @Override protected String title() { return "Nr." + Ui.no(no) + " " + Data.get().name(no); }
@@ -193,7 +238,9 @@ public final class MonScreen extends Screen {
         int pic = land ? 120 : 170;   // landscape: the whole header fits the display's height
         stage.addView(sprite, Ui.flp(dp(pic), dp(pic), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
         Sprites.into(sprite, no, Sprites.Kind.HD);
-        Ui.hover(sprite, 2200);
+        final ImageView hovering = sprite;
+        Runnable hover = new Runnable() { @Override public void run() { Ui.hover(hovering, 2200); } };
+        if (!(first && land(a, sprite, hover))) hover.run();   // the picture tapped in the list lands here first
         center.addView(stage, Ui.lp(dp(240), dp(pic + 30)));
         center.addView(Ui.label(a, L.t("NR.", "NO.") + Ui.no(no), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
         center.addView(Ui.heading(a, m.optString("name"), land ? 28 : 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(land ? 6 : 8), 0, dp(4)));
@@ -256,7 +303,7 @@ public final class MonScreen extends Screen {
         selectTab(tab);
         if (first) {
             first = false;
-            a.main.postDelayed(new Runnable() { @Override public void run() { cry(); } }, 380);
+            a.main.postDelayed(new Runnable() { @Override public void run() { cry(); } }, Ui.ms(460));   // after the picture has landed
             Ui.enter(center, 80);
         } else if (!quiet) cry();
     }

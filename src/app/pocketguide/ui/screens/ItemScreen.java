@@ -181,7 +181,9 @@ public final class ItemScreen extends Screen {
         picture(pic, it);
         stage.addView(pic, Ui.flp(dp(140), dp(140), Gravity.CENTER_HORIZONTAL | Gravity.TOP));
         ((FrameLayout.LayoutParams) pic.getLayoutParams()).topMargin = dp(16);
-        Ui.hover(pic, 2400);
+        final ImageView hovering = pic;
+        Runnable hover = new Runnable() { @Override public void run() { Ui.hover(hovering, 2400); } };
+        if (!(first && MonScreen.land(a, pic, hover))) hover.run();   // the picture tapped in the list lands here first
         center.addView(stage, Ui.lp(dp(240), dp(190)));
         center.addView(Ui.label(a, label(it), 9, Ui.HI), Ui.lp(Ui.WRAP, Ui.WRAP));
         center.addView(Ui.heading(a, it.optString("name"), 32), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(4)));
@@ -273,7 +275,7 @@ public final class ItemScreen extends Screen {
         Ui.stagger(box, first ? 150 : 0, 40);
         if (first) {
             first = false;
-            a.main.postDelayed(new Runnable() { @Override public void run() { jingle(); } }, 380);
+            a.main.postDelayed(new Runnable() { @Override public void run() { jingle(); } }, Ui.ms(460));   // after the picture has landed
             Ui.enter(center, 80);
         } else if (!quiet) jingle();
     }
