@@ -274,6 +274,23 @@ public final class MapArt {
 
     private static Bitmap drawGbc(Context c, String side, JSONObject m) throws IOException {
         int w = m.optInt("w"), h = m.optInt("h");
+        int[] px = gbcPixels(c, side, m, null);
+        if (px == null) return null;
+        int W = w * 32, H = h * 32;
+        Bitmap base = Bitmap.createBitmap(px, W, H, Bitmap.Config.ARGB_8888);
+        Bitmap out = Bitmap.createScaledBitmap(base, W * SCALE, H * SCALE, false);
+        base.recycle();
+        out = out.copy(Bitmap.Config.ARGB_8888, true);
+        objectsGbc(c, side, m, out);
+        return out;
+    }
+
+    /**
+     * A Gold/Silver/Crystal map at one pixel per pixel (32 per block), without people. cls, when given (one entry per
+     * step, 16×16 px), gets the step's look for the region overview: 0 water, 1 path or town, 2 grass, 3 trees and walls.
+     */
+    public static int[] gbcPixels(Context c, String side, JSONObject m, int[] cls) throws IOException {
+        int w = m.optInt("w"), h = m.optInt("h");
         String ts = m.optString("tiles");
         if (w <= 0 || h <= 0 || ts.isEmpty() || m.optString("blk").isEmpty()) return null;
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -324,21 +341,33 @@ public final class MapArt {
                         int sw = tsw, n = id < 0x60 ? id : id >= 0x80 ? id - 0x20 : -1;
                         if (roof != null && id >= 0x0A && id < 0x13) { src = roof; sw = 24; n = id - 0x0A; }
                         else if (n >= tcount) n = -1;
-                        int cols = sw / 8;
+                        int cols = sw / 8, dark = 0;
                         for (int y = 0; y < 8; y++) {
                             for (int x = 0; x < 8; x++) {
                                 int shade = n < 0 ? 0 : src[((n / cols) * 8 + y) * sw + (n % cols) * 8 + x];
+                                dark += shade;
                                 px[(by * 32 + ty * 8 + y) * W + bx * 32 + tx * 8 + x] = pal[p][shade];
                             }
+                        }
+                        if (cls != null) {   // votes per step: water, path, grass, dense (four tiles each)
+                            int k = p == 3 ? 0 : p == 2 ? (dark < 80 ? 2 : 3) : p == 0 || p == 5 && dark < 60 ? 1 : 3;
+                            int step = (by * 2 + ty / 2) * (w * 2) + bx * 2 + tx / 2;
+                            cls[step] += 1 << (k * 4);
                         }
                     }
                 }
             }
         }
-        Bitmap base = Bitmap.createBitmap(px, W, H, Bitmap.Config.ARGB_8888);
-        Bitmap out = Bitmap.createScaledBitmap(base, W * SCALE, H * SCALE, false);
-        base.recycle();
-        out = out.copy(Bitmap.Config.ARGB_8888, true);
+        if (cls != null) for (int i = 0; i < cls.length; i++) {
+            int best = 1, most = -1;
+            for (int k = 0; k < 4; k++) { int v = (cls[i] >> (k * 4)) & 15; if (v > most) { most = v; best = k; } }
+            cls[i] = best;
+        }
+        return px;
+    }
+
+    /** The people, item balls and hidden items of a Gold/Silver/Crystal map, drawn onto its picture (SCALE). */
+    private static void objectsGbc(Context c, String side, JSONObject m, Bitmap out) throws IOException {
         int[] npc = rgbs(c, side, "gfx/overworld/npc_sprites.pal");   // morn, day, nite ...: the day colours
         Canvas cv = new Canvas(out);
         Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -382,6 +411,5 @@ public final class MapArt {
             fill.setColor(0xFFF5C518);
             cv.drawCircle(cx, cy, 2.5f * SCALE, fill);
         }
-        return out;
     }
 }

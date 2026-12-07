@@ -331,7 +331,7 @@ LANDMARK_API = {"SILVER_CAVE": "mt-silver-cave", "TIN_TOWER": "bell-tower", "LIG
                 "MT_SILVER": "mt-silver", "UNDERGROUND": "goldenrod-tunnel", "INDIGO_PLATEAU": "indigo-plateau", "VICTORY_ROAD": "kanto-victory-road-2",
                 "DIGLETTS_CAVE": "digletts-cave", "MT_MOON": "mt-moon", "ROCK_TUNNEL": "rock-tunnel", "POWER_PLANT": "power-plant",
                 "SILPH_CO": "silph-co", "POKEMON_TOWER": "pokemon-tower", "SEAFOAM_ISLANDS": "seafoam-islands"}
-LANDMARK_NAME = {"SPECIAL": ("", ""), "LAV_RADIO_TOWER": ("Radioturm Lavandia", "Lavender Radio Tower"), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
+LANDMARK_NAME = {"SPECIAL": ("", ""), "SILVER_CAVE": ("Silberberg", "Mt. Silver"), "LAV_RADIO_TOWER": ("Radioturm Lavandia", "Lavender Radio Tower"), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
                  "KURTS_HOUSE": ("Kurts Haus", "Kurt's house"), "POKEMON_LEAGUE": ("Pokémon-Liga", "Pokémon League"),
                  "DRAGONS_DEN": ("Drachenhöhle", "Dragon's Den"), "BATTLE_TOWER": ("Duellturm", "Battle Tower")}
 
@@ -1286,6 +1286,73 @@ def build():
                 "tiles": ts, "grp": i["grp"], "roof": roof,
                 "music": "C:" + music_label[i["music"]] if i["music"] in music_label else "", "env": i["env"], "palette": i["palette"], "objs": objs, "hidden": hidden, "conn": i["conn"]}
     outdoor = ("TOWN", "ROUTE")
+
+    # ---------------------------------------------------------------- the region map (world)
+    lm_consts = landmark_consts
+    lm_xy = [tuple(int(v) for v in x) for x in re.findall(r"landmark\s+(-?\d+),\s*(-?\d+),", cr["data/maps/landmarks.asm"])]
+    kanto_from = lm_consts.index("PALLET_TOWN")
+
+    def world(side):
+        """Outdoor maps placed by their connections (in steps, two per block): Johto from New Bark Town, Kanto from
+        Pallet Town, and Route 28 with Mt. Silver; Kanto and Route 28 meet Route 26 at the Victory Road gate."""
+        mi = map_info[side]
+        pos = {}
+
+        def place(start, x, y):
+            todo = [start]
+            pos[start] = (x, y)
+            while todo:
+                c = todo.pop()
+                cx, cy = pos[c]
+                for nb, d, off in mi[c]["conn"]:
+                    if nb in pos or nb not in mi:
+                        continue
+                    n = mi[nb]
+                    pos[nb] = {"north": (cx + off, cy - n["h"]), "south": (cx + off, mi[c]["h"] + cy),
+                               "west": (cx - n["w"], cy + off), "east": (cx + mi[c]["w"], cy + off)}[d]
+                    todo.append(nb)
+        place("NEW_BARK_TOWN", 0, 0)
+        # the Victory Road gate sits at the top of Route 26: Route 22 (Kanto) leaves it east, Route 28 west
+        x26, y26 = pos["ROUTE_26"]
+        place("ROUTE_22", x26 + mi["ROUTE_26"]["w"] + 2, y26 - mi["ROUTE_22"]["h"] - 1)
+        before = set(pos)
+        place("ROUTE_28", x26 - 2 - mi["ROUTE_28"]["w"], y26 - mi["ROUTE_28"]["h"] - 1)
+
+        def hits(group):
+            return any(pos[a][0] < pos[b][0] + mi[b]["w"] and pos[b][0] < pos[a][0] + mi[a]["w"] and
+                       pos[a][1] < pos[b][1] + mi[b]["h"] and pos[b][1] < pos[a][1] + mi[a]["h"] for a in group for b in before)
+        group = set(pos) - before
+        while hits(group):   # Mt. Silver rises north of Blackthorn City: move it up until it is clear
+            for c in group:
+                pos[c] = (pos[c][0], pos[c][1] - 1)
+        # outdoor maps reached only through gates or warps (Ruins of Alph, National Park, ports ...) stay floors of their place
+        x0 = min(x for x, _ in pos.values())
+        y0 = min(y for _, y in pos.values())
+        maps_ = [{"id": c, "x": (x - x0) * 2, "y": (y - y0) * 2, "w": mi[c]["w"] * 2, "h": mi[c]["h"] * 2, "town": mi[c]["env"] == "TOWN"}
+                 for c, (x, y) in sorted(pos.items()) if mi[c]["blk"]]
+        W = max(m["x"] + m["w"] for m in maps_)
+        H = max(m["y"] + m["h"] for m in maps_)
+        # places: one per landmark, with all its maps; caves, towers and buildings are dungeons (their floors)
+        by_lm = {}
+        for c, i in mi.items():
+            by_lm.setdefault(i["landmark"], []).append(c)
+        places, dungeons = [], []
+        for k, lm in enumerate(lm_consts):
+            if lm == "SPECIAL" or lm not in by_lm:
+                continue
+            ms = sorted(by_lm[lm], key=lambda c: (c not in pos, c))
+            town = any(mi[c]["env"] == "TOWN" for c in ms)
+            kind = "route" if lm.startswith("ROUTE_") else "city" if town else "place"
+            places.append({"id": lm, "x": lm_xy[k][0], "y": lm_xy[k][1], "region": "kanto" if k >= kanto_from else "johto",
+                           "maps": ms, "outdoor": any(c in pos for c in ms), "name": landmark_name(lm), "kind": kind})
+            if kind == "place":
+                for c in ms:
+                    if c not in pos and mi[c]["blk"]:
+                        dungeons.append({"id": c, "x": 0, "y": 0, "w": mi[c]["w"] * 2, "h": mi[c]["h"] * 2})
+        return {"w": W, "h": H, "maps": maps_, "dungeons": dungeons}, places
+    worlds = {side: world(side) for side in ("gs", "c")}
+    for side in ("gs", "c"):
+        used.update(d["id"] for d in worlds[side][0]["dungeons"])
     maps = {side: {c: map_entry(c, side) for c in sorted(map_info[side]) if c in used or map_info[side][c]["env"] in outdoor}
             for side in ("gs", "c")}
 
@@ -1298,8 +1365,9 @@ def build():
         "maps": maps,
         "mapNames": {c: map_name(c) for c in sorted(set(map_info["c"]) | set(map_info["gs"]))},
         "games": games,
-        "region": {"gs": [], "c": [], "gyms": [{"n": i + 1, "city": c, "map": gm, "leader": l, "type": t, "badge": T(de, en)}
-                                             for i, (c, gm, l, t, de, en) in enumerate(GYMS)]},
+        "region": {"gs": worlds["gs"][1], "c": worlds["c"][1], "gyms": [{"n": i + 1, "city": c, "map": gm, "leader": l, "type": t, "badge": T(de, en)}
+                                                                         for i, (c, gm, l, t, de, en) in enumerate(GYMS + KANTO_GYMS)]},
+        "world": {"gs": worlds["gs"][0], "c": worlds["c"][0]},
         "guide": guide,
         "items": item_list,
         "tutors": [move_by_const[m]["id"] for m in tutor_moves],

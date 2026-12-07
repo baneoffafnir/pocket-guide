@@ -23,6 +23,8 @@ import org.json.JSONObject;
  * palette for each map. Water and flowers animate like in the game. Positions and sizes are in steps (16×16 pixels,
  * a quarter of a block). FireRed/LeafGreen ("frlg") have their own world in their data pack (tools/frlg.py: maps
  * placed by their connections, the Sevii Islands where the Town Map shows them), drawn by {@link GbaMaps}.
+ * Gold/Silver/Crystal ("gs", "c"): Johto and Kanto from the gen2 pack (tools/gen2.py), drawn by
+ * {@link MapArt#gbcPixels} in the Game Boy Color colours.
  */
 public final class World {
     public static final int BLOCK = 16;
@@ -46,6 +48,8 @@ public final class World {
     private final int waterTile, flowerTile;
     /** FireRed/LeafGreen: the map drawer, and the metatile behaviours of water and tall grass. */
     private final GbaMaps gba;
+    /** Gold/Silver/Crystal: the map entries of the pack (tileset, blocks, environment, roof), drawn by MapArt. */
+    private final JSONObject gen2;
     private final java.util.Set<Integer> gbaWater = new java.util.HashSet<Integer>(), gbaGrass = new java.util.HashSet<Integer>();
     /** Animated steps, one picture per look and animation step (only a few hundred: water and flowers). */
     private final android.util.LongSparseArray<Bitmap> animCache = new android.util.LongSparseArray<Bitmap>();
@@ -69,6 +73,21 @@ public final class World {
     private World(Context c, String side) throws Exception {
         this.c = c;
         this.side = side;
+        if (side.equals("gs") || side.equals("c")) {   // Gold/Silver/Crystal: Johto and Kanto from the gen2 pack
+            gen2 = Data.get().pack("crystal").getJSONObject("maps").getJSONObject(side);
+            JSONObject json = Data.get().pack("crystal").getJSONObject("world").getJSONObject(side);
+            w = json.getInt("w");
+            h = json.getInt("h");
+            JSONArray ms = json.getJSONArray("maps");
+            for (int i = 0; i < ms.length(); i++) areas.add(area(ms.getJSONObject(i)));
+            JSONArray ds = json.getJSONArray("dungeons");
+            for (int i = 0; i < ds.length(); i++) dungeons.add(area(ds.getJSONObject(i)));
+            gba = null;
+            flowerPaths = new String[0];
+            waterTile = flowerTile = -1;
+            return;
+        }
+        gen2 = null;
         if (side.equals("frlg")) {
             JSONObject json = Data.get().pack("firered").getJSONObject("world");
             w = json.getInt("w");
@@ -277,6 +296,10 @@ public final class World {
     /** The whole map at 16 px per step, still. Also notes which steps animate. */
     public Bitmap render(Area a) throws IOException {
         if (gba != null) return gba.render(a.w, a.h, a.layout, a.primary, a.secondary);
+        if (gen2 != null) {
+            int[] px = MapArt.gbcPixels(c, side, gen2.optJSONObject(a.id), null);
+            return px == null ? null : Bitmap.createBitmap(px, a.w * BLOCK, a.h * BLOCK, Bitmap.Config.ARGB_8888);
+        }
         load(a);
         byte[][] set = tileset(a.tiles);
         int[] pal = pal(a);
@@ -347,7 +370,7 @@ public final class World {
      */
     public Bitmap[] overview() throws IOException {
         File dir = new File(c.getCacheDir(), "maps");
-        File img = new File(dir, "world_" + side + "_v3.png"), mask = new File(dir, "world_" + side + "_water_v3.png");
+        File img = new File(dir, "world_" + side + "_v4.png"), mask = new File(dir, "world_" + side + "_water_v4.png");
         if (img.exists() && mask.exists()) {
             Bitmap a = android.graphics.BitmapFactory.decodeFile(img.getPath()), b = android.graphics.BitmapFactory.decodeFile(mask.getPath());
             if (a != null && b != null) return new Bitmap[]{a, b};
@@ -372,7 +395,24 @@ public final class World {
                 }
             }
         }
-        for (Area a : gba != null ? new ArrayList<Area>() : areas) {
+        if (gen2 != null) {   // Gold/Silver/Crystal: each step's look from its tiles' palettes
+            for (Area a : areas) {
+                int[] k = new int[a.w * a.h];
+                if (MapArt.gbcPixels(c, side, gen2.optJSONObject(a.id), k) == null) continue;
+                int townColor = a.town ? townColor(a.id) : 0;
+                for (int sy = 0; sy < a.h; sy++) {
+                    for (int sx = 0; sx < a.w; sx++) {
+                        int wx = a.x + sx, wy = a.y + sy;
+                        if (wx < 0 || wy < 0 || wx >= w || wy >= h) continue;
+                        int i = wy * w + wx;
+                        cls[i] = k[sy * a.w + sx];
+                        tint[i] = townColor;
+                        water[i] = cls[i] == 0 ? 0xFFFFFFFF : 0;
+                    }
+                }
+            }
+        }
+        for (Area a : gba != null || gen2 != null ? new ArrayList<Area>() : areas) {
             load(a);
             byte[][] set = tileset(a.tiles);
             boolean town = !a.pal.equals("PAL_ROUTE");
@@ -441,6 +481,17 @@ public final class World {
         if (id.startsWith("CINNABAR")) return 0xFFF07060;
         if (id.startsWith("INDIGO")) return 0xFF8090D0;
         if (id.contains("ISLAND")) return 0xFF70C8C0;
+        // Johto
+        if (id.startsWith("NEW_BARK")) return 0xFFB8E0A0;
+        if (id.startsWith("CHERRYGROVE")) return 0xFFF0A8C0;
+        if (id.startsWith("VIOLET")) return 0xFFB49AE0;
+        if (id.startsWith("AZALEA")) return 0xFFA8C878;
+        if (id.startsWith("GOLDENROD")) return 0xFFF0D060;
+        if (id.startsWith("ECRUTEAK")) return 0xFFE8A060;
+        if (id.startsWith("OLIVINE")) return 0xFF80B8E8;
+        if (id.startsWith("CIANWOOD")) return 0xFF70C8C0;
+        if (id.startsWith("MAHOGANY")) return 0xFFC09070;
+        if (id.startsWith("BLACKTHORN")) return 0xFF8090B8;
         return CITY;
     }
 
