@@ -34,6 +34,7 @@
 ## Was ist neu in 0.1.6?
 
 - **Querformat:** Gedreht nutzt jede Seite die Breite. Einträge zeigen links das Bild und rechts die Infos, der Kampf-Helfer das Typ-Rad neben den Stärken. Regionen, Kapitel und Abenteuer stehen in zwei Spalten, alle Module einer Region in einer Reihe. Beim Drehen bleibt die Seite offen, wo sie war.
+- **Fortschritt pro Edition:** Markiere Pokémon als gesehen oder gefangen und hake jedes Item ab, das du eingesammelt hast, im Item-Eintrag oder direkt im Kapitel. Das Pokédex-Rad zeigt Markierungen und filtert nach Fortschritt, Spielseite und Abenteuer zählen mit. In den Einstellungen lässt sich jede Edition neu starten.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
@@ -49,6 +50,7 @@
 | 🎮 **Regionen und Spiele** | Region wählen, dann die Edition als Modul mit Original-Cover. |
 | 📕 **Pokédex** | Alle Pokémon auf einem Rad wie bei einer Smartwatch: Werte, Attacken, Entwicklungen, Fundorte, Rufe. |
 | 🎒 **Items** | Jedes Item mit Preis, Fanfare und Fundorten. |
+| ✅ **Fortschritt** | Gesehene und gefangene Pokémon, eingesammelte Items, je Edition. |
 | 🔀 **Unterschiede** | Was jede Edition besonders macht, als kurze FAQ. |
 | 🗺️ **Komplettlösung** | Kapitel für Kapitel, mit Originalkarten, Trainern und Items. |
 | 🧭 **Regionskarte** | Kanto zum Zoomen, von der Übersicht bis zur Originalkarte; Fundorte jedes Pokémon. |

@@ -58,7 +58,8 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   `core/io/Png` reads indexed PNGs as colour indices plus JASC palettes.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras; one pack per game group, gen1 and frlg, picked by `use(game)` in
-  MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Pret` (downloads and unpacks the pret
+  MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Progress` (per game: seen/caught Pokémon, picked-up items keyed
+  `CODE|how|map`, reset), `Pret` (downloads and unpacks the pret
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets), `Sound`, `Links` (release and
   repo URLs), `World` (the region map, see below), `GbaMaps` (FireRed/LeafGreen maps from layouts, metatiles and
   indexed tilesets; used by World and MapArt). Pret sides: rb, y, frlg (pokefirered, 8.6 MB, keeps sound, tilesets,

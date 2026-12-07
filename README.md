@@ -33,6 +33,7 @@
 ## What's new in 0.1.6?
 
 - **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
+- **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
@@ -48,6 +49,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 | 🎮 **Regions and games** | Pick a region, then your edition as a cartridge with its box art. |
 | 📕 **Pokédex** | Every Pokémon on a smartwatch-style dial: stats, moves, evolutions, locations, cries. |
 | 🎒 **Items** | Every item with price, jingle and where to find it. |
+| ✅ **Progress** | Seen and caught Pokémon, picked-up items, per edition. |
 | 🔀 **Differences** | What sets each edition apart, as a short FAQ. |
 | 🗺️ **Walkthrough** | Chapter by chapter, with the original maps, trainers and items. |
 | 🧭 **Region map** | Zoomable Kanto from overview to original map; find any Pokémon's spots. |
