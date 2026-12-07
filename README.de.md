@@ -42,6 +42,9 @@
 ## Fixes
 
 - Im Querformat brach der Titel im LCD-Display mitten im Wort um („ÜBERSI/CHT“), und die Seitenleisten waren unterschiedlich breit.
+- Beim Öffnen eines Eintrags ruckelte das hineinfliegende Bild; jetzt landet es nahtlos.
+- Kennzeichnungen wie „≠ GELB“ im Pokédex-Rad wurden rechts abgeschnitten, und unter „Nicht in …“ verdeckten sie die Pokémon.
+- Item-Bilder ohne Artwork erscheinen geglättet statt als grobe Pixel und laden im Hintergrund vor.
 
 ## Funktionen
 

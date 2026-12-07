@@ -41,6 +41,9 @@ Older versions and their changes are listed under [Releases](https://github.com/
 ## Fixes
 
 - In landscape the LCD title broke words in the middle, and the side columns had different widths.
+- Opening an entry, the picture flying in stuttered; now it lands seamlessly.
+- Tags like "≠ YELLOW" in the Pokédex dial were cut off on the right, and under "Not in …" they covered the Pokémon.
+- Item pictures without artwork appear smoothed instead of as coarse pixels and load ahead in the background.
 
 ## Features
 
