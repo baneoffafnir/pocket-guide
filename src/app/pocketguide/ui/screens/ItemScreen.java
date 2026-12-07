@@ -14,12 +14,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
 import app.pocketguide.ui.kit.Disc;
 import app.pocketguide.ui.kit.Glyph;
+import app.pocketguide.ui.kit.GlyphView;
 import app.pocketguide.ui.kit.Grid;
 import app.pocketguide.ui.kit.Key;
 import app.pocketguide.ui.kit.TypeTag;
@@ -225,7 +227,11 @@ public final class ItemScreen extends Screen {
         List<String> differs = d.itemDiffers(game, it);
         LinearLayout here = card(box, L.t("Fundorte in ", "Where to get it in ") + d.game(game).optString("short"));
         JSONArray w = it.optJSONObject("where").optJSONArray(game);
-        for (int i = 0; w != null && i < w.length(); i++) here.addView(srcRow(w.optJSONObject(i), d.itemOnlyHere(it, w.optJSONObject(i), differs) ? names(differs, false) : null));
+        for (int i = 0; w != null && i < w.length(); i++) {
+            View row = srcRow(w.optJSONObject(i), d.itemOnlyHere(it, w.optJSONObject(i), differs) ? names(differs, false) : null);
+            if (Progress.pickup(w.optJSONObject(i))) tick((LinearLayout) row, it, w.optJSONObject(i));
+            here.addView(row);
+        }
         // what the editions that differ have instead
         boolean twins = differs.contains("red") && differs.contains("blue");   // Red and Blue hand out the same
         for (String g : differs) {
@@ -298,6 +304,31 @@ public final class ItemScreen extends Screen {
         c.addView(Ui.text(a, v, 17, Ui.TEXT, Ui.BLACK));
         c.addView(Ui.label(a, label, Ui.LABEL, Ui.FAINT), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         return c;
+    }
+
+    /** A check key at the end of a place that hands the item out once: tap when you have picked it up. */
+    private void tick(LinearLayout row, final JSONObject it, final JSONObject where) {
+        final Key k = Key.glyph(a, Glyph.CHECK, null, Ui.KEY, false, null);
+        k.radius(10).depth(3);
+        k.sound(null);
+        final Runnable paint = new Runnable() {
+            @Override public void run() {
+                boolean on = Progress.got(a, game, it, where);
+                k.setColor(on ? Ui.GREEN : Ui.KEY);
+                ((GlyphView) ((LinearLayout) k.getChildAt(0)).getChildAt(0)).set(Glyph.CHECK, on ? Ui.ink(Ui.GREEN) : Ui.FAINT);
+                k.setContentDescription(on ? L.t("Eingesammelt", "Picked up") : L.t("Noch nicht eingesammelt", "Not picked up yet"));
+            }
+        };
+        paint.run();
+        k.onTap(new Runnable() {
+            @Override public void run() {
+                boolean on = !Progress.got(a, game, it, where);
+                Progress.got(a, game, it, where, on);
+                Sound.get().sfx(on ? "SFX_Get_Item1_1" : "SFX_Press_AB_1");
+                paint.run();
+            }
+        });
+        row.addView(k, Ui.margins(Ui.lp(dp(44), dp(44)), dp(10), 0, 0, 0));
     }
 
     /** One place: the map, how (shop, gift, hidden ...), the price or coins, and a tag if only these editions have it. */

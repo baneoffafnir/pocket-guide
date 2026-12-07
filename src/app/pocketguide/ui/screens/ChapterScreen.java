@@ -14,6 +14,7 @@ import app.pocketguide.data.Data;
 import app.pocketguide.data.L;
 import app.pocketguide.data.MapArt;
 import app.pocketguide.data.Prefs;
+import app.pocketguide.data.Progress;
 import app.pocketguide.data.Pret;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
@@ -281,8 +282,9 @@ public final class ChapterScreen extends Screen {
         if (!items.isEmpty() || (hid != null && hid.length() > 0)) {
             box.addView(sub("Items"));
             Flow fl = new Flow(a, dp(6));
-            for (String it : items) fl.addView(itemChip(it, false));
-            for (int i = 0; hid != null && i < hid.length(); i++) fl.addView(itemChip(hid.optJSONArray(i).optString(2), true));
+            java.util.Map<String, Integer> copies = new java.util.HashMap<String, Integer>();   // the same item twice on a map
+            for (String it : items) fl.addView(itemChip(it, false, mapId, copy(copies, "b" + it)));
+            for (int i = 0; hid != null && i < hid.length(); i++) fl.addView(itemChip(hid.optJSONArray(i).optString(2), true, mapId, copy(copies, "h" + hid.optJSONArray(i).optString(2))));
             box.addView(fl);
         }
         if (!trainers.isEmpty()) {
@@ -298,13 +300,48 @@ public final class ChapterScreen extends Screen {
         return t;
     }
 
-    private View itemChip(String name, boolean hidden) {
-        LinearLayout c = Ui.row(a);
+    /** An item on the map; a tap ticks it off as picked up (or back), when the item data knows the place. */
+    /** 0 for the first of an item on this map, 1 for the second ... */
+    private static int copy(java.util.Map<String, Integer> seen, String k) {
+        Integer n = seen.get(k);
+        seen.put(k, n == null ? 1 : n + 1);
+        return n == null ? 0 : n;
+    }
+
+    private View itemChip(String name, final boolean hidden, String mapId, final int copy) {
+        final LinearLayout c = Ui.row(a);
         c.setPadding(dp(8), dp(6), dp(10), dp(6));
-        GradientDrawable g = hidden ? Ui.outline(0, Ui.alpha(Ui.GOLD, 0.6f), dp(1.5f), dp(8)) : Ui.outline(Ui.alpha(Ui.GOLD, 0.16f), Ui.alpha(Ui.GOLD, 0.5f), dp(1.5f), dp(8));
-        c.setBackground(g);
-        c.addView(new GlyphView(a, hidden ? Glyph.STAR : Glyph.BALL, Ui.HI), Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
-        c.addView(Ui.text(a, name + (hidden ? L.t(" (versteckt)", " (hidden)") : ""), 13, Ui.TEXT, Ui.MEDIUM));
+        final GlyphView g = new GlyphView(a, hidden ? Glyph.STAR : Glyph.BALL, Ui.HI);
+        c.addView(g, Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
+        final TextView t = Ui.text(a, name + (hidden ? L.t(" (versteckt)", " (hidden)") : ""), 13, Ui.TEXT, Ui.MEDIUM);
+        c.addView(t);
+        JSONObject[] f = Progress.find(Data.get().items(game), game, name, hidden ? "hidden" : "ball", mapId);
+        // Yellow moved a few items between a ball and a hidden spot on the same map: either one is the place
+        if (f == null) f = Progress.find(Data.get().items(game), game, name, hidden ? "ball" : "hidden", mapId);
+        final JSONObject[] at = f;
+        final Runnable paint = new Runnable() {
+            @Override public void run() {
+                boolean got = at != null && Progress.got(a, game, at[0], at[1], copy);
+                c.setBackground(got ? Ui.outline(Ui.alpha(Ui.GREEN, 0.14f), Ui.alpha(Ui.GREEN, 0.7f), dp(1.5f), dp(8))
+                    : hidden ? Ui.outline(0, Ui.alpha(Ui.GOLD, 0.6f), dp(1.5f), dp(8)) : Ui.outline(Ui.alpha(Ui.GOLD, 0.16f), Ui.alpha(Ui.GOLD, 0.5f), dp(1.5f), dp(8)));
+                g.set(got ? Glyph.CHECK : hidden ? Glyph.STAR : Glyph.BALL, got ? 0xFF1E7A45 : Ui.HI);
+                t.setTextColor(got ? Ui.DIM : Ui.TEXT);
+            }
+        };
+        paint.run();
+        if (at != null) {
+            c.setClickable(true);
+            c.setFocusable(true);
+            c.setForeground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000), null, Ui.round(0xFFFFFFFF, dp(8))));
+            c.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean on = !Progress.got(a, game, at[0], at[1], copy);
+                    Progress.got(a, game, at[0], at[1], copy, on);
+                    Sound.get().sfx(on ? "SFX_Get_Item1_1" : "SFX_Press_AB_1");
+                    paint.run();
+                }
+            });
+        }
         return c;
     }
 
