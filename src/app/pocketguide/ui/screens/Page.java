@@ -156,18 +156,21 @@ final class Page {
     }
 
     /**
-     * Equal tiles in rows: as many columns (at least two) as fit the width the view really gets, so the same tiles
+     * Equal tiles in rows: as many columns (at least two, or least) as fit the width the view really gets, so the same tiles
      * fill a whole page, a sheet, or the narrower column beside a header in landscape. Tiles of a row are equally tall.
      */
     static final class Tiles extends android.view.ViewGroup {
-        private final int min, gap;
+        private final int min, gap, least;
         private int cols = 2;
 
-        Tiles(Context c, int min, int gap) { super(c); this.min = min; this.gap = gap; }
+        Tiles(Context c, int min, int gap) { this(c, min, gap, 2); }
+
+        /** least: the fewest columns, e.g. 1 for wide rows that go side by side only where there is room. */
+        Tiles(Context c, int min, int gap, int least) { super(c); this.min = min; this.gap = gap; this.least = least; }
 
         @Override protected void onMeasure(int ws, int hs) {
             int w = MeasureSpec.getSize(ws), n = getChildCount();
-            cols = Math.max(2, (w + gap) / (min + gap));
+            cols = Math.max(least, (w + gap) / (min + gap));
             int cw = Math.max(1, (w - gap * (cols - 1)) / cols), h = 0;
             for (int i = 0; i < n; i += cols) {
                 int rowH = 0;

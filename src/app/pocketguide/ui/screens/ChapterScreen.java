@@ -231,7 +231,9 @@ public final class ChapterScreen extends Screen {
                         BitmapDrawable d = new BitmapDrawable(a.getResources(), b);
                         d.setFilterBitmap(false);
                         img.setImageDrawable(d);
-                        if (b.getHeight() > b.getWidth() * 1.4f) img.setMaxHeight(dp(420));
+                        // landscape: a map is never taller than the display shows at once (tap opens it whole)
+                        if (Ui.land(a)) img.setMaxHeight(Math.max(dp(200), a.stack.getHeight() - dp(70)));
+                        else if (b.getHeight() > b.getWidth() * 1.4f) img.setMaxHeight(dp(420));
                         loading.setVisibility(View.GONE);
                         img.setAlpha(0f);
                         img.animate().alpha(1f).setDuration(Ui.ms(300)).start();

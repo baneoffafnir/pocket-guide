@@ -21,7 +21,7 @@ import org.json.JSONObject;
 public final class GuideScreen extends Screen {
     static final int[] BADGE_COLORS = {0xFF9AA0A8, 0xFF4FA8E8, 0xFFF2A93B, 0xFF6BD16B, 0xFFE878C8, 0xFFE8C84F, 0xFFE8603C, 0xFF6BC28E};
     private final String game;
-    private LinearLayout list, badgeRow;
+    private android.view.ViewGroup list, badgeRow;
 
     public GuideScreen(String game) { this.game = game; }
 
@@ -48,7 +48,7 @@ public final class GuideScreen extends Screen {
         badgeRow = Ui.row(a);
         badges.addView(badgeRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
         col.addView(badges, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(12)));
-        list = Ui.col(a);
+        list = new Page.Tiles(a, dp(320), dp(8), 1);   // one column, two side by side in landscape
         col.addView(list);
         JSONArray g = Data.get().guide();
         for (int i = 0; i < g.length(); i++) {
