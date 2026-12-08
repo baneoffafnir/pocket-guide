@@ -58,6 +58,9 @@ public final class Sprites {
 
     private Sprites() {}
 
+    /** Forgets the pictures held in memory (after their files were deleted in Settings). */
+    public static void forget() { MEM.evictAll(); }
+
     public static void init(Context c) { app = c.getApplicationContext(); }
 
     public static String url(Kind k, int no) {

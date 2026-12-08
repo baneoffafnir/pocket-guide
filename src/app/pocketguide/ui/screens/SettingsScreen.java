@@ -12,6 +12,7 @@ import app.pocketguide.data.L;
 import app.pocketguide.data.Pret;
 import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
+import app.pocketguide.data.Storage;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
 import app.pocketguide.ui.kit.Glyph;
@@ -75,7 +76,7 @@ public final class SettingsScreen extends Screen {
         {"C:Music_BugCatchingContest", "Käferturnier", "Bug-Catching Contest"}, {"C:Music_EcruteakCity", "Teak City", "Ecruteak City"},
         {"C:Music_BurnedTower", "Turmruine", "Burned Tower"}, {"C:Music_DancingHall", "Tanztheater", "Dance Theater"},
         {"C:Music_Lighthouse", "Leuchtturm", "Lighthouse"}, {"C:Music_LakeOfRage", "See des Zorns", "Lake of Rage"},
-        {"C:Music_TinTower", "Glockenturm", "Bell Tower"}, {"C:Music_DarkCave", "Dunkelhöhle", "Dark Cave"},
+        {"C:Music_TinTower", "Glockenturm", "Tin Tower"}, {"C:Music_DarkCave", "Dunkelhöhle", "Dark Cave"},
         {"C:Music_DragonsDen", "Drachenhöhle", "Dragon's Den"}, {"C:Music_Route36", "Route 36", "Route 36"},
         {"C:Music_Route37", "Route 37", "Route 37"}, {"C:Music_SSAqua", "M.S. Aqua", "S.S. Aqua"},
         {"C:Music_PokemonCenter", "Pokémon-Center", "Pokémon Center"}, {"C:Music_Gym", "Arena", "Gym"},
@@ -135,24 +136,7 @@ public final class SettingsScreen extends Screen {
 
         col.addView(progress());
 
-        LinearLayout data = card(L.t("Spieldaten", "Game data"));
-        content = Ui.body(a, "");
-        data.addView(content);
-        refresh();
-        data.addView(Key.glyph(a, Glyph.BALL, L.t("Alle Pokémon-Bilder offline laden", "Download all Pokémon pictures"), Ui.KEY, false, new Runnable() {
-            @Override public void run() {
-                a.toast(L.t("Bilder werden im Hintergrund geladen …", "Downloading pictures in the background …"));
-                Sprites.prefetchAll(Data.get().allNos(), new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Alle Bilder sind offline verfügbar", "All pictures are available offline")); } });
-            }
-        }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
-        data.addView(Key.glyph(a, Glyph.MUSIC, L.t("Musik und Karten neu laden", "Reload music and maps"), Ui.KEY, false, new Runnable() {
-            @Override public void run() {
-                for (String s : Pret.SIDES) Pret.deleteTree(Pret.dir(a, s));
-                Pret.deleteTree(new java.io.File(a.getCacheDir(), "maps"));
-                a.push(new SetupScreen(), MainActivity.Anim.FADE);
-            }
-        }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(8), 0, 0));
-        col.addView(data);
+        col.addView(storage());
 
         LinearLayout up = card("Updates");
         up.addView(Ui.text(a, "PockétGuide " + version(), 15, Ui.TEXT, Ui.BLACK));
@@ -301,29 +285,13 @@ public final class SettingsScreen extends Screen {
                     }
                 };
                 paint.run();
-                final Key k = Key.text(a, L.t("Neu starten", "Start over"), Ui.KEY, null);
-                ((TextView) k.getChildAt(0)).setTextSize(13);
-                k.setPadding(dp(12), 0, dp(12), dp(4));
-                final boolean[] armed = {false};
-                k.onTap(new Runnable() {
+                r.addView(confirmKey(L.t("Neu starten", "Start over"), new Runnable() {
                     @Override public void run() {
-                        if (!armed[0]) {   // first tap: ask
-                            armed[0] = true;
-                            k.setColor(Ui.SHELL);
-                            ((TextView) k.getChildAt(0)).setText(L.t("Wirklich?", "Sure?"));
-                            ((TextView) k.getChildAt(0)).setTextColor(Ui.ink(Ui.SHELL));
-                            return;
-                        }
-                        armed[0] = false;
                         app.pocketguide.data.Progress.reset(a, id);
-                        k.setColor(Ui.KEY);
-                        ((TextView) k.getChildAt(0)).setText(L.t("Neu starten", "Start over"));
-                        ((TextView) k.getChildAt(0)).setTextColor(Ui.ink(Ui.KEY));
                         paint.run();
                         a.toast(L.t("Fortschritt gelöscht", "Progress cleared"));
                     }
-                });
-                r.addView(k, Ui.margins(Ui.lp(Ui.WRAP, dp(44)), dp(10), 0, 0, 0));
+                }), Ui.margins(Ui.lp(Ui.WRAP, dp(44)), dp(10), 0, 0, 0));
                 c.addView(r);
             }
         }
@@ -342,9 +310,112 @@ public final class SettingsScreen extends Screen {
         return k;
     }
 
+    /**
+     * Storage: what the app keeps on the device, part by part with its size, and a key per part to delete it (asks
+     * once more). The pret archives are loaded again at once (SetupScreen); pictures and maps come back when needed.
+     */
+    private View storage() {
+        LinearLayout c = card(L.t("Speicher", "Storage"));
+        content = Ui.body(a, "");
+        c.addView(content, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(4)));
+        sizes.clear();
+        part(c, Storage.Part.PRET, L.t("Musik, Karten, Original-Sprites", "Music, maps, original sprites"),
+            L.t("Aus den pret-Archiven. Neu laden holt sie sofort wieder.", "From the pret archives. Reloading fetches them again at once."), L.t("Neu laden", "Reload"));
+        part(c, Storage.Part.SPRITES, L.t("Pokémon-Bilder", "Pokémon pictures"),
+            L.t("Werden beim Ansehen wieder geladen.", "Downloaded again when you look at them."), null);
+        part(c, Storage.Part.ITEMS, L.t("Item-Bilder", "Item pictures"), L.t("Werden beim Ansehen wieder geladen.", "Downloaded again when you look at them."), null);
+        part(c, Storage.Part.COVERS, L.t("Cover", "Box art"), L.t("Werden beim Ansehen wieder geladen.", "Downloaded again when you look at them."), null);
+        part(c, Storage.Part.MAPS, L.t("Gezeichnete Karten", "Rendered maps"),
+            L.t("Werden aus den Archiven neu gezeichnet, das dauert beim ersten Öffnen etwas.", "Drawn again from the archives, which takes a moment the first time."), null);
+        c.addView(Key.glyph(a, Glyph.BALL, L.t("Alle Pokémon-Bilder offline laden", "Download all Pokémon pictures"), Ui.KEY, false, new Runnable() {
+            @Override public void run() {
+                a.toast(L.t("Bilder werden im Hintergrund geladen …", "Downloading pictures in the background …"));
+                Sprites.prefetchAll(Data.get().allNos(), new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Alle Bilder sind offline verfügbar", "All pictures are available offline")); } });
+            }
+        }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, dp(12), 0, 0));
+        refresh();
+        return c;
+    }
+
+    /** Size labels of the storage parts, filled by refresh(). */
+    private final java.util.Map<Storage.Part, TextView> sizes = new java.util.EnumMap<Storage.Part, TextView>(Storage.Part.class);
+
+    /** One storage part: name, size and note on the left, the delete (or reload) key on the right. */
+    private void part(LinearLayout into, final Storage.Part p, String name, String note, String keyText) {
+        LinearLayout r = Ui.row(a);
+        r.setPadding(0, dp(8), 0, dp(8));
+        LinearLayout t = Ui.col(a);
+        t.addView(Ui.text(a, name, 16, Ui.TEXT, Ui.BLACK));
+        TextView size = Ui.label(a, "…", Ui.LABEL, Ui.HI);
+        t.addView(size, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
+        t.addView(Ui.text(a, note, 13, Ui.DIM, Ui.REGULAR), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(3), 0, 0));
+        r.addView(t, Ui.lp(0, Ui.WRAP, 1));
+        sizes.put(p, size);
+        r.addView(confirmKey(keyText != null ? keyText : L.t("Löschen", "Delete"), new Runnable() {
+            @Override public void run() {
+                if (p == Storage.Part.PRET) {
+                    for (String s : Pret.SIDES) Pret.deleteTree(Pret.dir(a, s));
+                    Storage.clear(a, Storage.Part.MAPS);
+                    a.push(new SetupScreen(), MainActivity.Anim.FADE);
+                    return;
+                }
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        Storage.clear(a, p);
+                        content.post(new Runnable() { @Override public void run() { refresh(); a.toast(L.t("Gelöscht", "Deleted")); } });
+                    }
+                }).start();
+            }
+        }), Ui.margins(Ui.lp(Ui.WRAP, dp(44)), dp(10), 0, 0, 0));
+        into.addView(r);
+    }
+
+    /**
+     * A key that asks once more: the first tap turns it red with "Sure?", the second runs the action. Used where a
+     * tap forgets something (progress, storage).
+     */
+    private Key confirmKey(final String text, final Runnable action) {
+        final Key k = Key.text(a, text, Ui.KEY, null);
+        final TextView label = (TextView) k.getChildAt(0);
+        label.setTextSize(13);
+        k.setPadding(dp(12), 0, dp(12), dp(4));
+        final boolean[] armed = {false};
+        k.onTap(new Runnable() {
+            @Override public void run() {
+                armed[0] = !armed[0];
+                k.setColor(armed[0] ? Ui.SHELL : Ui.KEY);
+                label.setText(armed[0] ? L.t("Wirklich?", "Sure?") : text);
+                label.setTextColor(Ui.ink(k.color()));
+                if (!armed[0]) action.run();
+            }
+        });
+        return k;
+    }
+
+    /** Counts the storage parts on a background thread and shows the sizes and the total. */
     private void refresh() {
-        content.setText(L.t("Musik, Karten, Original-Sprites: ", "Music, maps, original sprites: ") + (Pret.allReady(a) ? L.t("geladen", "loaded") : L.t("fehlen noch", "missing")) + "\n"
-            + L.t("Animierte Pokémon offline: ", "Animated Pokémon offline: ") + Sprites.cached(Data.get().allNos()) + " / " + Data.get().allNos().length);
+        final android.content.Context app = a.getApplicationContext();
+        final boolean ready = Pret.allReady(a);
+        final int got = Sprites.cached(Data.get().allNos()), all = Data.get().allNos().length;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final long[] n = new long[Storage.Part.values().length];
+                long sum = 0;
+                for (Storage.Part p : Storage.Part.values()) sum += n[p.ordinal()] = Storage.size(app, p);
+                final long total = sum;
+                content.post(new Runnable() {
+                    @Override public void run() {
+                        content.setText(L.t("Insgesamt ", "In total ") + Storage.format(total) + L.t(" auf dem Gerät. ", " on this device. ")
+                            + L.t("Musik und Karten: ", "Music and maps: ") + (ready ? L.t("geladen", "loaded") : L.t("fehlen noch", "missing")) + ". "
+                            + L.t("Pokémon-Bilder offline: ", "Pokémon pictures offline: ") + got + " / " + all + ".");
+                        for (Storage.Part p : Storage.Part.values()) {
+                            TextView t = sizes.get(p);
+                            if (t != null) t.setText(Storage.format(n[p.ordinal()]).toUpperCase(java.util.Locale.ROOT));
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private LinearLayout card(String title) {
