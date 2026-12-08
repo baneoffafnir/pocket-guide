@@ -459,6 +459,8 @@ public final class MainActivity extends Activity {
         }
         Screen g = top();
         if (g != null) { g.view.setVisibility(View.VISIBLE); g.view.setAlpha(1f); g.view.setTranslationX(0); }
+        // an entry opened from the national Pokédex has no game page below: put it there, back leads to the game
+        if (!(g instanceof GameScreen)) push(new GameScreen(game), Anim.NONE);
         push(section(game, sec), Anim.FADE);
     }
 

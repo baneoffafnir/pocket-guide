@@ -39,6 +39,8 @@ import org.json.JSONObject;
  * The Pokédex of one game: search, a type filter, and all Pokémon on a wheel. The entry in the middle of the wheel
  * is the big one; entries above and below shrink and tilt away as if on a drum, and the wheel settles on an entry.
  * A switch on top turns the dial to the game's items (filtered by category instead of type).
+ * Without a game it is the national Pokédex: every Pokémon of all editions (from the overview), no items; an entry
+ * there is a {@link NationalScreen}.
  */
 public final class DexScreen extends Screen {
     private final String game;
@@ -61,7 +63,15 @@ public final class DexScreen extends Screen {
 
     public DexScreen(String game) { this.game = game; }
 
-    @Override protected String title() { return (items ? "Items " : "Pokédex ") + Data.get().game(game).optString("short"); }
+    /** The national Pokédex: all editions at once. */
+    public static DexScreen national() { return new DexScreen(null); }
+
+    private boolean isNational() { return game == null; }
+
+    @Override protected String title() {
+        if (isNational()) return L.t("Nationaler Pokédex", "National Pokédex");
+        return (items ? "Items " : "Pokédex ") + Data.get().game(game).optString("short");
+    }
 
     @Override protected String music() { return "Music_OaksLab"; }
 
@@ -86,7 +96,7 @@ public final class DexScreen extends Screen {
     }
 
     @Override protected View create() {
-        int color = Data.get().gameColor(game);
+        int color = isNational() ? Ui.SHELL : Data.get().gameColor(game);
         LinearLayout col = Ui.col(a);
         col.setBackground(new Grid(color, dp(18)));
         // Pokémon or items: two equal keys, the active one in the game's colour
@@ -97,7 +107,8 @@ public final class DexScreen extends Screen {
         monKey.sound(null);
         itemKey.sound(null);
         LinearLayout head = Ui.row(a);
-        if (Ui.land(a)) {   // landscape: the display is low, modes, search and type share one row
+        if (isNational()) head.setPadding(dp(12), dp(12), dp(12), dp(6));   // Pokémon only: no mode keys
+        else if (Ui.land(a)) {   // landscape: the display is low, modes, search and type share one row
             head.setPadding(dp(12), dp(10), dp(12), dp(4));
             head.addView(monKey, Ui.margins(Ui.lp(dp(136), dp(48)), 0, 0, dp(4), 0));
             head.addView(itemKey, Ui.margins(Ui.lp(dp(136), dp(48)), dp(4), 0, dp(10), 0));
@@ -182,12 +193,13 @@ public final class DexScreen extends Screen {
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
         paintModes();
         filter();
-        Sprites.prefetchItems(Data.get().items(game));   // the item pictures load in the background, ready when you switch
+        if (!isNational()) Sprites.prefetchItems(Data.get().items(game));   // the item pictures load in the background, ready when you switch
         return col;
     }
 
     @Override protected boolean key(android.view.KeyEvent e) {
         int k = e.getKeyCode();
+        if (isNational()) return false;
         if (k == android.view.KeyEvent.KEYCODE_BUTTON_L1 && items) { mode(false); return true; }
         if (k == android.view.KeyEvent.KEYCODE_BUTTON_R1 && !items) { mode(true); return true; }
         return false;
@@ -215,6 +227,7 @@ public final class DexScreen extends Screen {
     }
 
     private void paintModes() {
+        if (isNational()) return;
         int c = Data.get().gameColor(game);
         for (Key k : new Key[]{monKey, itemKey}) {
             boolean on = (k == itemKey) == items;
@@ -277,8 +290,15 @@ public final class DexScreen extends Screen {
         if (best != centered) {
             if (centered >= 0 && best >= 0) tick();
             centered = best;
-            if (best >= 0 && best < size()) halo(items ? Data.get().itemColor(shownItems.get(best)) : Data.get().primaryColor(shown.get(best)));
+            if (best >= 0 && best < size()) halo(items ? Data.get().itemColor(shownItems.get(best)) : monColor(shown.get(best)));
         }
+    }
+
+    /** A Pokémon's first type colour; the national Pokédex looks it up across all packs. */
+    private int monColor(int n) {
+        Data d = Data.get();
+        JSONObject m = isNational() ? d.anyMon(n) : d.mon(n);
+        return d.typeColor(m.optJSONArray("types").optString(0));
     }
 
     /** The dial's radius: a real circle whose centre lies left of the display, so its right half runs along the list. */
@@ -387,7 +407,7 @@ public final class DexScreen extends Screen {
         c.addView(Ui.label(a, L.t("TYP", "TYPE"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(16), 0, dp(10)));
         Flow f = new Flow(a, dp(8));
         f.addView(typeChoice(null));
-        for (String t : Data.get().typeIds(Data.get().era(Data.get().eraId()))) f.addView(typeChoice(t));
+        for (String t : Data.get().typeIds(Data.get().era(isNational() ? "2" : Data.get().eraId()))) f.addView(typeChoice(t));
         c.addView(f);
         Sheet.show(a, c);
     }
@@ -509,11 +529,12 @@ public final class DexScreen extends Screen {
             wheel.post(new Runnable() { @Override public void run() { bend(); } });
             return;
         }
-        for (int n : d.nos()) {
-            JSONObject m = d.mon(n);
+        int[] nos = isNational() ? d.allNos() : d.nos();
+        for (int n : nos) {
+            JSONObject m = isNational() ? d.anyMon(n) : d.mon(n);
             if (type != null && !m.optJSONArray("types").toString().contains("\"" + type + "\"")) continue;
             if (have != ALL) {
-                int st = Progress.mon(a, game, n);
+                int st = isNational() ? Progress.best(a, n) : Progress.mon(a, game, n);
                 if (have == MISSING ? st == Progress.CAUGHT : st != have) continue;
             }
             if (!query.isEmpty()) {
@@ -522,7 +543,7 @@ public final class DexScreen extends Screen {
             }
             shown.add(n);
         }
-        count.setText(shown.size() + "/" + d.count());
+        count.setText(shown.size() + "/" + nos.length);
         centered = -1;
         adapter.notifyDataSetChanged();
         wheel.setSelection(0);
@@ -587,6 +608,7 @@ public final class DexScreen extends Screen {
                     if (pos != centered) { scrollTo(pos); return; }   // a row off the middle first turns to the middle
                     Sound.get().sfx("SFX_Press_AB_1");
                     if (item != null) ItemScreen.open(a, game, new ArrayList<JSONObject>(shownItems), pos, img);
+                    else if (isNational()) NationalScreen.open(a, mon, img, new ArrayList<Integer>(shown));
                     else MonScreen.open(a, game, mon, img, new ArrayList<Integer>(shown));
                 }
             });
@@ -635,8 +657,9 @@ public final class DexScreen extends Screen {
             mon = n;
             item = null;
             lit = -1;
-            JSONObject m = Data.get().mon(n);
-            color = Data.get().primaryColor(n);
+            Data d = Data.get();
+            JSONObject m = isNational() ? d.anyMon(n) : d.mon(n);
+            color = monColor(n);
             no.setVisibility(View.VISIBLE);
             no.setText(L.t("NR.", "NO.") + Ui.no(n));
             name.setText(m.optString("name"));
@@ -650,11 +673,12 @@ public final class DexScreen extends Screen {
                 sb.setSpan(new android.text.style.ForegroundColorSpan(Ui.darker(Data.get().typeColor(t), 0.1f)), st, st + 1, 0);
             }
             types.setText(sb);
-            boolean has = Data.get().has(game, n);
+            // national: only Pokémon no edition hands out without an event carry a tag
+            boolean has = isNational() ? d.anywhere(n) : d.has(game, n);
             badge.setVisibility(has ? View.GONE : View.VISIBLE);
             if (!has) no.setText(Ui.no(n));   // with the trade tag "NR." would push it off the narrow middle row
-            badge.setText(Data.get().event(n) ? "EVENT" : L.t("TAUSCH", "TRADE"));
-            int st = Progress.mon(a, game, n);
+            badge.setText(isNational() || d.event(n) ? "EVENT" : L.t("TAUSCH", "TRADE"));
+            int st = isNational() ? Progress.best(a, n) : Progress.mon(a, game, n);
             mark.setVisibility(st == Progress.NONE ? View.GONE : View.VISIBLE);
             mark.set(Glyph.BALL, st == Progress.CAUGHT ? Ui.SHELL : Ui.FAINT);
             Sprites.into(img, n, Sprites.Kind.THUMB);

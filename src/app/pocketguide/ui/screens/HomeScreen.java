@@ -4,6 +4,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -13,6 +14,8 @@ import app.pocketguide.data.Sound;
 import app.pocketguide.data.Sprites;
 import app.pocketguide.ui.MainActivity;
 import app.pocketguide.ui.Screen;
+import app.pocketguide.ui.kit.Glyph;
+import app.pocketguide.ui.kit.GlyphView;
 import app.pocketguide.ui.kit.Key;
 import app.pocketguide.ui.kit.Ui;
 import org.json.JSONArray;
@@ -33,6 +36,7 @@ public final class HomeScreen extends Screen {
         col.addView(Ui.heading(a, L.t("Wo spielt dein Abenteuer?", "Where does your adventure take place?"), 26), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(10), 0, dp(6)));
         col.addView(Ui.body(a, L.t("Pokédex, Komplettlösung, Karte und Kampf-Helfer für jede Edition.",
             "Pokédex, walkthrough, map and battle helper for every edition.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(22)));
+        col.addView(national(), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(14)));
         JSONArray gens = Data.get().generations;
         java.util.List<View> tiles = new java.util.ArrayList<View>();
         for (int i = 0; i < gens.length(); i++) tiles.add(tile(gens.optJSONObject(i)));
@@ -52,6 +56,34 @@ public final class HomeScreen extends Screen {
         String sep = "";
         for (int n : seen) { b.append(sep).append(ROMAN[n]); sep = " · "; }
         return b.toString();
+    }
+
+    /** The national Pokédex: every Pokémon of all editions, and where each edition has it. */
+    private View national() {
+        Key k = new Key(a, Ui.KEY);
+        k.radius(18).depth(6);
+        k.setPadding(dp(14), dp(12), dp(14), dp(12) + dp(6));
+        LinearLayout row = Ui.row(a);
+        FrameLayout badge = new FrameLayout(a);
+        badge.setBackground(Ui.round(Ui.SHELL, dp(22)));
+        badge.addView(new GlyphView(a, Glyph.DEX, Ui.ink(Ui.SHELL)), Ui.flp(dp(24), dp(24), Gravity.CENTER));
+        row.addView(badge, Ui.lp(dp(44), dp(44)));
+        LinearLayout t = Ui.col(a);
+        t.addView(Ui.text(a, L.t("Nationaler Pokédex", "National Pokédex"), 18, Ui.TEXT, Ui.BLACK));
+        t.addView(Ui.text(a, L.t("Alle " + Data.get().allNos().length + " Pokémon: wo es sie in welcher Edition gibt",
+            "All " + Data.get().allNos().length + " Pokémon: where each edition has them"), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, 0));
+        row.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(14), 0, dp(8), 0));
+        row.addView(new GlyphView(a, Glyph.NEXT, Ui.FAINT), Ui.lp(dp(18), dp(18)));
+        k.addView(row, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+        k.setContentDescription(L.t("Nationaler Pokédex", "National Pokédex"));
+        k.sound(null);
+        k.onTap(new Runnable() {
+            @Override public void run() {
+                Sound.get().sfx("SFX_Start_Menu_1");
+                a.push(DexScreen.national(), MainActivity.Anim.REVEAL);
+            }
+        });
+        return k;
     }
 
     private View tile(final JSONObject g) {

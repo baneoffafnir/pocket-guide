@@ -275,9 +275,11 @@ public final class Sound {
         post(new Runnable() { @Override public void run() { effects.playSfx(label); } });
     }
 
-    public void cry(int no) {
+    public void cry(int no) { cry(Data.get().mon(no)); }
+
+    /** A Pokémon's cry as its pack has it (the all-games Pokédex picks the pack). */
+    public void cry(JSONObject m) {
         if (!sfxOn() || !criesOn() || effects == null) return;
-        JSONObject m = Data.get().mon(no);
         if (m == null) return;
         Object cr = m.opt("cry");
         if (cr instanceof String) {   // FireRed/LeafGreen: the cry's sample in the pret archive

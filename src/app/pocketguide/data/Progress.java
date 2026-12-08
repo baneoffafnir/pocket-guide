@@ -35,6 +35,13 @@ public final class Progress {
         return set(c, "caught_" + game).contains(n) ? CAUGHT : set(c, "seen_" + game).contains(n) ? SEEN : NONE;
     }
 
+    /** The best mark of a Pokémon over all games: CAUGHT in any of them, else SEEN in any, else NONE. */
+    public static int best(Context c, int no) {
+        int best = NONE;
+        for (String g : Data.get().allGames()) best = Math.max(best, mon(c, g, no));
+        return best;
+    }
+
     public static void mon(Context c, String game, int no, int state) {
         String n = String.valueOf(no);
         put(c, "seen_" + game, n, state == SEEN);

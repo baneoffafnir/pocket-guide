@@ -28,6 +28,7 @@ public final class Data {
     private final Map<String, Pack> packs = new java.util.LinkedHashMap<String, Pack>();
     private final Map<String, Pack> byGame = new HashMap<String, Pack>();
     private Pack cur;
+    private List<String> allGames;
     private final Map<String, JSONObject> typeInfo = new HashMap<String, JSONObject>();
 
     /** One data file: its Pokémon by number, its moves by id, and the wild Pokémon per game and map (built lazily). */
@@ -130,6 +131,42 @@ public final class Data {
         int i = 0;
         for (int n : s) out[i++] = n;
         return out;
+    }
+
+    /** Every playable game, oldest generation first: Red, Blue, Yellow, Gold, Silver, Crystal, FireRed, LeafGreen. */
+    public List<String> allGames() {
+        if (allGames != null) return allGames;
+        List<Pack> ps = new java.util.ArrayList<Pack>(packs.values());
+        java.util.Collections.sort(ps, new java.util.Comparator<Pack>() {
+            @Override public int compare(Pack x, Pack y) { return x.json.optInt("gen", 1) - y.json.optInt("gen", 1); }
+        });
+        List<String> out = new java.util.ArrayList<String>();
+        for (Pack p : ps) {
+            JSONArray gs = p.json.optJSONObject("games").optJSONArray("games");
+            for (int i = 0; i < gs.length(); i++) out.add(gs.optJSONObject(i).optString("id"));
+        }
+        return allGames = java.util.Collections.unmodifiableList(out);
+    }
+
+    /** A Pokémon as a game's pack knows it, or null if that game has no such Pokémon. */
+    public JSONObject mon(String game, int no) { Pack p = byGame.get(game); return p == null ? null : p.mons.get(no); }
+
+    /**
+     * A Pokémon for the all-games Pokédex: from Gold/Silver/Crystal if they know it (their types are the later ones,
+     * Magnemite is Steel), else FireRed/LeafGreen (Deoxys), else Red/Blue.
+     */
+    public JSONObject anyMon(int no) {
+        for (String id : new String[]{"gen2", "frlg", "gen1"}) {
+            JSONObject m = packs.get(id).mons.get(no);
+            if (m != null) return m;
+        }
+        return null;
+    }
+
+    /** Is a Pokémon obtainable without an event in any playable game? */
+    public boolean anywhere(int no) {
+        for (String g : allGames()) if (has(g, no)) return true;
+        return false;
     }
 
     /** Only from official events (Mew; in FireRed/LeafGreen also Lugia, Ho-Oh, Deoxys)? */
@@ -251,9 +288,14 @@ public final class Data {
 
     public JSONObject maps(String game) { return pack(game).optJSONObject("maps").optJSONObject(side(game)); }
 
-    public String mapName(String c) {
+    public String mapName(String c) { return mapName(cur.json, c); }
+
+    /** A map's name in a game's pack. */
+    public String mapName(String game, String c) { return mapName(pack(game), c); }
+
+    private static String mapName(JSONObject pack, String c) {
         if ("*".equals(c)) return L.t("Überall mit Wasser", "Anywhere with water");
-        return cur.json.optJSONObject("mapNames").optString(c, c);
+        return pack.optJSONObject("mapNames").optString(c, c);
     }
 
     public JSONArray guide() { return cur.json.optJSONArray("guide"); }
