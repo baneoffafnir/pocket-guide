@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * The team planner's team: up to six Pokémon per edition, kept in order (Prefs "team_<game>", "25,6,9"), and each
- * member's level ("teamlv_<game>", "25:12,6:14"). A new member starts at the team's highest level, Lv. 5 in an empty team.
+ * member's level ("teamlv_<game>", "25:12,6:14"). A new member starts at the team's highest level (Lv. 5 in an empty team), below its evolution level.
  */
 public final class Team {
     public static final int MAX = 6;
@@ -33,7 +33,7 @@ public final class Team {
     public static boolean add(Context c, String game, int no) {
         List<Integer> t = get(c, game);
         if (t.size() >= MAX || t.contains(no)) return false;
-        int lv = defaultLevel(c, game, t);
+        int lv = startLevel(c, game, t, no);
         t.add(no);
         set(c, game, t);
         level(c, game, no, lv);
@@ -49,10 +49,35 @@ public final class Team {
     public static void put(Context c, String game, int i, int no) {
         List<Integer> t = get(c, game);
         if (t.contains(no)) return;
-        int lv = i < t.size() ? level(c, game, t.get(i)) : defaultLevel(c, game, t);   // a swap keeps the slot's level
+        int lv = i < t.size() ? level(c, game, t.get(i)) : startLevel(c, game, t, no);   // a swap keeps the slot's level
         if (i < t.size()) t.set(i, no); else if (t.size() < MAX) t.add(no);
         set(c, game, t);
         level(c, game, no, lv);
+    }
+
+    /** The team and levels as stored, to put back later (undo): {team, levels}. */
+    public static String[] snapshot(Context c, String game) {
+        return new String[] {Prefs.of(c).getString("team_" + game, ""), Prefs.of(c).getString("teamlv_" + game, "")};
+    }
+
+    public static void restore(Context c, String game, String[] snap) {
+        Prefs.of(c).edit().putString("team_" + game, snap[0]).putString("teamlv_" + game, snap[1]).apply();
+    }
+
+    /**
+     * A new member starts at the team's highest level, but below the level its first level evolution comes at (a Bulbasaur
+     * joining a Lv. 30 team starts at Lv. 15, not already past Ivysaur).
+     */
+    public static int startLevel(Context c, String game, List<Integer> team, int no) {
+        int lv = defaultLevel(c, game, team), cap = 0;
+        org.json.JSONObject m = Data.get().mon(no);
+        org.json.JSONArray ev = m == null ? null : m.optJSONArray("evo");
+        for (int i = 0; ev != null && i < ev.length(); i++) {
+            org.json.JSONObject e = ev.optJSONObject(i);
+            int at = e.optInt("lv");
+            if ("level".equals(e.optString("how")) && at > 1 && Data.get().mon(e.optInt("to")) != null) cap = cap == 0 ? at : Math.min(cap, at);
+        }
+        return cap > 0 ? Math.max(MIN_LEVEL, Math.min(lv, cap - 1)) : lv;
     }
 
     public static final int MIN_LEVEL = 1, MAX_LEVEL = 100;

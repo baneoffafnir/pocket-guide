@@ -56,14 +56,27 @@ final class TeamPlanner {
 
     private int dp(float v) { return Ui.dp(a, v); }
 
+    /** What undo puts back (team and levels before an evolution or a removal) and what it says; null when there is nothing. */
+    private String[] undoSnap;
+    private String undoLabel;
+    /** When a level key was last pressed: an evolution key right after it is a stray tap. */
+    private long lastStep;
+
     private void fill() {
         box.removeAllViews();
         final List<Integer> team = Team.get(a, game);
         box.addView(Ui.body(a, L.t("Bis zu sechs Pokémon dieser Edition. Darunter siehst du, was dein Team stark macht und wie es gegen die Arenaleiter und die Top Vier dasteht.",
             "Up to six Pokémon of this edition. Below you see what makes your team strong and how it does against the gym leaders and the Elite Four.")), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, dp(12)));
         Page.Tiles slots = new Page.Tiles(a, dp(98), dp(8), 3);
-        for (int i = 0; i < Team.MAX; i++) slots.addView(i < team.size() ? member(i, team.get(i)) : empty(i));
+        boolean arrow = false;
+        for (int i = 0; i < Team.MAX; i++) {
+            slots.addView(i < team.size() ? member(i, team.get(i)) : empty(i));
+            if (i < team.size() && !evolvesBy(team.get(i), Team.level(a, game, team.get(i))).isEmpty()) arrow = true;
+        }
         box.addView(slots);
+        box.addView(note(L.t("Tippe ein Pokémon an: Level, Entwicklung, Tauschen, Entfernen.", "Tap a Pokémon: level, evolution, swap, remove.")
+            + (arrow ? L.t(" ▲ heißt: Es hat das Level für eine Entwicklung erreicht.", " ▲ means: it has reached the level for an evolution.") : "")));
+        if (undoSnap != null) undoBar();
         if (team.isEmpty()) return;
         Analysis an = new Analysis(team);
         summary(team, an);
@@ -71,6 +84,24 @@ final class TeamPlanner {
         defence(team, an);
         offence(an);
         suggestions(team, an);
+    }
+
+    /** Undo for the last evolution or removal: a bar under the slots (they stay where they are) with a key. */
+    private void undoBar() {
+        LinearLayout r = Ui.row(a);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBackground(Ui.panel(a, Ui.GOLD));
+        r.setPadding(dp(14), dp(6), dp(8), dp(6));
+        r.addView(Ui.text(a, undoLabel, 14, Ui.TEXT, Ui.BOLD), Ui.lp(0, Ui.WRAP, 1));
+        r.addView(Key.text(a, L.t("Rückgängig", "Undo"), Ui.KEY, new Runnable() {
+            @Override public void run() { Team.restore(a, game, undoSnap); undoSnap = null; fill(); }
+        }), Ui.lp(Ui.WRAP, dp(46)));
+        box.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(10), 0, 0));
+    }
+
+    private void undoable(String label) {
+        undoSnap = Team.snapshot(a, game);
+        undoLabel = label;
     }
 
     // ------------------------------------------------------------------------------------------------ slots
@@ -86,10 +117,18 @@ final class TeamPlanner {
         n.setSingleLine(true);
         n.setGravity(Gravity.CENTER);
         c.addView(n, Ui.lp(Ui.MATCH, Ui.WRAP));
-        // past the level it evolves at: a small arrow (it may stay, cancelled with B or holding an Everstone)
-        TextView lv = Ui.label(a, "LV. " + Team.level(a, game, no) + (evolvesBy(no, Team.level(a, game, no)).isEmpty() ? "" : " ▲"), Ui.TAG, Ui.HI);
-        lv.setGravity(Gravity.CENTER);
-        c.addView(lv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(2), 0, 0));
+        // past the level it evolves at: a green arrow chip (it may stay, cancelled with B or holding an Everstone)
+        boolean evo = !evolvesBy(no, Team.level(a, game, no)).isEmpty();
+        LinearLayout lr = Ui.row(a);
+        lr.setGravity(Gravity.CENTER);
+        lr.addView(Ui.label(a, "LV. " + Team.level(a, game, no), Ui.TAG, Ui.HI));
+        if (evo) {
+            TextView up = Ui.text(a, "▲", 10, Ui.ink(Ui.GREEN), Ui.BLACK);
+            up.setPadding(dp(5), 0, dp(5), 0);
+            up.setBackground(Ui.round(Ui.GREEN, dp(5)));
+            lr.addView(up, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(4), 0, 0, 0));
+        }
+        c.addView(lr, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(2), 0, 0));
         LinearLayout ts = Ui.row(a);
         ts.setGravity(Gravity.CENTER);
         JSONArray t = d.monTypes(no);
@@ -98,6 +137,7 @@ final class TeamPlanner {
             dot.setBackground(Ui.round(d.typeColor(t.optString(k)), dp(3)));
             ts.addView(dot, Ui.margins(Ui.lp(dp(22), dp(6)), dp(2), dp(5), dp(2), 0));
         }
+        c.setContentDescription(d.name(no) + ", Lv. " + Team.level(a, game, no) + ", " + names(types(no)) + (evo ? L.t(", könnte sich entwickeln", ", could evolve") : ""));
         c.addView(ts, Ui.lp(Ui.MATCH, Ui.WRAP));
         c.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { Sound.get().sfx("SFX_Press_AB_1"); options(slot, no, i); }
@@ -115,7 +155,7 @@ final class TeamPlanner {
         t.setGravity(Gravity.CENTER);
         c.addView(t, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, dp(10)));
         c.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { Sound.get().sfx("SFX_Press_AB_1"); pick(slot); }
+            @Override public void onClick(View v) { Sound.get().sfx("SFX_Press_AB_1"); pick(slot, null); }
         });
         return c;
     }
@@ -132,32 +172,57 @@ final class TeamPlanner {
         return c;
     }
 
-    /** A member's sheet: open its entry, swap it for another, or take it out of the team. */
+    /**
+     * A member's sheet. The level stepper sits right under the name and never moves; the evolution block comes below it.
+     * Portrait: all in one column. Landscape: stepper and evolution left, the actions (entry, swap, remove) right.
+     */
     private void options(final int slot, final int no, final ImageView pic) {
-        LinearLayout s = Ui.col(a);
-        s.addView(Ui.heading(a, Data.get().name(no), 24));
+        LinearLayout left = Ui.col(a), right = Ui.col(a), s = Ui.col(a);
+        left.addView(Ui.heading(a, Data.get().name(no), 24));
         LinearLayout ts = Ui.row(a);
-        JSONArray t = Data.get().monTypes(no);
-        for (int k = 0; k < t.length(); k++) ts.addView(TypeTag.of(a, t.optString(k), true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(6), 0));
-        s.addView(ts, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
-        s.addView(Ui.label(a, L.t("LEVEL", "LEVEL"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(8)));
+        for (String t : types(no)) ts.addView(TypeTag.of(a, t, true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(6), 0));
+        left.addView(ts, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
+        left.addView(Ui.label(a, L.t("LEVEL", "LEVEL"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(8)));
         final LinearLayout evo = Ui.col(a);
-        s.addView(levelRow(no, new Runnable() { @Override public void run() { evolution(evo, slot, no); } }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(14)));
-        s.addView(evo, Ui.lp(Ui.MATCH, Ui.WRAP));
+        left.addView(levelRow(no, new Runnable() { @Override public void run() { evolution(evo, slot, no); } }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(6)));
+        left.addView(Ui.text(a, L.t("Zahl antippen zum Eintippen · − und + gedrückt halten zählt schnell", "Tap the number to type it · hold − or + to count fast"), 12, Ui.FAINT, Ui.REGULAR),
+            Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(10)));
+        left.addView(evo, Ui.lp(Ui.MATCH, Ui.WRAP));
         evolution(evo, slot, no);
-        s.addView(Key.glyph(a, Glyph.DEX, L.t("Pokédex-Eintrag", "Pokédex entry"), Ui.KEY, false, new Runnable() {
+        right.addView(Key.glyph(a, Glyph.DEX, L.t("Pokédex-Eintrag", "Pokédex entry"), Ui.KEY, false, new Runnable() {
             @Override public void run() { close(); MonScreen.open(a, game, no, pic, null); }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
-        s.addView(Key.glyph(a, Glyph.SEARCH, L.t("Austauschen", "Swap"), Ui.KEY, false, new Runnable() {
-            @Override public void run() { close(); pick(slot); }
+        right.addView(Key.glyph(a, Glyph.SEARCH, L.t("Austauschen", "Swap"), Ui.KEY, false, new Runnable() {
+            @Override public void run() { close(); pick(slot, null); }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
-        s.addView(Key.glyph(a, Glyph.CLOSE, L.t("Aus dem Team nehmen", "Remove from the team"), Ui.SHELL, false, new Runnable() {
-            @Override public void run() { close(); Team.remove(a, game, no); fill(); }
+        right.addView(Key.glyph(a, Glyph.CLOSE, L.t("Aus dem Team nehmen", "Remove from the team"), Ui.SHELL, false, new Runnable() {
+            @Override public void run() {
+                undoable(Data.get().name(no) + L.t(" entfernt", " removed"));
+                close();
+                Team.remove(a, game, no);
+                fill();
+            }
         }), Ui.lp(Ui.MATCH, dp(52)));
+        if (Ui.land(a)) {
+            LinearLayout two = Ui.row(a);
+            two.addView(left, Ui.margins(Ui.lp(0, Ui.WRAP, 1), 0, 0, dp(8), 0));
+            two.addView(right, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(8), dp(36), 0, 0));
+            s.addView(two);
+        } else {
+            s.addView(left);
+            s.addView(right, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, 0));
+        }
         Sheet.show(a, s);
     }
 
     private void close() { if (a.sheetClose != null) a.sheetClose.run(); }
+
+    private static List<String> types(int no) {
+        JSONArray t = Data.get().monTypes(no);
+        List<String> out = new ArrayList<String>();
+        for (int k = 0; k < t.length(); k++) out.add(t.optString(k));
+        return out;
+    }
 
     /**
      * The level evolutions a member is past at this level (Kakuna from Lv. 10): the ones whose target the edition knows.
@@ -176,8 +241,9 @@ final class TeamPlanner {
     }
 
     /**
-     * Under the level in a member's sheet: past its evolution level, a note that it would have evolved (and how to stop
+     * Under the stepper in a member's sheet: past its evolution level, a note that it would have evolved (and how to stop
      * that in the game) and a key per evolution that puts the evolved Pokémon in its slot at the same level.
+     * A tap right after a level key does nothing (stray tap), and the evolution can be undone.
      */
     private void evolution(LinearLayout box, final int slot, final int no) {
         box.removeAllViews();
@@ -192,15 +258,15 @@ final class TeamPlanner {
             if (!c.isEmpty()) t.append(" (").append(c.contains(">") ? L.t("Angriff höher als Verteidigung", "Attack higher than Defense")
                 : c.contains("<") ? L.t("Angriff niedriger als Verteidigung", "Attack lower than Defense") : L.t("beide gleich", "both equal")).append(')');
         }
-        t.append(". ").append(d.gen(game) >= 2
-            ? L.t("Bleibt es so, hast du die Entwicklung mit B abgebrochen oder es trägt einen Ewigstein.", "If it stays, you cancelled the evolution with B or it holds an Everstone.")
-            : L.t("Bleibt es so, hast du die Entwicklung mit B abgebrochen.", "If it stays, you cancelled the evolution with B."));
+        t.append(". ").append(L.t("Ist es im Spiel noch ", "Is it still ")).append(d.name(no)).append(L.t(", wurde die Entwicklung mit der B-Taste abgebrochen", "? Then the evolution was cancelled with the B button"))
+            .append(d.gen(game) >= 2 ? L.t(" oder es trägt einen Ewigstein.", " or it holds an Everstone.") : ".");
         TextView tv = Ui.text(a, t.toString(), 14, Ui.DIM, Ui.REGULAR);
         box.addView(tv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
         for (final JSONObject e : evs) {
             final int to = e.optInt("to");
             Key k = Key.glyph(a, Glyph.NEXT, L.t("Zu ", "Evolve into ") + d.name(to) + L.t(" entwickeln", ""), Ui.GREEN, false, new Runnable() {
                 @Override public void run() {
+                    if (android.os.SystemClock.uptimeMillis() - lastStep < 900) return;   // still counting levels: a stray tap
                     if (Team.has(a, game, to)) {   // one of each in the team
                         Sound.get().sfx("SFX_Denied_1");
                         a.toast(Data.get().name(to) + L.t(" ist schon im Team.", " is already in the team."));
@@ -208,6 +274,7 @@ final class TeamPlanner {
                     }
                     Sound.get().sfx("SFX_Get_Item1_1");
                     Sound.get().cry(to);
+                    undoable(Data.get().name(no) + " → " + Data.get().name(to));
                     Team.put(a, game, slot, to);   // the slot keeps its level
                     close();
                     fill();
@@ -220,35 +287,114 @@ final class TeamPlanner {
         box.addView(gap, Ui.lp(1, dp(6)));
     }
 
-    /** −5, −1, the level, +1, +5: the planner below updates with every step. */
+    private void setLevel(int no, int lv, TextView v, Runnable changed, boolean refill) {
+        Team.level(a, game, no, lv);
+        v.setText("Lv. " + Team.level(a, game, no));
+        lastStep = android.os.SystemClock.uptimeMillis();
+        undoSnap = null;
+        changed.run();
+        if (refill) fill();
+    }
+
+    /**
+     * −5, −1, the level, +1, +5. Holding a key counts on (the planner below updates when it is let go); a tap on the
+     * number turns it into a field to type the level (1 to 100).
+     */
     private View levelRow(final int no, final Runnable changed) {
-        LinearLayout r = Ui.row(a);
+        final LinearLayout r = Ui.row(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         final TextView v = Ui.text(a, "Lv. " + Team.level(a, game, no), 22, Ui.TEXT, Ui.BLACK);
         v.setGravity(Gravity.CENTER);
+        v.setBackground(Ui.field(a));
+        v.setClickable(true);
+        v.setContentDescription(L.t("Level eintippen", "Type the level"));
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) { typeLevel(r, v, no, changed); }
+        });
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         int[] steps = {-5, -1, 0, 1, 5};
         for (final int st : steps) {
-            if (st == 0) { r.addView(v, Ui.lp(0, Ui.WRAP, 1.6f)); continue; }
+            if (st == 0) { r.addView(v, Ui.margins(Ui.lp(0, Ui.MATCH, 1.6f), dp(3), 0, dp(3), 0)); continue; }
             Key k = Key.text(a, (st > 0 ? "+" : "−") + Math.abs(st), Ui.KEY, new Runnable() {
-                @Override public void run() {
-                    Team.level(a, game, no, Team.level(a, game, no) + st);
-                    v.setText("Lv. " + Team.level(a, game, no));
-                    changed.run();
-                    fill();
-                }
+                @Override public void run() { setLevel(no, Team.level(a, game, no) + st, v, changed, true); }
             });
             k.setContentDescription(L.t("Level ", "Level ") + (st > 0 ? "+" : "−") + Math.abs(st));
+            final boolean[] held = new boolean[1];
+            final Runnable rep = new Runnable() {
+                @Override public void run() {
+                    setLevel(no, Team.level(a, game, no) + st, v, changed, false);
+                    h.postDelayed(this, 110);
+                }
+            };
+            k.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View x) { held[0] = true; rep.run(); return true; }
+            });
+            k.setOnTouchListener(new View.OnTouchListener() {
+                @Override public boolean onTouch(View x, android.view.MotionEvent e) {
+                    int ac = e.getActionMasked();
+                    if ((ac == android.view.MotionEvent.ACTION_UP || ac == android.view.MotionEvent.ACTION_CANCEL) && held[0]) {
+                        held[0] = false;
+                        h.removeCallbacks(rep);
+                        fill();
+                    }
+                    return false;
+                }
+            });
             r.addView(k, Ui.margins(Ui.lp(0, dp(52), 1), dp(3), 0, dp(3), 0));
         }
         return r;
     }
 
-    /** Picks a Pokémon of this edition for a slot: a search field and the Pokémon as tiles; a tap puts it in. */
-    private void pick(final int slot) {
+    /** The level number becomes a numeric field; done (or leaving the field) sets the level, clamped to 1 to 100. */
+    private void typeLevel(final LinearLayout r, final TextView v, final int no, final Runnable changed) {
+        final EditText ed = new EditText(a);
+        ed.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        ed.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(3)});
+        ed.setText(String.valueOf(Team.level(a, game, no)));
+        ed.setSelectAllOnFocus(true);
+        ed.setGravity(Gravity.CENTER);
+        ed.setTextColor(Ui.TEXT);
+        ed.setTypeface(Ui.BLACK);
+        ed.setTextSize(22);
+        ed.setBackground(Ui.field(a));
+        ed.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        final int at = r.indexOfChild(v);
+        final android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        r.removeViewAt(at);
+        r.addView(ed, at, lp);
+        final boolean[] done = new boolean[1];
+        final android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        final Runnable commit = new Runnable() {
+            @Override public void run() {
+                if (done[0]) return;
+                done[0] = true;
+                int lv = Team.level(a, game, no);
+                try { lv = Integer.parseInt(ed.getText().toString().trim()); } catch (NumberFormatException ignored) {}
+                imm.hideSoftInputFromWindow(ed.getWindowToken(), 0);
+                int i = r.indexOfChild(ed);
+                if (i >= 0) { r.removeViewAt(i); r.addView(v, i, lp); }
+                setLevel(no, lv, v, changed, true);
+            }
+        };
+        ed.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(TextView x, int action, android.view.KeyEvent e) { commit.run(); return true; }
+        });
+        ed.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override public void onFocusChange(View x, boolean focus) { if (!focus) commit.run(); }
+        });
+        ed.requestFocus();
+        imm.showSoftInput(ed, 0);
+    }
+
+    /**
+     * Picks a Pokémon of this edition for a slot: a search field (filled with filter, e.g. a type from the suggestions)
+     * and the Pokémon as tiles with their types; members already in the team are marked and cannot be picked twice.
+     */
+    private void pick(final int slot, String filter) {
         final Data d = Data.get();
         final List<Integer> team = Team.get(a, game);
         final List<Integer> pool = new ArrayList<Integer>();
-        for (int n : d.nos()) if (d.has(game, n) && !team.contains(n)) pool.add(n);
+        for (int n : d.nos()) if (d.has(game, n)) pool.add(n);
         LinearLayout s = Ui.col(a);
         s.addView(Ui.heading(a, L.t("Wer kommt ins Team?", "Who joins the team?"), 22), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(10)));
         LinearLayout search = Ui.row(a);
@@ -269,6 +415,7 @@ final class TeamPlanner {
         final Page.Tiles grid = new Page.Tiles(a, dp(92), dp(8), 3);
         final List<View> tiles = new ArrayList<View>();
         for (final int n : pool) {
+            final boolean in = team.contains(n);
             LinearLayout c = tile(d.primaryColor(n));
             ImageView i = new ImageView(a);
             i.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -278,9 +425,25 @@ final class TeamPlanner {
             nm.setSingleLine(true);
             nm.setGravity(Gravity.CENTER);
             c.addView(nm, Ui.lp(Ui.MATCH, Ui.WRAP));
+            LinearLayout ts = Ui.row(a);
+            ts.setGravity(Gravity.CENTER);
+            for (String t : types(n)) {
+                View dot = new View(a);
+                dot.setBackground(Ui.round(d.typeColor(t), dp(3)));
+                ts.addView(dot, Ui.margins(Ui.lp(dp(18), dp(5)), dp(2), dp(3), dp(2), 0));
+            }
+            c.addView(ts, Ui.lp(Ui.MATCH, Ui.WRAP));
+            if (in) {
+                for (int k = 0; k < c.getChildCount(); k++) c.getChildAt(k).setAlpha(0.5f);
+                TextView mark = Ui.label(a, L.t("IM TEAM", "IN TEAM"), Ui.TAG, Ui.HI);
+                mark.setGravity(Gravity.CENTER);
+                c.addView(mark, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(1), 0, 0));
+            }
+            c.setContentDescription(d.name(n) + ", " + names(types(n)) + (in ? L.t(", schon im Team", ", already in the team") : ""));
             c.setTag(n);
             c.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
+                    if (in) { Sound.get().sfx("SFX_Denied_1"); a.toast(Data.get().name(n) + L.t(" ist schon im Team.", " is already in the team.")); return; }
                     Sound.get().sfx("SFX_Get_Item1_1");
                     Sound.get().cry(n);
                     Team.put(a, game, slot, n);
@@ -301,6 +464,7 @@ final class TeamPlanner {
                 for (View t : tiles) if (q.isEmpty() || matches((Integer) t.getTag(), q)) grid.addView(t);
             }
         });
+        if (filter != null) field.setText(filter);
         Sheet.show(a, s);
     }
 
