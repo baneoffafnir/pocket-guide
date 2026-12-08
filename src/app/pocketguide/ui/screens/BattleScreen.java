@@ -23,7 +23,7 @@ import org.json.JSONObject;
 public final class BattleScreen extends Screen {
     private final String game;
     private final int mon;
-    private String eraId;
+    private String eraId, teamEraId;   // the Team tab counts with its own chart, the game's by default
     private LinearLayout eraRow, detail;
     private TypeWheel wheel;
     private Buddy buddy;
@@ -48,10 +48,10 @@ public final class BattleScreen extends Screen {
 
     @Override protected Section section() { return Section.BATTLE; }
 
-    private JSONObject era() { return Data.get().era(eraId); }
+    private JSONObject era() { return Data.get().era(team ? teamEraId : eraId); }
 
     @Override protected View create() {
-        if (eraId == null) eraId = Data.get().eraId();   // the chart of the game's generation first
+        if (eraId == null) eraId = teamEraId = Data.get().eraId();   // the chart of the game's generation first
         host = new android.widget.FrameLayout(a);
         build();
         return host;
@@ -100,8 +100,9 @@ public final class BattleScreen extends Screen {
         LinearLayout col = p.col;
         col.addView(modes());
         col.addView(Ui.heading(a, L.t("Dein Team", "Your team"), 22));
+        col.addView(Ui.label(a, L.t("TYPENTABELLE (GENERATION)", "TYPE CHART (GENERATION)"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(12), 0, dp(6)));
         eraRow = Ui.row(a);
-        col.addView(eraRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
+        col.addView(eraRow, Ui.lp(Ui.MATCH, Ui.WRAP));
         detail = Ui.col(a);
         col.addView(detail);
         eras();
@@ -165,10 +166,11 @@ public final class BattleScreen extends Screen {
             final JSONObject e = eras.optJSONObject(i);
             String id = e.optString("id");
             String label = id.equals("1") ? "Gen 1" : id.equals("2") ? "Gen 2–5" : "Gen 6+";
-            Key k = Key.text(a, label, id.equals(eraId) ? 0xFFFF7A1A : Ui.KEY, new Runnable() {
-                @Override public void run() { eraId = e.optString("id"); eras(); }
+            String cur = team ? teamEraId : eraId;
+            Key k = Key.text(a, label, id.equals(cur) ? 0xFFFF7A1A : Ui.KEY, new Runnable() {
+                @Override public void run() { if (team) teamEraId = e.optString("id"); else eraId = e.optString("id"); eras(); }
             });
-            k.selected(id.equals(eraId));
+            k.selected(id.equals(cur));
             ((TextView) k.getChildAt(0)).setTextSize(14);
             eraRow.addView(k, Ui.margins(Ui.lp(0, dp(44), 1), i == 0 ? 0 : dp(4), 0, i == eras.length() - 1 ? 0 : dp(4), 0));
         }
