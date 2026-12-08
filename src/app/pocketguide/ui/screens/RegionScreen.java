@@ -345,6 +345,18 @@ public final class RegionScreen extends Screen {
             float[] w = where(pl);
             x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]);
             y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1]);
+            if (drawn(pl)) continue;
+            // a place the map does not draw (Birth Island): take the nearest drawn map into the frame, so it is not empty sea
+            World.Area near = null;
+            float best = Float.MAX_VALUE;
+            for (World.Area ar : world.areas) {
+                float dx = (ar.x + ar.w / 2f) * World.BLOCK - w[0], dy = (ar.y + ar.h / 2f) * World.BLOCK - w[1];
+                if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; near = ar; }
+            }
+            if (near != null) {
+                x0 = Math.min(x0, near.x * World.BLOCK); x1 = Math.max(x1, (near.x + near.w) * World.BLOCK);
+                y0 = Math.min(y0, near.y * World.BLOCK); y1 = Math.max(y1, (near.y + near.h) * World.BLOCK);
+            }
         }
         if (x0 > x1) return;
         final float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -356,6 +368,14 @@ public final class RegionScreen extends Screen {
                 view.flyTo(cx, cy, Math.min(CITY, Math.max(view.minScale(), fit)), null);
             }
         });
+    }
+
+    /** Whether one of the place's maps is drawn on the region map. */
+    private boolean drawn(JSONObject pl) {
+        JSONArray ms = pl.optJSONArray("maps");
+        for (World.Area ar : world.areas)
+            for (int j = 0; ms != null && j < ms.length(); j++) if (ms.optString(j).equals(ar.id)) return true;
+        return false;
     }
 
     private void markers(Canvas c, Matrix m, float s) {
