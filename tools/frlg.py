@@ -197,6 +197,8 @@ BATTLE = {"X_ATTACK", "X_DEFEND", "X_SPEED", "X_SPECIAL", "X_ACCURACY", "GUARD_S
 FIELD = {"ESCAPE_ROPE", "REPEL", "SUPER_REPEL", "MAX_REPEL", "NUGGET", "PEARL", "BIG_PEARL", "STARDUST", "STAR_PIECE",
          "TINY_MUSHROOM", "BIG_MUSHROOM", "BLUE_FLUTE", "YELLOW_FLUTE", "RED_FLUTE", "BLACK_FLUTE", "WHITE_FLUTE",
          "HEART_SCALE", "SHOAL_SALT", "SHOAL_SHELL", "RED_SHARD", "BLUE_SHARD", "YELLOW_SHARD", "GREEN_SHARD"}
+# PokeAPI has the later games' names; FireRed/LeafGreen say these (PokéWiki, pokefirered items.json)
+ITEM_NAME = {"X_DEFEND": ("X-Abwehr", "X Defend"), "X_SPECIAL": ("X-Spezial", "X Special"), "ITEMFINDER": ("Detektor", "Itemfinder")}
 ITEM_SLUG = {"PARALYZE_HEAL": "paralyze-heal", "X_DEFEND": "x-defense", "X_SPECIAL": "x-sp-atk", "EXP_SHARE": "exp-share",
              "SS_TICKET": "ss-ticket", "ELIXIR": "elixir", "MAX_ELIXIR": "max-elixir", "ITEMFINDER": "dowsing-machine",
              "POKE_FLUTE": "poke-flute", "OAKS_PARCEL": "oaks-parcel", "BIKE_VOUCHER": "bike-voucher", "GOLD_TEETH": "gold-teeth",
@@ -361,6 +363,8 @@ def build():
                 return ident
         return s
     def item_name(c):
+        if c in ITEM_NAME:
+            return ITEM_NAME[c][0 if LANG == "de" else 1]
         iid = slug_id.get(item_slug(c))
         n = item_names.get(iid) if iid else None
         return n or item_by_const.get(c, {}).get("english", c).title()

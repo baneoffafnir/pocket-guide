@@ -35,7 +35,7 @@ Im Gras findest du **Nidoran♂** und **Nidoran♀**. Beide entwickeln sich mit 
 @maps ROUTE2, VIRIDIAN_FOREST
 @music mus_viridian_forest
 Nördlich von Vertania City führt Route 2 in den Vertania-Wald. Die Käfersammler hier haben Raupy, Hornliu und ihre Entwicklungen.
-- Im Wald liegen mehrere Items, dazu versteckte (der Itemradar zeigt sie später an).
+- Im Wald liegen mehrere Items, dazu versteckte (der Detektor zeigt sie später an).
 - **Pikachu** ist hier selten. Mit Pikachu wird Mistys Arena viel leichter.
 > Tipp: Raupy wird auf Level 10 zu Smettbo. Smettbo lernt früh Konfusion, Schlafpuder und Stachelspore und hilft gut gegen Rocko und Misty.
 
@@ -105,7 +105,7 @@ Belohnung: der **Donnerorden** und **TM34 Schockwelle**.
 Östlich von Orania City liegen Route 11 und die Digda-Höhle. Die Höhle führt bis nach Route 2 bei Vertania City.
 Assistenten von Prof. Eich verteilen Belohnungen, wenn du genug Pokémon gefangen hast:
 - Route 2, Haus im Osten (mit Zerschneider erreichbar): **VM05 Blitz** bei 10 gefangenen Arten.
-- Route 11, Tor im Obergeschoss: **Itemradar** bei 30 Arten.
+- Route 11, Tor im Obergeschoss: **Detektor** bei 30 Arten.
 > Tipp: Blitz erhellt dunkle Höhlen. Für den Felstunnel brauchst du es nicht unbedingt, aber es hilft sehr.
 
 ## Route 9 und 10: Der Felstunnel
