@@ -531,7 +531,10 @@ final class TeamPlanner {
         int n = an.types.length, p = an.problems();
         String verdict;
         int color;
-        if (p == 0 && an.hit.size() * 10 >= n * 6) { verdict = L.t("Starkes Team", "Strong team"); color = Ui.GREEN; }
+        int free = Team.MAX - team.size();
+        boolean few = team.size() < 4;
+        if (few) { verdict = L.t("Guter Anfang", "Good start") + " · " + (free == 1 ? L.t("1 Platz frei", "1 slot free") : free + L.t(" Plätze frei", " slots free")); color = p == 0 ? Ui.GREEN : Ui.GOLD; }
+        else if (p == 0 && an.hit.size() * 10 >= n * 6) { verdict = L.t("Starkes Team", "Strong team"); color = Ui.GREEN; }
         else if (p == 0) { verdict = L.t("Ausgewogenes Team", "Balanced team"); color = Ui.GREEN; }
         else if (p == 1) { verdict = L.t("Gut, mit einer Schwachstelle", "Good, with one weak spot"); color = Ui.GOLD; }
         else { verdict = L.t("Gut, mit ein paar Schwachstellen", "Good, with a few weak spots"); color = Ui.GOLD; }
@@ -543,9 +546,20 @@ final class TeamPlanner {
         b.append(L.t("Trifft ", "Hits ")).append(an.hit.size()).append(L.t(" von ", " of ")).append(n).append(L.t(" Typen sehr effektiv", " types super effectively"));
         b.append(" · ").append(L.t("widersteht ", "resists ")).append(an.resisted).append(L.t(" Typen", " types"));
         if (an.immune > 0) b.append(" · ").append(an.immune).append(an.immune == 1 ? L.t(" Immunität", " immunity") : L.t(" Immunitäten", " immunities"));
-        int free = Team.MAX - team.size();
-        if (free > 0) b.append(" · ").append(free == 1 ? L.t("1 Platz frei", "1 slot free") : free + L.t(" Plätze frei", " slots free"));
+        if (few && p > 0) b.append(" · ").append(p == 1 ? L.t("1 Schwachstelle", "1 weak spot") : p + L.t(" Schwachstellen", " weak spots"));
+        else if (!few && free > 0) b.append(" · ").append(free == 1 ? L.t("1 Platz frei", "1 slot free") : free + L.t(" Plätze frei", " slots free"));
         c.addView(Ui.text(a, b.toString(), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, 0));
+        // members far below the team's best level
+        int top = 0;
+        for (int no : team) top = Math.max(top, Team.level(a, game, no));
+        List<String> lag = new ArrayList<String>();
+        for (int no : team) if (Team.level(a, game, no) <= top - 15) lag.add(Data.get().name(no));
+        if (!lag.isEmpty()) {
+            StringBuilder lb = new StringBuilder();
+            for (int i = 0; i < lag.size(); i++) lb.append(i == 0 ? "" : ", ").append(lag.get(i));
+            c.addView(Ui.text(a, lb + (lag.size() == 1 ? L.t(" hinkt hinterher", " is lagging behind") : L.t(" hinken hinterher", " are lagging behind")) + " (Lv. " + top + ")", 13, Ui.HI, Ui.BOLD),
+                Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, 0));
+        }
         c.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(14), 0, 0));
         box.addView(c);
     }
@@ -824,7 +838,9 @@ final class TeamPlanner {
             card.addView(r);
         }
         box.addView(card);
-        if (an.danger.isEmpty()) box.addView(note(L.t("Keine echte Schwachstelle: Gegen jeden Typ halten genug deiner Pokémon stand. Einzelne rote Felder sind normal.",
+        if (an.danger.isEmpty() && team.size() < 4) box.addView(note(L.t("Bisher keine echte Schwachstelle, aber mit so wenigen Pokémon sagt das noch wenig. Mit jedem neuen Mitglied ändert sich das Bild.",
+            "No real weak spot so far, but with so few Pokémon that says little. The picture changes with every new member.")));
+        else if (an.danger.isEmpty()) box.addView(note(L.t("Keine echte Schwachstelle: Gegen jeden Typ halten genug deiner Pokémon stand. Einzelne rote Felder sind normal.",
             "No real weak spot: enough of your Pokémon hold against every type. A few red cells are normal.")));
         else box.addView(note(L.t("Achte auf ", "Watch out for ") + names(an.danger) + L.t(": Mehrere deiner Pokémon sind anfällig, kaum eines widersteht.", ": several of your Pokémon are weak to it, hardly any resists it.")));
     }
@@ -875,7 +891,7 @@ final class TeamPlanner {
             help = best(an.types, new ArrayList<String>(), rest);
             title = L.t("Passt gut auf die freien Plätze", "Fits the free slots well");
         }
-        if (!help.isEmpty()) box.addView(suggest(title, help));
+        if (!help.isEmpty()) box.addView(suggest(title, help, free ? team.size() : -1));
     }
 
     /**
@@ -908,11 +924,26 @@ final class TeamPlanner {
         return r;
     }
 
-    private View suggest(String title, List<String> types) {
+    /** The suggestion card: with a free slot each type is a key that opens the picker filtered by that type. */
+    private View suggest(String title, List<String> types, final int slot) {
         LinearLayout c = Ui.col(a);
         c.setBackground(Ui.panel(a, 0xFFFF7A1A));
         c.setPadding(dp(14), dp(10), dp(14), dp(4));
-        c.addView(tags(title, types, 0xFFFF7A1A));
+        if (slot < 0) c.addView(tags(title, types, 0xFFFF7A1A));
+        else {
+            LinearLayout r = Ui.col(a);
+            r.addView(Ui.text(a, title, 13, Ui.darker(0xFFFF7A1A, 0.15f), Ui.BOLD), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(6)));
+            Flow f = new Flow(a, dp(6));
+            for (final String t : types) {
+                Key k = Key.text(a, Data.get().typeName(t), Data.get().typeColor(t), new Runnable() { @Override public void run() { pick(slot, Data.get().typeName(t)); } });
+                k.setPadding(dp(11), dp(6), dp(11), dp(11));
+                ((TextView) k.getChildAt(0)).setTextSize(12);
+                f.addView(k);
+            }
+            r.addView(f);
+            r.addView(Ui.text(a, L.t("Tippe einen Typ an, um passende Pokémon zu sehen.", "Tap a type to see matching Pokémon."), 12, Ui.DIM, Ui.REGULAR), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, dp(6)));
+            c.addView(r);
+        }
         c.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
         return c;
     }
