@@ -213,7 +213,7 @@ public final class RegionScreen extends Screen {
             view.setScaleY(1.12f);
             view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Ui.ms(520)).setInterpolator(Ui.DECEL).start();
         }
-        if (mon > 0) find(Data.get().name(mon));
+        if (mon > 0) find(Data.get().name(mon));   // also flies to its places
     }
 
     // ------------------------------------------------------------------------------------------------- places
@@ -318,9 +318,32 @@ public final class RegionScreen extends Screen {
             }
             hint.setVisibility(View.VISIBLE);
             hint.setText(nests.isEmpty() ? (d.name(mon) + L.t(": NICHT IN DIESER EDITION", ": NOT IN THIS EDITION")).toUpperCase(Locale.ROOT)
-                : (d.name(mon) + ": " + nests.size() + L.t(" ORTE", " PLACES")).toUpperCase(Locale.ROOT));
+                : (d.name(mon) + ": " + nests.size() + (nests.size() == 1 ? L.t(" ORT", " PLACE") : L.t(" ORTE", " PLACES"))).toUpperCase(Locale.ROOT));
         } else hint.setVisibility(View.GONE);
-        if (view != null) view.invalidate();
+        if (view != null) { view.invalidate(); frameNests(); }
+    }
+
+    /** Flies to the places where the Pokémon lives: one place close up, several as far out as they all fit. */
+    private void frameNests() {
+        if (nests.isEmpty() || view == null) return;
+        float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+        for (int i = 0; i < places.length(); i++) {
+            JSONObject pl = places.optJSONObject(i);
+            if (!nests.contains(pl.optString("id"))) continue;
+            float[] w = where(pl);
+            x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]);
+            y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1]);
+        }
+        if (x0 > x1) return;
+        final float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        final float bw = Math.max(1, x1 - x0) + World.BLOCK * 8, bh = Math.max(1, y1 - y0) + World.BLOCK * 8;
+        view.post(new Runnable() {
+            @Override public void run() {
+                if (view == null || view.getWidth() == 0) return;
+                float fit = Math.min(view.getWidth() / bw, (view.getHeight() - dp(150)) / bh);
+                view.flyTo(cx, cy, Math.min(CITY, Math.max(view.minScale(), fit)), null);
+            }
+        });
     }
 
     private void markers(Canvas c, Matrix m, float s) {

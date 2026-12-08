@@ -55,6 +55,7 @@ public final class DexScreen extends Screen {
     private Key monKey, itemKey;
     private EditText field;
     private ListView wheel;
+    private TextView none;
     private Adapter adapter;
     private TextView count;
     private Key typeKey;
@@ -191,6 +192,9 @@ public final class DexScreen extends Screen {
         dial.addView(ring, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
         dial.addView(halo, hl);
         dial.addView(wheel, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.TOP));
+        none = Ui.label(a, L.t("Nichts gefunden", "Nothing found"), Ui.LABEL, Ui.FAINT);
+        none.setVisibility(View.GONE);
+        dial.addView(none, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
         col.addView(dial, Ui.lp(Ui.MATCH, 0, 1));
         paintModes();
         filter();
@@ -524,6 +528,7 @@ public final class DexScreen extends Screen {
                 shownItems.add(it);
             }
             count.setText(shownItems.size() + "/" + all.size());
+            none.setVisibility(shownItems.isEmpty() ? View.VISIBLE : View.GONE);
             centered = -1;
             adapter.notifyDataSetChanged();
             wheel.setSelection(0);
@@ -545,6 +550,7 @@ public final class DexScreen extends Screen {
             shown.add(n);
         }
         count.setText(shown.size() + "/" + nos.length);
+        none.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         centered = -1;
         adapter.notifyDataSetChanged();
         wheel.setSelection(0);
