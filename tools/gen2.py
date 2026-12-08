@@ -243,7 +243,7 @@ STATIC_NOTE = {("LAPRAS", "UNION_CAVE_B2F"): ("Nur freitags", "Fridays only"),
                ("LUGIA", "WHIRL_ISLAND_LUGIA_CHAMBER"): ("Braucht den Silberflügel", "Needs the Silver Wing")}
 
 # Trainer classes as the German and English games name them.
-CLASS = {"YOUNGSTER": ("Schnösel", "Youngster"), "BUG_CATCHER": ("Käfersammler", "Bug Catcher"), "LASS": ("Göre", "Lass"),
+CLASS = {"YOUNGSTER": ("Knirps", "Youngster"), "BUG_CATCHER": ("Käfersammler", "Bug Catcher"), "LASS": ("Göre", "Lass"),
          "BIRD_KEEPER": ("Vogelfänger", "Bird Keeper"), "SAILOR": ("Matrose", "Sailor"), "CAMPER": ("Camper", "Camper"),
          "PICNICKER": ("Picknickerin", "Picnicker"), "POKEMANIAC": ("Pokémaniac", "PokéManiac"), "SUPER_NERD": ("Supernerd", "Super Nerd"),
          "HIKER": ("Wanderer", "Hiker"), "BIKER": ("Rowdy", "Biker"), "BURGLAR": ("Dieb", "Burglar"), "FIREBREATHER": ("Feuerspucker", "Firebreather"),
@@ -318,7 +318,10 @@ PART = {"POKECENTER_1F": ("Pokémon-Center", "Pokémon Center"), "POKECENTER_2F"
         "DRAGON_SHRINE": ("Drachenschrein", "Dragon Shrine"), "FIGHTING_DOJO": ("Kampf-Dojo", "Fighting Dojo"), "SILPH_CO": ("Silph Co.", "Silph Co."),
         "CABINS_SE_SSE_CAPTAINS_CABIN": ("Kabinen und Kapitänskajüte", "Cabins and captain's cabin"),
         "CABINS_NNW_NNE_NE": ("Kabinen Nord", "Cabins north"), "CABINS_SW_SSW_NW": ("Kabinen West", "Cabins west"), "BUG_CONTEST": ("Käferturnier", "Bug-Catching Contest"),
-        "TEAM_ROCKET_BASE": ("Team Rocket-Hauptquartier", "Team Rocket HQ"), "SQUARE": ("Platz", "Square"), "GIFT_SHOP": ("Andenkenladen", "Gift shop"), "CABINS": ("Kabinen", "Cabins"), "SIDE": ("Seite", "side"),
+        "TEAM_ROCKET_BASE": ("Team Rocket Versteck", "Team Rocket HQ"),
+        "UNDERGROUND_WAREHOUSE": ("Team Rocket Untergrund · Lager", "Underground Warehouse"),
+        "UNDERGROUND_SWITCH_ROOM_ENTRANCES": ("Team Rocket Untergrund · Schalterraum", "Underground switch room"),
+        "UNDERGROUND_PATH_ENTRANCE": ("Tunnelpfad, Eingang", "Underground Path entrance"), "SQUARE": ("Platz", "Square"), "GIFT_SHOP": ("Andenkenladen", "Gift shop"), "CABINS": ("Kabinen", "Cabins"), "SIDE": ("Seite", "side"),
         "BACK": ("hinten", "back"), "FRONT": ("vorne", "front"), "NORTH": ("Nord", "North"), "SOUTH": ("Süd", "South"),
         "EAST": ("Ost", "East"), "WEST": ("West", "West"), "NW": ("Nordwest", "Northwest"), "NE": ("Nordost", "Northeast"),
         "SW": ("Südwest", "Southwest"), "SE": ("Südost", "Southeast"), "CENTER": ("Mitte", "Center"), "UNDERGROUND_PATH": ("Tunnelpfad", "Underground path"),
@@ -333,7 +336,8 @@ LANDMARK_API = {"SILVER_CAVE": "mt-silver-cave", "TIN_TOWER": "bell-tower", "LIG
                 "SILPH_CO": "silph-co", "POKEMON_TOWER": "pokemon-tower", "SEAFOAM_ISLANDS": "seafoam-islands"}
 LANDMARK_NAME = {"SPECIAL": ("", ""), "SILVER_CAVE": ("Silberberg", "Mt. Silver"), "LAV_RADIO_TOWER": ("Radioturm Lavandia", "Lavender Radio Tower"), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
                  "KURTS_HOUSE": ("Kurts Haus", "Kurt's house"), "POKEMON_LEAGUE": ("Pokémon-Liga", "Pokémon League"),
-                 "DRAGONS_DEN": ("Drachenhöhle", "Dragon's Den"), "BATTLE_TOWER": ("Duellturm", "Battle Tower")}
+                 "DRAGONS_DEN": ("Drachenhöhle", "Dragon's Den"), "BATTLE_TOWER": ("Duellturm", "Battle Tower"),
+                 "UNDERGROUND_PATH": ("Tunnelpfad", "Underground Path")}
 
 # German Gold/Silver/Crystal Pokédex texts in PokeAPI lost the spaces at the game's line breaks ("Kopfaus",
 # "seinemPanzer"). A word that occurs only there is split when it is a known word plus a short function word.

@@ -202,8 +202,8 @@ Belohnung: der **Eisorden** (Whirlpool außerhalb von Kämpfen) und **TM16 Eisst
 @music C:Music_RocketTheme
 Nach dem Eisorden hat Team Rocket den **Radioturm** in Dukatia City besetzt. Die Rüpel sind überall.
 - Im Turm kommst du bis in den 3. Stock. Für die Tür nach oben brauchst du eine **Schlüsselkarte**.
-- Ein falscher Direktor gibt dir den **Kelleröffner**. Mit ihm öffnest du den Eingang zum Untergrund unter dem Kaufhaus.
-- Im Untergrund wartet dein Rivale. Dahinter liegen Räume mit Schaltern, die die Türen öffnen und schließen.
+- Ein falscher Direktor gibt dir den **Kelleröffner**. Mit ihm öffnest du den Eingang zum Team Rocket Untergrund unter dem Kaufhaus.
+- Im Team Rocket Untergrund wartet dein Rivale. Dahinter liegen Räume mit Schaltern, die die Türen öffnen und schließen.
 - Im Lager ganz hinten ist der echte **Direktor** gefangen. Er gibt dir die **Schlüsselkarte**.
 Zurück im Turm besiegst du die Vorstände von Team Rocket. Danach löst sich Team Rocket auf.
 [g]Der Direktor schenkt dir die **Buntschwinge**. Mit ihr darfst du in den **Glockenturm** von Teak City.
