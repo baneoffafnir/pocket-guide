@@ -185,7 +185,7 @@ public final class Sheet {
         LinearLayout r = Ui.row(a);
         int p = mv.optInt("power");
         r.addView(stat(a, p <= 1 ? "–" : String.valueOf(p), L.t("STÄRKE", "POWER")), Ui.lp(0, Ui.WRAP, 1));
-        r.addView(stat(a, mv.optInt("acc") + "%", L.t("GENAU.", "ACC.")), Ui.lp(0, Ui.WRAP, 1));
+        r.addView(stat(a, mv.optInt("acc") > 0 ? mv.optInt("acc") + "%" : "–", L.t("GENAU.", "ACC.")), Ui.lp(0, Ui.WRAP, 1));
         r.addView(stat(a, String.valueOf(mv.optInt("pp")), L.t("AP", "PP")), Ui.lp(0, Ui.WRAP, 1));
         c.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, Ui.dp(a, 16), 0, 0));
         boolean special = "fire water grass electric psychic ice dragon".contains(mv.optString("type"));

@@ -702,7 +702,7 @@ public final class MonScreen extends Screen {
         r.addView(c, Ui.lp(0, Ui.WRAP, 1));
         int p = mv.optInt("power");
         r.addView(Ui.text(a, p <= 1 ? "–" : String.valueOf(p), 14, Ui.TEXT, Ui.BLACK), Ui.lp(dp(36), Ui.WRAP));
-        r.addView(Ui.text(a, mv.optInt("acc") + "%", 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(46), Ui.WRAP));
+        r.addView(Ui.text(a, (mv.optInt("acc") > 0 ? mv.optInt("acc") + "%" : "–"), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(46), Ui.WRAP));
         r.addView(Ui.text(a, mv.optInt("pp") + L.t(" AP", " PP"), 13, Ui.DIM, Ui.MEDIUM), Ui.lp(dp(48), Ui.WRAP));
         r.setClickable(true);
         r.setFocusable(true);
