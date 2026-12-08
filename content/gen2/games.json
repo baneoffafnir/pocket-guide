@@ -16,7 +16,7 @@
      "platform": {"de": "Game Boy Color (läuft auch auf dem Game Boy)", "en": "Game Boy Color (also runs on the Game Boy)"},
      "tagline": {"de": "Lugia auf dem Cover. Mauzi, Vulpix, Ledyba, Panzaeron und Phanpy nur hier.",
                  "en": "Lugia on the cover; Meowth, Vulpix, Ledyba, Skarmory and Phanpy only here."}},
-    {"id": "crystal", "cover": {"de": "gbc:Pokemon - Kristall-Edition (Germany)", "en": "gbc:Pokemon - Crystal Version (USA, Europe) (Rev 1)"},
+    {"id": "crystal", "cover": {"de": "gbc:Pokemon - Kristall-Edition (Germany)", "en": "gbc:Pokemon - Crystal Version (USA)"},
      "name": {"de": "Pokémon Kristall-Edition", "en": "Pokémon Crystal Version"}, "short": {"de": "Kristall", "en": "Crystal"}, "guide": "c",
      "color": "#3FA7D6", "dark": "#164E66", "mascot": 245, "year": 2001,
      "release": {"de": "2. November 2001 (Europa)", "en": "July 2001 (North America), November 2001 (Europe)"},
