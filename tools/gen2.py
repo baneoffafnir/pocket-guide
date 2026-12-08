@@ -168,7 +168,9 @@ ITEM_NAME = {"PSNCUREBERRY": ("Ggngiftbeere", "PSNCureBerry"), "PRZCUREBERRY": (
              "MINT_BERRY": ("Minzbeere", "Mint Berry"), "MIRACLEBERRY": ("Wunderbeere", "MiracleBerry"), "MYSTERYBERRY": ("Rätselbeere", "MysteryBerry"),
              "GOLD_BERRY": ("Goldbeere", "Gold Berry"), "BERRY": ("Beere", "Berry"), "PINK_BOW": ("Rosa Band", "Pink Bow"),
              "POLKADOT_BOW": ("Punkt-Band", "Polkadot Bow"), "BERSERK_GENE": ("Berserk-Gen", "Berserk Gene"),
-             "SQUIRTBOTTLE": ("Schiggykanne", "SquirtBottle")}   # checked on PokéWiki
+             "SQUIRTBOTTLE": ("Schiggykanne", "SquirtBottle"),   # checked on PokéWiki
+             # PokeAPI has the later games' names; Gold/Silver/Crystal keep Red/Blue's (gen1.py)
+             "X_DEFEND": ("X-Abwehr", "X Defend"), "X_SPECIAL": ("X-Spezial", "X Special"), "ITEMFINDER": ("Detektor", "Itemfinder")}
 ITEM_SLUG = {"PARLYZ_HEAL": "paralyze-heal", "X_SPECIAL": "x-sp-atk", "X_DEFEND": "x-defense", "EXP_SHARE": "exp-share", "ITEMFINDER": "dowsing-machine",
              "S_S_TICKET": "ss-ticket", "SILVERPOWDER": "silver-powder", "BLACKGLASSES": "black-glasses", "TWISTEDSPOON": "twisted-spoon",
              "NEVERMELTICE": "never-melt-ice", "BRIGHTPOWDER": "bright-powder", "UP_GRADE": "up-grade", "KINGS_ROCK": "kings-rock",
@@ -337,7 +339,10 @@ LANDMARK_API = {"SILVER_CAVE": "mt-silver-cave", "TIN_TOWER": "bell-tower", "LIG
 LANDMARK_NAME = {"SPECIAL": ("", ""), "SILVER_CAVE": ("Silberberg", "Mt. Silver"), "LAV_RADIO_TOWER": ("Radioturm Lavandia", "Lavender Radio Tower"), "RADIO_TOWER": ("Radioturm", "Radio Tower"), "DARK_CAVE": ("Dunkelhöhle", "Dark Cave"),
                  "KURTS_HOUSE": ("Kurts Haus", "Kurt's house"), "POKEMON_LEAGUE": ("Pokémon-Liga", "Pokémon League"),
                  "DRAGONS_DEN": ("Drachenhöhle", "Dragon's Den"), "BATTLE_TOWER": ("Duellturm", "Battle Tower"),
-                 "UNDERGROUND_PATH": ("Tunnelpfad", "Underground Path")}
+                 "UNDERGROUND_PATH": ("Tunnelpfad", "Underground Path"),
+                 # PokeAPI's English names are the later games' (Bell Tower, Sea Route 40); Gold/Silver/Crystal say these
+                 "TIN_TOWER": ("Glockenturm", "Tin Tower"), "POWER_PLANT": ("Kraftwerk", "Power Plant"),
+                 **{f"ROUTE_{n}": (f"Route {n}", f"Route {n}") for n in (19, 20, 21, 40, 41)}}
 
 # German Gold/Silver/Crystal Pokédex texts in PokeAPI lost the spaces at the game's line breaks ("Kopfaus",
 # "seinemPanzer"). A word that occurs only there is split when it is a known word plus a short function word.
