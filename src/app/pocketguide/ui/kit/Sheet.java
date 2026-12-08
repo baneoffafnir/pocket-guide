@@ -18,6 +18,7 @@ public final class Sheet {
 
     public static void show(final MainActivity a, View content) {
         if (a.sheetClose != null) return;   // one sheet at a time: a double tap must not stack a second one
+        noExtract(content);
         final FrameLayout dim = new FrameLayout(a);
         dim.setBackgroundColor(0xAA000000);
         dim.setClickable(true);
@@ -74,6 +75,17 @@ public final class Sheet {
         card.close = close;
         dim.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { close.run(); } });
         card.setClickable(true);
+    }
+
+    /** Text fields in a sheet never open Android's fullscreen editor in landscape. */
+    private static void noExtract(View v) {
+        if (v instanceof android.widget.EditText) {
+            ((android.widget.EditText) v).setImeOptions(((android.widget.EditText) v).getImeOptions()
+                | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) noExtract(g.getChildAt(i));
+        }
     }
 
     /**
