@@ -50,6 +50,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - Some English names came from later games: FireRed/LeafGreen now say Itemfinder, X Defend and X Special again (German Detektor, X-Abwehr, X-Spezial).
 - Pokédex texts lost real hyphens at line ends ("DNAengineering", "Water-type" read "WATERtype").
 - In Yellow, Bulbasaur's gift house in Cerulean City showed its code name instead of "Melanie's House".
+- FireRed/LeafGreen: moves without an accuracy (Haze, Protect, Swift, Rain Dance ...) showed "0%" and now show a dash; the Route 22 text no longer claims Nidoran live there (it is Mankey, Rattata and Spearow; Nidoran are on Route 3).
 
 ## Features
 

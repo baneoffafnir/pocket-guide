@@ -51,6 +51,7 @@
 - Einige Namen stammten aus späteren Spielen: Feuerrot/Blattgrün sagen wieder Detektor, X-Abwehr und X-Spezial (englisch Itemfinder, X Defend, X Special).
 - Pokédex-Texte verloren echte Bindestriche am Zeilenende („Urzeit-Pokémon“ stand als „URZEITPokémon“, „Anfänger-Trainer“ als „AnfängerTRAINER“).
 - In Gelb zeigte Melanies Haus in Azuria City, wo es Bisasam gibt, seinen internen Namen.
+- FireRed/LeafGreen: Attacken ohne Genauigkeit (Dunkelnebel, Schutzschild, Sternschauer, Regentanz ...) zeigten „0 %“ und zeigen jetzt einen Strich; der Text zu Route 22 behauptet nicht mehr, dort lebten Nidoran (dort sind Menki, Rattfratz und Habitak; Nidoran gibt es auf Route 3).
 
 ## Funktionen
 
