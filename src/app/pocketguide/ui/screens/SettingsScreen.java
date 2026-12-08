@@ -110,7 +110,7 @@ public final class SettingsScreen extends Screen {
         col.addView(lang);
 
         LinearLayout snd = card(L.t("Ton", "Sound"));
-        snd.addView(toggle(L.t("Musik", "Music"), L.t("Die Original-Musik aus Rot und Blau", "The original music of Red and Blue"), s.musicOn(), "music"));
+        snd.addView(toggle(L.t("Musik", "Music"), L.t("Die Original-Musik der Spiele", "The games' original music"), s.musicOn(), "music"));
         snd.addView(slider(s.musicVolume(), "musicVol"));
         snd.addView(toggle(L.t("Soundeffekte", "Sound effects"), L.t("Klicks, Menü- und Erfolgsgeräusche", "Clicks, menu and success sounds"), s.sfxOn(), "sfx"));
         snd.addView(slider(s.sfxVolume(), "sfxVol"));
@@ -154,11 +154,11 @@ public final class SettingsScreen extends Screen {
 
         LinearLayout src = card(L.t("Quellen", "Sources"));
         src.addView(Ui.body(a, L.t(
-            "Spieldaten, Musik, Karten (auch die Regionskarte, in den Super-Game-Boy-Farben der Spiele) und Original-Sprites: die Disassemblies pret/pokered und pret/pokeyellow. Deutsche und englische Texte, "
+            "Spieldaten, Musik, Karten (auch die Regionskarten) und Original-Sprites: die Disassemblies pret/pokered, pret/pokeyellow, pret/pokefirered, pret/pokegold und pret/pokecrystal. Deutsche und englische Texte, "
             + "animierte Sprites, 3D-Bilder und Artworks: PokeAPI. Cover der Editionen: libretro-thumbnails. Bilder und Klänge der Spiele werden nicht mit der App verteilt, sondern beim ersten Start von GitHub geladen. "
             + "Pixelschrift: Press Start 2P (SIL Open Font License).\n\nPokémon und alle zugehörigen Namen sind Marken von Nintendo, Creatures und GAME FREAK. "
             + "PockétGuide ist ein privates Fanprojekt ohne Verbindung zu ihnen.",
-            "Game data, music, maps (the region map too, in the games' Super Game Boy colours) and original sprites: the pret/pokered and pret/pokeyellow disassemblies. German and English texts, animated sprites, "
+            "Game data, music, maps (the region maps too) and original sprites: the pret/pokered, pret/pokeyellow, pret/pokefirered, pret/pokegold and pret/pokecrystal disassemblies. German and English texts, animated sprites, "
             + "3D renders and artwork: PokeAPI. Box art: libretro-thumbnails. The games' pictures and sounds are not shipped with the app but downloaded from GitHub on first start. "
             + "Pixel font: Press Start 2P (SIL Open Font License).\n\nPokémon and all related names are trademarks of Nintendo, Creatures and GAME FREAK. "
             + "PockétGuide is a private fan project not affiliated with them.")));
