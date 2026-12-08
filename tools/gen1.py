@@ -234,7 +234,7 @@ PART_EN = {"EG": "1F", "1. OG": "2F", "2. OG": "3F", "3. OG": "4F", "4. OG": "5F
            "Aufzug": "Elevator", "Bug": "Bow", "Kabinen": "Rooms", "Küche": "Kitchen", "Kapitän": "Captain", "Preisbörse": "Prize Room",
            "Fossilraum": "Fossil Room", "Angler": "Fisher", "Profiangel": "Good Rod", "Superangel": "Super Rod", "Angel": "Old Rod",
            "Eingang": "Entrance", "Bürgermeister": "Chief", "Fanclub": "Fan Club", "verbrannt": "burned", "Nord-Süd": "North-South",
-           "West-Ost": "West-East", "Restaurant": "Diner", "Hotel": "Hotel", "City": "City", "Island": "Island", "Islands": "Islands"}
+           "West-Ost": "West-East", "Melanies": "Melanie's", "Restaurant": "Diner", "Hotel": "Hotel", "City": "City", "Island": "Island", "Islands": "Islands"}
 
 
 def map_name(c):
@@ -457,6 +457,9 @@ def build():
         if m:
             map_consts[m.group(1)] = (int(m.group(2)), int(m.group(3)))
             order.append(m.group(1))
+    # Yellow renamed a few maps (CERULEAN_TRADE_HOUSE is CERULEAN_MELANIES_HOUSE there): they need names too
+    names_order = order + [m.group(1) for l in lines(ye["constants/map_constants.asm"])
+                           if (m := re.match(r"\s*map_const\s+(\w+),", l)) and m.group(1) not in map_consts]
 
     def maps_of(tree, version):
         tileset_consts = [m.group(1) for m in re.finditer(r"^\s*const\s+(\w+)", tree["constants/tileset_constants.asm"], re.M)]
@@ -974,7 +977,7 @@ def build():
         "pokemon": pokemon,
         "trainers": {"rb": tr_rb, "y": tr_y},
         "maps": {"rb": slim(maps_rb), "y": slim(maps_y)},
-        "mapNames": {c: map_name(c) for c in order},
+        "mapNames": {c: map_name(c) for c in names_order},
         "games": games,
         "region": {"rb": region(rb), "y": region(ye), "gyms": gyms_data()},
         "guide": guide,
@@ -1037,10 +1040,12 @@ def localize(o):
 
 def clean(t, names=None):
     t = re.sub(r"[\n\f­]+", " ", t)
-    t = re.sub(r"(\w)- (\w)", r"\1\2", t)
+    # a word split at the line end loses its hyphen, a real one stays: "DNA-\nengineering", "Pokémon-\nTrainer"
+    t = re.sub(r"([a-zäöüß])- ([a-zäöüß])", r"\1\2", t)
+    t = re.sub(r"(\w)- (?!(?:and|or|und|oder)\b)(\w)", r"\1-\2", t)   # "Water- and Bug-type" keeps its gap
     t = re.sub(r"\s+", " ", t).strip()
     t = t.replace("POKéMON", "Pokémon").replace("POKé", "Poké")
-    t = re.sub(r"\b([A-ZÄÖÜ]{3,})\b", lambda m: m.group(1)[0] + m.group(1)[1:].lower(), t)
+    t = re.sub(r"\b([A-ZÄÖÜ]{3,})\b", lambda m: m.group(1) if m.group(1) in ("DNA",) else m.group(1)[0] + m.group(1)[1:].lower(), t)
     return t
 
 
