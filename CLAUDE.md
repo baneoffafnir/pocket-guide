@@ -98,12 +98,12 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   `ItemScreen` an item entry. `DexScreen` switches between Pokémon and items (keys on top, L1/R1); in item mode the
   type key filters by category and the tag shows "≠ <editions>" when other editions hand the item out elsewhere
   (`Data.itemDiffers`). `DexScreen.national()` (no game) is the national Pokédex over all packs (`Data.anyMon`,
-  `allGames`); its entries are `NationalScreen` (per edition how to get it, opens that edition's `MonScreen`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
+  `allGames`); its entries are `NationalScreen` (per edition how to get it; places open the edition's `RegionScreen`, a key its `MonScreen`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Keys Types/Team on top (L1/R1): Team is
-  `TeamPlanner` (six slots per game in `data/Team`, picker sheet with search, a verdict, a check against the guide's gym
-  leaders/Elite Four/Champion, defence matrix, own-type offence; only real weak spots flagged, suggestions for free slots); entries have a team key. Counters for one Pokémon are a sheet from the entry's "Konter" key.
+  `TeamPlanner` (six slots per game in `data/Team` with a level each, picker sheet with search, a verdict, a check against
+  the guide's gym leaders/Elite Four/Champion by types, levels and level-up moves, defence matrix, own-type offence; only real weak spots flagged, suggestions for free slots); entries have a team key. Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
   type's Pokémon in `BattleScreen` and the edition mascots on the adventure cards in `GenScreen`.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on
