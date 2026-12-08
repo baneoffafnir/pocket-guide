@@ -115,6 +115,18 @@ public final class RegionScreen extends Screen {
         hint.setBackground(Ui.outline(0xF2FFFFFF, Ui.LINE, dp(1.5f), dp(6)));
         hint.setVisibility(View.GONE);
         top.addView(hint, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
+        TextView legend = Ui.label(a, "", 7, Ui.DIM);   // what the dots on the map are
+        android.text.SpannableStringBuilder lg = new android.text.SpannableStringBuilder();
+        lg.append("● ").append(L.t("ORT (HÖHLE, GEBÄUDE)", "PLACE (CAVE, BUILDING)")).append("   ● ").append(L.t("ROUTE", "ROUTE")).append("   ● ").append(L.t("STADT", "TOWN"));
+        lg.setSpan(new android.text.style.ForegroundColorSpan(0xFF7A5BD6), 0, 1, 0);
+        int r0 = lg.toString().indexOf("● ROUTE"), t0 = lg.toString().indexOf("● ", r0 + 1);
+        lg.setSpan(new android.text.style.ForegroundColorSpan(0xFF3E4A5B), r0, r0 + 1, 0);
+        lg.setSpan(new android.text.style.ForegroundColorSpan(Ui.HI), t0, t0 + 1, 0);
+        legend.setText(lg);
+        legend.setPadding(dp(10), dp(6), dp(10), dp(6));
+        legend.setBackground(Ui.outline(0xF2FFFFFF, Ui.LINE, dp(1.5f), dp(6)));
+        legend.setSingleLine(true);
+        top.addView(legend, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
         f.addView(top, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
         top.setElevation(dp(6));
 
