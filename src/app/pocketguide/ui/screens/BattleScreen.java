@@ -30,13 +30,17 @@ public final class BattleScreen extends Screen {
     private View buddyBox;
     private TextView buddyName;
     private String buddyType;
+    /** Team planner instead of the type map (the "Team" key; L1/R1 switch). */
+    private boolean team;
+    private android.widget.FrameLayout host;
+    private Key typesKey, teamKey;
 
     public BattleScreen(String game, int mon) {
         this.game = game;
         this.mon = mon;
     }
 
-    @Override protected String title() { return L.t("Typen", "Types"); }
+    @Override protected String title() { return team ? "Team" : L.t("Typen", "Types"); }
 
     @Override protected String music() { return "Music_TrainerBattle"; }
 
@@ -48,8 +52,67 @@ public final class BattleScreen extends Screen {
 
     @Override protected View create() {
         if (eraId == null) eraId = Data.get().eraId();   // the chart of the game's generation first
+        host = new android.widget.FrameLayout(a);
+        build();
+        return host;
+    }
+
+    @Override protected boolean key(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == android.view.KeyEvent.KEYCODE_BUTTON_L1 && team) { mode(false); return true; }
+        if (k == android.view.KeyEvent.KEYCODE_BUTTON_R1 && !team) { mode(true); return true; }
+        return false;
+    }
+
+    /** Switches between the type map and the team planner: the page is built again for the other mode. */
+    private void mode(boolean toTeam) {
+        if (toTeam == team) return;
+        team = toTeam;
+        app.pocketguide.data.Sound.get().sfx("SFX_Swap_1");
+        a.retitle();
+        build();
+        Ui.enter(host.getChildAt(0), 0);
+    }
+
+    private void build() {
+        host.removeAllViews();
+        host.addView(team ? teamPage() : typesPage());
+    }
+
+    /** Types or Team: two equal keys at the top of both pages, the active one in the battle helper's orange. */
+    private View modes() {
+        LinearLayout r = Ui.row(a);
+        typesKey = Key.glyph(a, app.pocketguide.ui.kit.Glyph.TYPES, L.t("Typen", "Types"), team ? Ui.KEY : 0xFFFF7A1A, false, new Runnable() { @Override public void run() { mode(false); } });
+        teamKey = Key.glyph(a, app.pocketguide.ui.kit.Glyph.BALL, "Team", team ? 0xFFFF7A1A : Ui.KEY, false, new Runnable() { @Override public void run() { mode(true); } });
+        typesKey.selected(!team);
+        teamKey.selected(team);
+        typesKey.sound(null);
+        teamKey.sound(null);
+        r.addView(typesKey, Ui.margins(Ui.lp(0, dp(48), 1), 0, 0, dp(4), 0));
+        r.addView(teamKey, Ui.margins(Ui.lp(0, dp(48), 1), dp(4), 0, 0, 0));
+        r.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(14)));
+        return r;
+    }
+
+    /** The team planner: era keys (the chart it counts with) and the planner. */
+    private View teamPage() {
         Page p = new Page(a, 0xFFFF7A1A);
         LinearLayout col = p.col;
+        col.addView(modes());
+        col.addView(Ui.heading(a, L.t("Dein Team", "Your team"), 22));
+        eraRow = Ui.row(a);
+        col.addView(eraRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
+        detail = Ui.col(a);
+        col.addView(detail);
+        eras();
+        Ui.stagger(col, 60, 50);
+        return p.scroll;
+    }
+
+    private View typesPage() {
+        Page p = new Page(a, 0xFFFF7A1A);
+        LinearLayout col = p.col;
+        col.addView(modes());
         col.addView(Ui.heading(a, L.t("Welcher Typ schlägt welchen?", "Which type beats which?"), 22));
         eraRow = Ui.row(a);
         col.addView(eraRow, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(12), 0, 0));
@@ -108,6 +171,11 @@ public final class BattleScreen extends Screen {
             k.selected(id.equals(eraId));
             ((TextView) k.getChildAt(0)).setTextSize(14);
             eraRow.addView(k, Ui.margins(Ui.lp(0, dp(44), 1), i == 0 ? 0 : dp(4), 0, i == eras.length() - 1 ? 0 : dp(4), 0));
+        }
+        if (team) {   // the planner counts with the picked chart
+            detail.removeAllViews();
+            detail.addView(new TeamPlanner(a, game, era()).view());
+            return;
         }
         wheel.era(era());
         fill(false);
@@ -191,6 +259,9 @@ public final class BattleScreen extends Screen {
         r.addView(f);
         into.addView(r, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
     }
+
+    /** Back from an entry: its "Team" key may have changed the team. */
+    @Override protected void shown() { if (team && detail != null) eras(); }
 
     private View key(int c, String s, boolean dashed) {
         LinearLayout r = Ui.row(a);

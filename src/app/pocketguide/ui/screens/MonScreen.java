@@ -249,7 +249,11 @@ public final class MonScreen extends Screen {
         JSONArray ts = m.optJSONArray("types");
         for (int i = 0; i < ts.length(); i++) types.addView(TypeTag.of(a, ts.optString(i), false), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(3), 0, dp(3), 0));
         center.addView(types, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(land ? 8 : 12), 0, 0));
-        center.addView(status(), Ui.margins(Ui.lp(Ui.WRAP, dp(42)), 0, dp(land ? 8 : 12), 0, 0));
+        LinearLayout marks = Ui.row(a);
+        marks.addView(status(), Ui.lp(Ui.WRAP, dp(42)));
+        // landscape: the column is narrow and the header must fit the display's height, so the team key shows its icon only
+        marks.addView(teamKey(land), Ui.margins(Ui.lp(land ? dp(52) : Ui.WRAP, dp(42)), dp(8), 0, 0, 0));
+        center.addView(marks, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(land ? 8 : 12), 0, 0));
         LinearLayout acts = Ui.row(a);
         Key prev = Key.glyph(a, Glyph.PREV, null, Ui.KEY, false, new Runnable() { @Override public void run() { step(-1); } });
         Key cry = Key.glyph(a, Glyph.SOUND, L.t("Ruf", "Cry"), Ui.BLUE, false, new Runnable() { @Override public void run() { cry(); } });
@@ -338,6 +342,47 @@ public final class MonScreen extends Screen {
                 Progress.mon(a, game, no, next);
                 Sound.get().sfx(next == Progress.CAUGHT ? "SFX_Get_Item1_1" : "SFX_Press_AB_1");
                 if (next == Progress.CAUGHT) a.pulse();
+                paint.run();
+            }
+        });
+        return k;
+    }
+
+    /** In the team planner's team of this edition or not: a tap adds or removes it (six at most). */
+    private Key teamKey(final boolean iconOnly) {
+        final Key k = new Key(a, Ui.KEY);
+        k.radius(12).depth(4);
+        k.setPadding(iconOnly ? 0 : dp(14), 0, iconOnly ? 0 : dp(16), dp(4));
+        final LinearLayout l = Ui.row(a);
+        l.setGravity(Gravity.CENTER);
+        k.addView(l, Ui.flp(Ui.WRAP, Ui.MATCH, Gravity.CENTER));
+        final Runnable paint = new Runnable() {
+            @Override public void run() {
+                boolean in = app.pocketguide.data.Team.has(a, game, no);
+                k.setContentDescription(in ? L.t("Im Team", "In the team") : L.t("Ins Team", "Add to team"));
+                int c = in ? 0xFFFF7A1A : Ui.KEY;
+                k.setColor(c);
+                k.selected(in);
+                l.removeAllViews();
+                l.addView(new GlyphView(a, in ? Glyph.CHECK : Glyph.BATTLE, Ui.ink(c)), Ui.lp(dp(18), dp(18)));
+                if (!iconOnly) l.addView(Ui.text(a, in ? L.t("Im Team", "In the team") : L.t("Ins Team", "Add to team"), 14, Ui.ink(c), Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
+            }
+        };
+        paint.run();
+        k.sound(null);
+        k.onTap(new Runnable() {
+            @Override public void run() {
+                if (app.pocketguide.data.Team.has(a, game, no)) {
+                    app.pocketguide.data.Team.remove(a, game, no);
+                    Sound.get().sfx("SFX_Press_AB_1");
+                } else if (app.pocketguide.data.Team.add(a, game, no)) {
+                    Sound.get().sfx("SFX_Get_Item1_1");
+                    a.pulse();
+                    if (iconOnly) a.toast(L.t("Ins Team aufgenommen", "Added to the team"));
+                } else {
+                    Sound.get().sfx("SFX_Denied_1");
+                    a.toast(L.t("Das Team ist voll (sechs Pokémon)", "The team is full (six Pokémon)"));
+                }
                 paint.run();
             }
         });
