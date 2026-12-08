@@ -281,7 +281,7 @@ public final class SettingsScreen extends Screen {
                     @Override public void run() {
                         int[] got = app.pocketguide.data.Progress.items(a, id, Data.get().items(id));
                         sub.setText((app.pocketguide.data.Prefs.chapter(a, id) + 1) + "/" + Data.get().guide(id).length() + L.t(" Kapitel · ", " chapters · ")
-                            + app.pocketguide.data.Progress.caught(a, id) + "/" + Data.get().count(id) + L.t(" gefangen · ", " caught · ") + got[0] + "/" + got[1] + " Items");
+                            + app.pocketguide.data.Progress.caught(a, id) + "/" + Data.get().count(id) + L.t(" gefangen · ", " caught · ") + got[0] + "/" + got[1] + L.t(" Item-Funde", " item pickups"));
                     }
                 };
                 paint.run();

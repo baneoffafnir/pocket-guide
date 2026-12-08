@@ -204,15 +204,19 @@ public final class GenScreen extends Screen {
         track.addView(fill, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.START));
         t.addView(track, Ui.lp(Ui.MATCH, dp(8)));
         final TextView sum = Ui.label(a, "", Ui.LABEL, Ui.FAINT), dex = Ui.label(a, "", Ui.LABEL, Ui.FAINT);
-        t.addView(sum, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(6), 0, 0));
-        t.addView(dex, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(4), 0, 0));
+        for (TextView tv : new TextView[]{sum, dex}) {   // one line each: the text shrinks (to the smallest label size) instead of wrapping
+            tv.setMaxLines(1);
+            tv.setAutoSizeTextTypeUniformWithConfiguration((int) Ui.TAG, (int) Ui.LABEL, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
+        t.addView(sum, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(6), 0, 0));
+        t.addView(dex, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, 0));
         Runnable r = new Runnable() {
             private int shown = -1;
 
             @Override public void run() {
                 String id = gm.optString("id");
                 int[] got = Progress.items(a, id, Data.get().items(id));
-                dex.setText("POKÉDEX " + Progress.caught(a, id) + "/" + Data.get().count(id) + " · ITEMS " + got[0] + "/" + got[1]);
+                dex.setText("POKÉDEX " + Progress.caught(a, id) + "/" + Data.get().count(id) + L.t(" · FUNDE ", " · PICKUPS ") + got[0] + "/" + got[1]);
                 JSONArray guide = Data.get().guide(id);
                 int total = guide.length(), done = Prefs.chapter(a, id) + 1, badges = 0;
                 if (done == shown) return;

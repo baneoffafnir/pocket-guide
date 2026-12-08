@@ -35,7 +35,7 @@ public final class GameScreen extends Screen {
 
     private void progress(long delay) {
         int[] got = Progress.items(a, game, Data.get().items(game));
-        stats.setText("POKÉDEX " + Progress.caught(a, game) + "/" + Data.get().count(game) + "  ·  ITEMS " + got[0] + "/" + got[1]);
+        stats.setText("POKÉDEX " + Progress.caught(a, game) + "/" + Data.get().count(game) + L.t("  ·  FUNDE ", "  ·  PICKUPS ") + got[0] + "/" + got[1]);
         int done = Prefs.chapter(a, game) + 1, total = Math.max(1, Data.get().guide().length());
         if (done == shownDone) return;
         shownDone = done;
