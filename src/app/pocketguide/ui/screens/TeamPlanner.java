@@ -582,6 +582,7 @@ final class TeamPlanner {
         if (guide == null || trs == null) return;
         // the last fight of a name counts (Giovanni in Red/Blue: the gym); variants in one chapter depend on the starter
         List<String> order = new ArrayList<String>();
+        java.util.Map<String, Integer> chap = new java.util.HashMap<String, Integer>();
         java.util.Map<String, List<JSONObject>> fights = new java.util.HashMap<String, List<JSONObject>>();
         for (int i = 0; i < guide.length(); i++) {
             JSONObject bs = guide.optJSONObject(i).optJSONObject("bosses");
@@ -597,34 +598,99 @@ final class TeamPlanner {
             for (java.util.Map.Entry<String, List<JSONObject>> e : here.entrySet()) {
                 order.remove(e.getKey());
                 order.add(e.getKey());
+                chap.put(e.getKey(), i);
                 fights.put(e.getKey(), e.getValue());
             }
         }
         if (order.isEmpty()) return;
-        List<View> rows = new ArrayList<View>();
-        int good = 0;
+        // Gold/Silver/Crystal: the chapters from the first Kanto gym (9 to 16) on are Kanto's, Red included
+        int kantoFrom = -1;
+        for (int i = 0; i < guide.length() && kantoFrom < 0; i++) if (guide.optJSONObject(i).optInt("gym") > 8) kantoFrom = i;
+        List<Boss> all = new ArrayList<Boss>();
+        int good = 0, firstOpen = -1, lastOpen = -1, notWell = 0;
         for (String name : order) {
-            JSONObject t = pick(fights.get(name), team);
-            int[] v = new int[1];
-            rows.add(boss(name, t, team, v));
-            if (v[0] == 2) good++;
-        }
-        box.addView(Page.section(a, L.t("Durch das Spiel", "Through the game"), Ui.GREEN));
-        box.addView(note(L.t("Gut aufgestellt gegen " + good + " von " + order.size() + " Arenaleitern, Top Vier und Champ. Gezählt sind Typen, Level und die Attacken, die bis dahin gelernt werden (ohne TMs). Tippe ein Pokémon an, um sein Level zu ändern.",
-            "Well set against " + good + " of " + order.size() + " gym leaders, Elite Four and Champion. This counts types, levels and the moves learned by level (not TMs). Tap a Pokémon to change its level.")));
-        LinearLayout card = Ui.col(a);
-        card.setBackground(Ui.panel(a));
-        card.setPadding(dp(14), dp(4), dp(14), dp(4));
-        for (int i = 0; i < rows.size(); i++) {
-            if (i > 0) {
-                View line = new View(a);
-                line.setBackgroundColor(Ui.LINE);
-                card.addView(line, Ui.lp(Ui.MATCH, Math.max(1, dp(1) / 2)));
+            int[] v = new int[2];
+            Boss b = new Boss();
+            b.view = boss(name, pick(fights.get(name), team), team, v);
+            b.kanto = kantoFrom >= 0 && chap.get(name) >= kantoFrom;
+            all.add(b);
+            if (v[1] == 3) good++;
+            else {   // the next four that are not well set are shown openly
+                if (firstOpen < 0) firstOpen = all.size() - 1;
+                if (++notWell <= 4) lastOpen = all.size() - 1;
             }
-            card.addView(rows.get(i));
         }
-        card.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
-        box.addView(card);
+        int from = firstOpen < 0 ? all.size() : firstOpen, to = firstOpen < 0 ? all.size() : lastOpen + 1;
+        box.addView(Page.section(a, L.t("Durch das Spiel", "Through the game"), Ui.GREEN));
+        box.addView(note(L.t("Gut aufgestellt gegen " + good + " von " + order.size() + " Arenaleitern, Top Vier und Champ. Gezählt sind Typen, Level und die Attacken, die bis dahin gelernt werden (ohne TMs). Die nächsten Gegner stehen offen, der Rest klappt auf.",
+            "Well set against " + good + " of " + order.size() + " gym leaders, Elite Four and Champion. This counts types, levels and the moves learned by level (not TMs). The next opponents are open, the rest folds out.")));
+        if (from > 0) box.addView(fold(L.t("Schon gut aufgestellt", "Already well set") + " (" + from + ")", all.subList(0, from), kantoFrom >= 0));
+        if (to > from) box.addView(bossList(all.subList(from, to), kantoFrom >= 0), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
+        if (to < all.size()) box.addView(fold(L.t("Später im Spiel", "Later in the game") + " (" + (all.size() - to) + ")", all.subList(to, all.size()), kantoFrom >= 0));
+        box.addView(note(L.t("Gut aufgestellt: Typen und Level sprechen für dein Team. Machbar: mindestens ein Mitglied hält stand. Später: dein Team ist noch deutlich unter dem Level des Gegners. Offen: noch Platz im Team, es fehlt ein passender Typ. Schwer: kein Mitglied hält gut stand.",
+            "Well set: types and levels favour your team. Doable: at least one member can take it. Later: your team is still well below the opponent's level. Open: free slots, a fitting type is missing. Tough: no member holds up well.")));
+    }
+
+    /** A boss's row and the region it belongs to (Gold/Silver/Crystal: Johto or Kanto). */
+    private static final class Boss { View view; boolean kanto; }
+
+    /** A key that folds a list of bosses open (closed to begin with). */
+    private View fold(String title, List<Boss> items, boolean regions) {
+        LinearLayout wrap = Ui.col(a);
+        Key head = new Key(a, Ui.KEY);
+        head.radius(12).depth(3);
+        LinearLayout h = Ui.row(a);
+        h.addView(Ui.text(a, title, 15, Ui.TEXT, Ui.BLACK), Ui.lp(0, Ui.WRAP, 1));
+        final GlyphView chev = new GlyphView(a, Glyph.NEXT, Ui.DIM);
+        h.addView(chev, Ui.margins(Ui.lp(dp(20), dp(20)), dp(10), 0, 0, 0));
+        head.addView(h, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+        head.setPadding(dp(14), dp(12), dp(12), dp(12) + dp(3));
+        wrap.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
+        final LinearLayout body = Ui.col(a);
+        body.addView(bossList(items, regions), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
+        body.setVisibility(View.GONE);
+        wrap.addView(body, Ui.lp(Ui.MATCH, Ui.WRAP));
+        head.onTap(new Runnable() { @Override public void run() { Page.fold(body, chev); } });
+        wrap.setLayoutParams(Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(8), 0, 0));
+        return wrap;
+    }
+
+    /**
+     * Boss rows in one card with hairlines (portrait) or one card each in two columns (landscape); with regions, a
+     * Johto or Kanto label wherever the region changes.
+     */
+    private View bossList(List<Boss> items, boolean regions) {
+        LinearLayout out = Ui.col(a);
+        int i = 0;
+        while (i < items.size()) {
+            int j = i;
+            while (j < items.size() && items.get(j).kanto == items.get(i).kanto) j++;
+            if (regions) out.addView(Ui.label(a, items.get(i).kanto ? "KANTO" : "JOHTO", Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(2), out.getChildCount() == 0 ? 0 : dp(14), 0, dp(6)));
+            List<View> cards = new ArrayList<View>();
+            LinearLayout one = Ui.col(a);
+            one.setBackground(Ui.panel(a));
+            one.setPadding(dp(14), dp(4), dp(14), dp(4));
+            for (int k = i; k < j; k++) {
+                if (Ui.land(a)) {
+                    LinearLayout c = Ui.col(a);
+                    c.setBackground(Ui.panel(a));
+                    c.setPadding(dp(14), dp(4), dp(14), dp(4));
+                    c.addView(items.get(k).view);
+                    cards.add(c);
+                    continue;
+                }
+                if (k > i) {
+                    View line = new View(a);
+                    line.setBackgroundColor(Ui.LINE);
+                    one.addView(line, Ui.lp(Ui.MATCH, Math.max(1, dp(1) / 2)));
+                }
+                one.addView(items.get(k).view);
+            }
+            if (Ui.land(a)) Page.cards(a, out, cards, 8);
+            else out.addView(one, Ui.lp(Ui.MATCH, Ui.WRAP));
+            i = j;
+        }
+        return out;
     }
 
     /** Starter lines: Bulbasaur, Charmander, Squirtle, then Chikorita, Cyndaquil, Totodile. */
@@ -655,9 +721,10 @@ final class TeamPlanner {
      * One boss: name, level and size of the team, a verdict and the members that fare best. Per boss Pokémon a member
      * has the edge or not by types and levels ({@link #edge}); it fares well with the edge on at least half of them and
      * the foe's edge on fewer than half, it holds with the foe's edge on fewer than half. {@code verdict[0]}: 2 well
-     * set, 1 doable, 0 neither (too early when the team is far below the boss's level, open with free slots, else tough).
+     * set, 1 doable, 0 neither; {@code verdict[1]} adds later (the team is far below the boss's level), open (free slots) and tough.
+     * A member counts only within 6 (leads) or 12 (holds) levels of the boss's top level.
      */
-    private View boss(String name, JSONObject t, List<Integer> team, int[] verdict) {
+    private View boss(String name, JSONObject t, List<Integer> team, int[] verdict) {   // verdict[1]: 3 well set, 2 doable, 1 open, 0 tough, -1 later
         Data d = Data.get();
         JSONArray bt = t.optJSONArray("team");
         int n = bt == null ? 0 : bt.length(), lv = 0;
@@ -682,14 +749,15 @@ final class TeamPlanner {
                 if (s >= 2) good++;
                 if (s <= 0.5) bad++;
             }
-            if (bad * 2 < n) {
+            // types alone do not make a fight: a member far below the boss's level neither holds nor leads
+            if (bad * 2 < n && mlv >= lv - 12) {
                 hold.add(no);
-                if (good * 2 >= n) strong.add(no);
+                if (good * 2 >= n && mlv >= lv - 6) strong.add(no);
             }
         }
         verdict[0] = !strong.isEmpty() ? 2 : !hold.isEmpty() ? 1 : 0;
         // the team is still far below the boss: not a matter of types yet
-        boolean early = verdict[0] == 0 && best < lv - 3;
+        boolean early = verdict[0] == 0 && best < lv - 5;
         LinearLayout r = Ui.col(a);
         r.setPadding(0, dp(10), 0, dp(10));
         LinearLayout top = Ui.row(a);
@@ -700,16 +768,17 @@ final class TeamPlanner {
         top.addView(tx, Ui.lp(0, Ui.WRAP, 1));
         // nobody fares well yet: with free slots that is still open, not tough
         boolean open = verdict[0] == 0 && !early && team.size() < Team.MAX;
+        verdict[1] = verdict[0] == 2 ? 3 : verdict[0] == 1 ? 2 : early ? -1 : open ? 1 : 0;
         int c = verdict[0] == 2 ? Ui.GREEN : verdict[0] == 1 ? Ui.GOLD : open || early ? Ui.KEY : TypeWheel.WEAK;
         TextView chip = Ui.label(a, verdict[0] == 2 ? L.t("GUT AUFGESTELLT", "WELL SET") : verdict[0] == 1 ? L.t("MACHBAR", "DOABLE")
-            : early ? L.t("NOCH ZU FRÜH", "TOO EARLY") : open ? L.t("OFFEN", "OPEN") : L.t("SCHWER", "TOUGH"), Ui.TAG, Ui.ink(c));
+            : early ? L.t("SPÄTER", "LATER") : open ? L.t("OFFEN", "OPEN") : L.t("SCHWER", "TOUGH"), Ui.TAG, Ui.ink(c));
         chip.setPadding(dp(8), dp(5), dp(8), dp(5));
         chip.setBackground(Ui.round(c, dp(6)));
         top.addView(chip);
         r.addView(top);
         List<Integer> show = verdict[0] == 2 ? strong : hold;
         String helps = either(helpers(bt, team));
-        String lead = verdict[0] == 2 ? L.t("Am besten: ", "Best: ") : verdict[0] == 1 ? L.t("Halten gut mit: ", "Hold well: ")
+        String lead = verdict[0] == 2 ? L.t("Am besten: ", "Best: ") : verdict[0] == 1 ? L.t("Hält stand: ", "Can take it: ")
             : early ? L.t("Trainiere bis etwa Lv. " + lv, "Train up to about Lv. " + lv)
                 + (helps.isEmpty() ? "." : L.t(", am besten hilft ein Pokémon vom Typ " + helps + ".", "; a Pokémon of type " + helps + " helps most."))
             : helps.isEmpty() ? L.t("Level und Heilitems helfen hier.", "Levels and healing items help here.")
