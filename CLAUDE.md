@@ -85,7 +85,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - `ui/kit`: `Key` (buttons), `Glyph` (vector icons; DEX/GUIDE/MAP/BATTLE/HOME/BACK are filled Pokémon-style icons,
   HOME is a red-white Poké Ball), `Cartridge` (`aspect()` for covers, `labelInsets`; `gba(true)` draws a GBA module; `squareLabel()` sizes the cart so the square box art shows whole), `Lens`, `Disc` (TM/HM), `Grid` (display
   background), `PanView` (walkthrough maps), `WorldView` (region map), `TypeWheel` (type mind map), `Sheet` (bottom
-  sheet; swipe down to close), `BadgeView` (gym badges as emblems: n 1-8 Kanto, 9-16 Johto, via `GuideScreen.badge(a, n, have)`),
+  sheet; swipe down to close; moves up over the keyboard and closes it), `BadgeView` (gym badges as emblems: n 1-8 Kanto, 9-16 Johto, via `GuideScreen.badge(a, n, have)`),
   `TypeTag`, `Flow` (wrapping row), `Ui` (`Ui.field()` is the search field background).
 - Window insets: only a changed display cutout may rebuild the shell (`layoutFrame()`); the keyboard changes the
   insets too, and rebuilding takes the focused text field out of the window (typing goes nowhere).
@@ -100,7 +100,8 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   (`Data.itemDiffers`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
-  matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Counters for one Pokémon are a sheet from the entry's "Konter" key.
+  matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Keys Types/Team on top (L1/R1): Team is
+  `TeamPlanner` (six slots per game in `data/Team`, picker sheet with search, defence matrix, own-type offence, suggestions); entries have a team key. Counters for one Pokémon are a sheet from the entry's "Konter" key.
 - `Buddy`: an official Pokémon picture that drops in, hops, cries and sparkles (only the view moves). Used for the
   type's Pokémon in `BattleScreen` and the edition mascots on the adventure cards in `GenScreen`.
 - `Page` holds shared building blocks: `Page(c, tint)` scroll page, `reveal()` (tiles below the fold slide in on

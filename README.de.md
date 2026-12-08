@@ -36,6 +36,7 @@
 - **Gold, Silber und Kristall:** Johto ist da, mit Pokédex und Items aller drei Editionen: 251 Pokémon mit Fundorten nach Tageszeit, Kopfnuss-Bäumen, Schwärmen und Käferturnier, dazu 192 Items mit allen Fundorten und der Kampf-Helfer mit Stahl und Unlicht. Musik und Rufe kommen aus einem Nachbau der Gen-2-Soundengine, die Einträge zeigen die Original-Sprites von Gold, Silber und Kristall in Farbe. Die Lösung führt in 37 Kapiteln von Neuborkia über Kanto bis zum Silberberg, mit den Unterschieden der drei Editionen, allen 16 Orden und den Karten in ihren originalen Game-Boy-Color-Farben. Die Regionskarte zeigt Johto und Kanto als eine Welt, verbunden am Tor zur Siegesstraße wie im Spiel, mit allen Städten, Routen und Dungeons, und findet, wo ein Pokémon lebt.
 - **Querformat:** Gedreht nutzt jede Seite die Breite. Einträge zeigen links das Bild und rechts die Infos, der Kampf-Helfer das Typ-Rad neben den Stärken. Regionen, Kapitel und Abenteuer stehen in zwei Spalten, alle Module einer Region in einer Reihe. Beim Drehen bleibt die Seite offen, wo sie war.
 - **Fortschritt pro Edition:** Markiere Pokémon als gesehen oder gefangen und hake jedes Item ab, das du eingesammelt hast, im Item-Eintrag oder direkt im Kapitel. Das Pokédex-Rad zeigt Markierungen und filtert nach Fortschritt, Spielseite und Abenteuer zählen mit. In den Einstellungen lässt sich jede Edition neu starten.
+- **Teamplaner:** Der Kampf-Helfer plant pro Edition ein Team aus sechs Pokémon. Eine Matrix zeigt, wie hart jeder Typ jedes Mitglied trifft, markiert die gefährlichen Typen und nennt Typen, die helfen würden; darunter, welche Typen das Team mit seinen eigenen Typen hart trifft und welche Lücken bleiben. Einträge nehmen ein Pokémon mit einem Tipp ins Team.
 - **Speicher:** Die Einstellungen zeigen, was die App auf dem Gerät ablegt, nach Teilen mit ihrer Größe, und löschen Bilder, Cover oder gezeichnete Karten oder laden die Spielarchive neu.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
@@ -60,7 +61,7 @@
 | 🔀 **Unterschiede** | Was jede Edition besonders macht, als kurze FAQ. |
 | 🗺️ **Komplettlösung** | Kapitel für Kapitel, mit Originalkarten, Trainern und Items. |
 | 🧭 **Regionskarte** | Kanto zum Zoomen, von der Übersicht bis zur Originalkarte; Fundorte jedes Pokémon. |
-| ⚔️ **Kampf-Helfer** | Typen-Mindmap für jede Ära, Konter für jedes Pokémon. |
+| ⚔️ **Kampf-Helfer** | Typen-Mindmap für jede Ära, Konter für jedes Pokémon, ein Teamplaner. |
 | 🔊 **Original-Sound** | Musik, Effekte und Rufe aus nachgebauten Soundengines von GB, GBC und GBA. |
 | 🌍 **Englisch und Deutsch** | Umschaltbar in den Einstellungen, samt aller Namen. |
 | 🕹️ **Controller** | Für Handhelds gemacht: A, B, Start, L/R und Querformat. |

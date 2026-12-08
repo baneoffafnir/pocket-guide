@@ -35,6 +35,7 @@
 - **Gold, Silver and Crystal:** Johto is here with the Pokédex and items of all three editions: 251 Pokémon with places by time of day, Headbutt trees, swarms and the Bug-Catching Contest, 192 items with every place to get them, and the battle helper with Steel and Dark. Music and cries come from a recreated Gen 2 sound engine, and entries show the original Gold, Silver and Crystal sprites in colour. The walkthrough leads in 37 chapters from New Bark Town through Kanto to Mt. Silver, with the differences between the three editions, all 16 badges and the maps in their original Game Boy Color colours. The region map shows Johto and Kanto as one world, joined at the Victory Road gate as in the game, with every town, route and dungeon, and finds where a Pokémon lives.
 - **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
 - **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
+- **Team planner:** the battle helper plans a team of six for each edition. A matrix shows how hard every type hits each member, marks the dangerous types and names the types that would help; below, which types the team's own types hit hard and which gaps remain. Entries add a Pokémon with one tap.
 - **Storage:** Settings show what the app keeps on the device, part by part with its size, and delete pictures, box art or rendered maps, or load the game archives again.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
@@ -59,7 +60,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 | 🔀 **Differences** | What sets each edition apart, as a short FAQ. |
 | 🗺️ **Walkthrough** | Chapter by chapter, with the original maps, trainers and items. |
 | 🧭 **Region map** | Zoomable Kanto from overview to original map; find any Pokémon's spots. |
-| ⚔️ **Battle helper** | Type mind map for every era, counters for any Pokémon. |
+| ⚔️ **Battle helper** | Type mind map for every era, counters for any Pokémon, a team planner. |
 | 🔊 **Original sound** | Music, effects and cries from recreated GB, GBC and GBA sound engines. |
 | 🌍 **English and German** | Switch in Settings, names included. |
 | 🕹️ **Controllers** | Made for handhelds: A, B, Start, L/R and a landscape layout. |
