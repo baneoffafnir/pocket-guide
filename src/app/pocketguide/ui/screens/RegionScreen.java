@@ -370,8 +370,12 @@ public final class RegionScreen extends Screen {
         }
         float labels = Math.max(0, Math.min(1, 1.6f - block / 14f));   // town names fade out once the town map is readable
         taken.clear();
+        int pills = 0;   // the town labels come first (they claim their space), then the dots and routes around them
+        for (int phase = 0; phase < 2; phase++) {
+        if (phase == 1) pills = taken.size();
         for (int i = 0; i < places.length(); i++) {
             JSONObject pl = places.optJSONObject(i);
+            if ("city".equals(pl.optString("kind")) != (phase == 0)) continue;
             float[] w = where(pl);
             pt[0] = w[0];
             pt[1] = w[1];
@@ -403,6 +407,7 @@ public final class RegionScreen extends Screen {
                 if (nest) al = 1;
                 if (al <= 0.02f) continue;
                 String n = pl.optString("name").replaceAll("[^0-9]", "");
+                if (!nest && underPill(pt[0], pt[1], 11 * dens, pills)) continue;
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(Ui.alpha(nest ? 0xFFFF3B5C : 0xFFFFFFFF, al * 0.95f));
                 c.drawCircle(pt[0], pt[1], 11 * dens, p);
@@ -414,9 +419,10 @@ public final class RegionScreen extends Screen {
             } else {
                 float al = Math.max(nest ? 1 : 0, Math.min(1, (block - 1.6f) / 2f)) * Math.max(labels, nest ? 1 : 0.6f);
                 if (al <= 0.02f) continue;
+                float mr = (block > 3.5f || nest ? 8 : 5.5f) * dens;
+                if (!nest && underPill(pt[0], pt[1], mr + dens, pills)) continue;   // a dot never sits on a town's name
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(Ui.alpha(0x33000000, al));
-                float mr = (block > 3.5f || nest ? 8 : 5.5f) * dens;
                 c.drawCircle(pt[0], pt[1] + 1.5f * dens, mr + 0.5f * dens, p);
                 p.setColor(Ui.alpha(nest ? 0xFFFF3B5C : 0xFF7A5BD6, al));
                 c.drawCircle(pt[0], pt[1], mr, p);
@@ -439,6 +445,16 @@ public final class RegionScreen extends Screen {
                 }
             }
         }
+        }
+    }
+
+    /** Whether a dot of this radius at (x, y) would sit on one of the first n labels (the town names). */
+    private boolean underPill(float x, float y, float rad, int n) {
+        for (int i = 0; i < n; i++) {
+            RectF o = taken.get(i);
+            if (x + rad > o.left && x - rad < o.right && y + rad > o.top && y - rad < o.bottom) return true;
+        }
+        return false;
     }
 
     /** A town label: a white pill with the name, and the gym's badge color and number when it has one. */
