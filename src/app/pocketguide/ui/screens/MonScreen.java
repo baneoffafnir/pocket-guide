@@ -329,8 +329,8 @@ public final class MonScreen extends Screen {
                 int c = st == Progress.CAUGHT ? Ui.SHELL : st == Progress.SEEN ? 0xFFCFE0FF : Ui.KEY;
                 k.setColor(c);
                 l.removeAllViews();
-                l.addView(new GlyphView(a, st == Progress.SEEN ? Glyph.SEARCH : Glyph.BALL, Ui.ink(c)), Ui.lp(dp(18), dp(18)));
-                String s = st == Progress.CAUGHT ? L.t("Gefangen", "Caught") : st == Progress.SEEN ? L.t("Gesehen", "Seen") : L.t("Nicht gesehen", "Not seen");
+                l.addView(new GlyphView(a, st == Progress.CAUGHT ? Glyph.CHECK : st == Progress.SEEN ? Glyph.SEARCH : Glyph.ZOOM, Ui.ink(c)), Ui.lp(dp(18), dp(18)));
+                String s = st == Progress.CAUGHT ? L.t("Gefangen", "Caught") : st == Progress.SEEN ? L.t("Gesehen", "Seen") : L.t("Als gesehen markieren", "Mark as seen");   // an action while nothing is ticked yet
                 l.addView(Ui.text(a, s, 14, Ui.ink(c), Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
             }
         };
@@ -364,7 +364,7 @@ public final class MonScreen extends Screen {
                 k.setColor(c);
                 k.selected(in);
                 l.removeAllViews();
-                l.addView(new GlyphView(a, in ? Glyph.CHECK : Glyph.BATTLE, Ui.ink(c)), Ui.lp(dp(18), dp(18)));
+                l.addView(new GlyphView(a, Glyph.BALL, Ui.ink(c)), Ui.lp(dp(18), dp(18)));   // the same ball as the Team tab in the battle helper
                 if (!iconOnly) l.addView(Ui.text(a, in ? L.t("Im Team", "In the team") : L.t("Ins Team", "Add to team"), 14, Ui.ink(c), Ui.BLACK), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), dp(8), 0, 0, 0));
             }
         };
@@ -378,7 +378,7 @@ public final class MonScreen extends Screen {
                 } else if (app.pocketguide.data.Team.add(a, game, no)) {
                     Sound.get().sfx("SFX_Get_Item1_1");
                     a.pulse();
-                    if (iconOnly) a.toast(L.t("Ins Team aufgenommen", "Added to the team"));
+                    a.toast(L.t("Im Team · siehe Kampf → Team", "Added to your team · see Battle → Team"));
                 } else {
                     Sound.get().sfx("SFX_Denied_1");
                     a.toast(L.t("Das Team ist voll (sechs Pokémon)", "The team is full (six Pokémon)"));
