@@ -241,14 +241,17 @@ final class TeamPlanner {
     }
 
     /**
-     * Under the stepper in a member's sheet: past its evolution level, a note that it would have evolved (and how to stop
-     * that in the game) and a key per evolution that puts the evolved Pokémon in its slot at the same level.
-     * A tap right after a level key does nothing (stray tap), and the evolution can be undone.
+     * Under the stepper in a member's sheet, for every Pokémon with a level evolution: from which level it evolves into
+     * what (and how it stays: cancelled with B, an Everstone) and a key per evolution that puts the evolved Pokémon in
+     * its slot at the same level. The block is the same at every level (the keys only wake up from the evolution level),
+     * so the sheet keeps its height and the stepper never moves. A tap right after a level key does nothing (stray tap),
+     * and the evolution can be undone.
      */
     private void evolution(LinearLayout box, final int slot, final int no) {
         box.removeAllViews();
         Data d = Data.get();
-        List<JSONObject> evs = evolvesBy(no, Team.level(a, game, no));
+        int lv = Team.level(a, game, no);
+        List<JSONObject> evs = evolvesBy(no, MAX_LV);
         if (evs.isEmpty()) return;
         StringBuilder t = new StringBuilder(d.name(no)).append(L.t(" entwickelt sich ab Lv. ", " evolves from Lv. ")).append(evs.get(0).optInt("lv"));
         for (int i = 0; i < evs.size(); i++) {
@@ -258,13 +261,16 @@ final class TeamPlanner {
             if (!c.isEmpty()) t.append(" (").append(c.contains(">") ? L.t("Angriff höher als Verteidigung", "Attack higher than Defense")
                 : c.contains("<") ? L.t("Angriff niedriger als Verteidigung", "Attack lower than Defense") : L.t("beide gleich", "both equal")).append(')');
         }
-        t.append(". ").append(L.t("Ist es im Spiel noch ", "Is it still ")).append(d.name(no)).append(L.t(", wurde die Entwicklung mit der B-Taste abgebrochen", "? Then the evolution was cancelled with the B button"))
+        t.append(". ").append(L.t("Ist es darüber noch ", "Still ")).append(d.name(no)).append(L.t(", wurde die Entwicklung mit der B-Taste abgebrochen", " above it? Then the evolution was cancelled with the B button"))
             .append(d.gen(game) >= 2 ? L.t(" oder es trägt einen Ewigstein.", " or it holds an Everstone.") : ".");
         TextView tv = Ui.text(a, t.toString(), 14, Ui.DIM, Ui.REGULAR);
         box.addView(tv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
         for (final JSONObject e : evs) {
             final int to = e.optInt("to");
-            Key k = Key.glyph(a, Glyph.NEXT, L.t("Zu ", "Evolve into ") + d.name(to) + L.t(" entwickeln", ""), Ui.GREEN, false, new Runnable() {
+            boolean ready = lv >= e.optInt("lv");
+            String label = ready ? L.t("Zu ", "Evolve into ") + d.name(to) + L.t(" entwickeln", "")
+                : d.name(to) + L.t(" ab Lv. ", " from Lv. ") + e.optInt("lv");
+            Key k = Key.glyph(a, Glyph.NEXT, label, ready ? Ui.GREEN : Ui.KEY, false, new Runnable() {
                 @Override public void run() {
                     if (android.os.SystemClock.uptimeMillis() - lastStep < 900) return;   // still counting levels: a stray tap
                     if (Team.has(a, game, to)) {   // one of each in the team
@@ -281,11 +287,14 @@ final class TeamPlanner {
                 }
             });
             k.sound(null);
+            if (!ready) k.setEnabled(false);
             box.addView(k, Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
         }
         View gap = new View(a);
         box.addView(gap, Ui.lp(1, dp(6)));
     }
+
+    private static final int MAX_LV = 100;
 
     private void setLevel(int no, int lv, TextView v, Runnable changed, boolean refill) {
         Team.level(a, game, no, lv);
@@ -546,8 +555,7 @@ final class TeamPlanner {
         b.append(L.t("Trifft ", "Hits ")).append(an.hit.size()).append(L.t(" von ", " of ")).append(n).append(L.t(" Typen sehr effektiv", " types super effectively"));
         b.append(" · ").append(L.t("widersteht ", "resists ")).append(an.resisted).append(L.t(" Typen", " types"));
         if (an.immune > 0) b.append(" · ").append(an.immune).append(an.immune == 1 ? L.t(" Immunität", " immunity") : L.t(" Immunitäten", " immunities"));
-        if (few && p > 0) b.append(" · ").append(p == 1 ? L.t("1 Schwachstelle", "1 weak spot") : p + L.t(" Schwachstellen", " weak spots"));
-        else if (!few && free > 0) b.append(" · ").append(free == 1 ? L.t("1 Platz frei", "1 slot free") : free + L.t(" Plätze frei", " slots free"));
+        if (!few && free > 0) b.append(" · ").append(free == 1 ? L.t("1 Platz frei", "1 slot free") : free + L.t(" Plätze frei", " slots free"));
         c.addView(Ui.text(a, b.toString(), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(4), 0, 0));
         // members far below the team's best level
         int top = 0;

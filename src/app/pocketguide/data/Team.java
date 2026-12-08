@@ -90,8 +90,11 @@ public final class Team {
 
     public static void level(Context c, String game, int no, int lv) {
         java.util.Map<Integer, Integer> m = levels(c, game);
+        List<Integer> t = get(c, game);
+        int dflt = defaultLevel(c, game, t);
+        for (int n : t) if (!m.containsKey(n)) m.put(n, dflt);   // members without a level keep the one they show now
         m.put(no, Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, lv)));
-        m.keySet().retainAll(new java.util.HashSet<Integer>(get(c, game)));   // levels of Pokémon no longer in the team go
+        m.keySet().retainAll(new java.util.HashSet<Integer>(t));   // levels of Pokémon no longer in the team go
         StringBuilder sb = new StringBuilder();
         for (java.util.Map.Entry<Integer, Integer> e : m.entrySet()) sb.append(sb.length() == 0 ? "" : ",").append(e.getKey()).append(':').append(e.getValue());
         Prefs.of(c).edit().putString("teamlv_" + game, sb.toString()).apply();
