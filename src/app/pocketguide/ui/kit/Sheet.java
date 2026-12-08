@@ -40,13 +40,30 @@ public final class Sheet {
         lp.bottomMargin = -Ui.dp(a, 18);
         lp.topMargin = Ui.dp(a, 60);
         dim.addView(card, lp);
+        // the app runs full screen, so the keyboard does not shrink the window: the sheet moves up over it itself
+        // (a search field in the sheet would otherwise sit under the keyboard)
+        dim.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                int ime = in.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                int[] at = new int[2];
+                v.getLocationInWindow(at);
+                int below = v.getRootView().getHeight() - (at[1] + v.getHeight());
+                int pad = Math.max(0, ime - below);
+                if (pad != v.getPaddingBottom()) v.setPadding(0, 0, 0, pad);
+                return in;
+            }
+        });
         a.stack.addView(dim);
+        dim.requestApplyInsets();
         dim.setAlpha(0f);
         dim.animate().alpha(1f).setDuration(Ui.ms(180)).start();
         card.setTranslationY(Ui.dp(a, 400));
         card.animate().translationY(0).setDuration(Ui.ms(340)).setInterpolator(Ui.DECEL).start();
         final Runnable close = new Runnable() {
             @Override public void run() {
+                // a search field in the sheet may have opened the keyboard: it goes with the sheet
+                android.view.WindowInsetsController ic = a.getWindow().getInsetsController();
+                if (ic != null) ic.hide(android.view.WindowInsets.Type.ime());
                 card.animate().translationY(card.getHeight()).setDuration(Ui.ms(220)).setInterpolator(Ui.ACCEL).start();
                 dim.animate().alpha(0f).setDuration(Ui.ms(240)).withEndAction(new Runnable() { @Override public void run() { a.stack.removeView(dim); } }).start();
                 a.sheetClose = null;
