@@ -32,7 +32,8 @@ import org.json.JSONObject;
 
 /**
  * An entry of the national Pokédex: the Pokémon across all editions. Picture, types and a Pokédex text, then one key
- * per edition that says how you get it there (where it lives, evolve, egg, trade, event) and opens that edition's
+ * per edition that says how you get it there (where it lives, evolve, egg, trade, event). Where it lives, the key shows
+ * the places on the edition's map and a small key beside it opens the edition's entry; otherwise the key opens the
  * entry. Swipe or L1/R1 for the next one.
  */
 public final class NationalScreen extends Screen {
@@ -215,27 +216,52 @@ public final class NationalScreen extends Screen {
             LinearLayout t = Ui.col(a);
             t.addView(Ui.text(a, how[0], 15, known ? Ui.TEXT : Ui.FAINT, Ui.BLACK));
             if (how[1] != null) t.addView(Ui.body(a, how[1]), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, 0));
-            row.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(12), 0, dp(6), 0));
             if (!known) {   // Red, Blue and Yellow have no Gold/Silver Pokémon: nothing to open
+                row.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(12), 0, dp(6), 0));
                 row.setPadding(dp(6), dp(8), dp(6), dp(8));
                 c.addView(row, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
                 continue;
             }
+            // the edition's chip and the marks on top, how to get it below at full width
+            row.addView(new View(a), Ui.lp(0, 1, 1));
             int st = Progress.mon(a, g, no);
             if (st != Progress.NONE) row.addView(new GlyphView(a, Glyph.BALL, st == Progress.CAUGHT ? Ui.SHELL : Ui.FAINT), Ui.margins(Ui.lp(dp(16), dp(16)), 0, 0, dp(6), 0));
-            row.addView(new GlyphView(a, Glyph.NEXT, Ui.FAINT), Ui.lp(dp(16), dp(16)));
+            // places: the key shows them on the edition's map; the small key beside it opens the edition's entry
+            JSONArray loc = m.optJSONObject("loc") == null ? null : m.optJSONObject("loc").optJSONArray(g);
+            final boolean places = loc != null && loc.length() > 0;
+            row.addView(new GlyphView(a, places ? Glyph.MAP : Glyph.NEXT, Ui.FAINT), Ui.lp(dp(places ? 20 : 16), dp(places ? 20 : 16)));
             Key k = new Key(a, Ui.KEY);
             k.radius(12).depth(4);
             k.setPadding(dp(8), dp(8), dp(10), dp(8) + dp(4));
-            k.addView(row, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
-            k.setContentDescription(gm.optString("short") + ": " + how[0] + (how[1] == null ? "" : ", " + how[1]));
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout body = Ui.col(a);
+            body.addView(row, Ui.lp(Ui.MATCH, Ui.WRAP));
+            body.addView(t, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), dp(2), dp(8), 0, 0));
+            k.addView(body, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
+            k.setContentDescription(gm.optString("short") + ": " + how[0] + (how[1] == null ? "" : ", " + how[1])
+                + (places ? L.t(", auf der Karte zeigen", ", show on the map") : ""));
             k.onTap(new Runnable() {
                 @Override public void run() {
-                    Data.get().use(g);   // the entry and its order belong to the edition's pack
+                    Data.get().use(g);   // the map, the entry and its order belong to the edition's pack
+                    if (places) a.push(new RegionScreen(g, no), MainActivity.Anim.SLIDE);
+                    else MonScreen.open(a, g, no, sprite, null);
+                }
+            });
+            if (!places) {
+                c.addView(k, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
+                continue;
+            }
+            LinearLayout line = Ui.row(a);
+            line.addView(k, Ui.lp(0, Ui.WRAP, 1));
+            Key entry = Key.glyph(a, Glyph.DEX, null, Ui.KEY, false, new Runnable() {
+                @Override public void run() {
+                    Data.get().use(g);
                     MonScreen.open(a, g, no, sprite, null);
                 }
             });
-            c.addView(k, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
+            entry.setContentDescription(L.t("Pokédex-Eintrag in ", "Pokédex entry in ") + gm.optString("short"));
+            line.addView(entry, Ui.margins(Ui.lp(dp(52), Ui.MATCH), dp(6), 0, 0, 0));
+            c.addView(line, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(6)));
         }
     }
 

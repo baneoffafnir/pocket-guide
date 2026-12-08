@@ -86,6 +86,9 @@ final class TeamPlanner {
         n.setSingleLine(true);
         n.setGravity(Gravity.CENTER);
         c.addView(n, Ui.lp(Ui.MATCH, Ui.WRAP));
+        TextView lv = Ui.label(a, "LV. " + Team.level(a, game, no), Ui.TAG, Ui.HI);
+        lv.setGravity(Gravity.CENTER);
+        c.addView(lv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(2), 0, 0));
         LinearLayout ts = Ui.row(a);
         ts.setGravity(Gravity.CENTER);
         JSONArray t = d.monTypes(no);
@@ -136,6 +139,8 @@ final class TeamPlanner {
         JSONArray t = Data.get().monTypes(no);
         for (int k = 0; k < t.length(); k++) ts.addView(TypeTag.of(a, t.optString(k), true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(6), 0));
         s.addView(ts, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
+        s.addView(Ui.label(a, L.t("LEVEL", "LEVEL"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(8)));
+        s.addView(levelRow(no), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(14)));
         s.addView(Key.glyph(a, Glyph.DEX, L.t("Pokédex-Eintrag", "Pokédex entry"), Ui.KEY, false, new Runnable() {
             @Override public void run() { close(); MonScreen.open(a, game, no, pic, null); }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
@@ -149,6 +154,28 @@ final class TeamPlanner {
     }
 
     private void close() { if (a.sheetClose != null) a.sheetClose.run(); }
+
+    /** −5, −1, the level, +1, +5: the planner below updates with every step. */
+    private View levelRow(final int no) {
+        LinearLayout r = Ui.row(a);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView v = Ui.text(a, "Lv. " + Team.level(a, game, no), 22, Ui.TEXT, Ui.BLACK);
+        v.setGravity(Gravity.CENTER);
+        int[] steps = {-5, -1, 0, 1, 5};
+        for (final int st : steps) {
+            if (st == 0) { r.addView(v, Ui.lp(0, Ui.WRAP, 1.6f)); continue; }
+            Key k = Key.text(a, (st > 0 ? "+" : "−") + Math.abs(st), Ui.KEY, new Runnable() {
+                @Override public void run() {
+                    Team.level(a, game, no, Team.level(a, game, no) + st);
+                    v.setText("Lv. " + Team.level(a, game, no));
+                    fill();
+                }
+            });
+            k.setContentDescription(L.t("Level ", "Level ") + (st > 0 ? "+" : "−") + Math.abs(st));
+            r.addView(k, Ui.margins(Ui.lp(0, dp(52), 1), dp(3), 0, dp(3), 0));
+        }
+        return r;
+    }
 
     /** Picks a Pokémon of this edition for a slot: a search field and the Pokémon as tiles; a tap puts it in. */
     private void pick(final int slot) {
@@ -339,8 +366,8 @@ final class TeamPlanner {
             if (v[0] == 2) good++;
         }
         box.addView(Page.section(a, L.t("Durch das Spiel", "Through the game"), Ui.GREEN));
-        box.addView(note(L.t("Gut aufgestellt gegen " + good + " von " + order.size() + " Arenaleitern, Top Vier und Champ. Gezählt sind Typen und Attacken der Gegner, nicht die Level.",
-            "Well set against " + good + " of " + order.size() + " gym leaders, Elite Four and Champion. This counts the opponents' types and moves, not levels.")));
+        box.addView(note(L.t("Gut aufgestellt gegen " + good + " von " + order.size() + " Arenaleitern, Top Vier und Champ. Gezählt sind Typen, Level und die Attacken, die bis dahin gelernt werden (ohne TMs). Tippe ein Pokémon an, um sein Level zu ändern.",
+            "Well set against " + good + " of " + order.size() + " gym leaders, Elite Four and Champion. This counts types, levels and the moves learned by level (not TMs). Tap a Pokémon to change its level.")));
         LinearLayout card = Ui.col(a);
         card.setBackground(Ui.panel(a));
         card.setPadding(dp(14), dp(4), dp(14), dp(4));
@@ -381,9 +408,10 @@ final class TeamPlanner {
     }
 
     /**
-     * One boss: name, level and size of the team, a verdict and the members that fare best. A member fares well when
-     * its own types hit at least half of the boss's Pokémon super effectively and fewer than half can hit it hard; it
-     * holds when fewer than half can hit it hard. {@code verdict[0]}: 2 well set, 1 doable, 0 tough.
+     * One boss: name, level and size of the team, a verdict and the members that fare best. Per boss Pokémon a member
+     * has the edge or not by types and levels ({@link #edge}); it fares well with the edge on at least half of them and
+     * the foe's edge on fewer than half, it holds with the foe's edge on fewer than half. {@code verdict[0]}: 2 well
+     * set, 1 doable, 0 neither (too early when the team is far below the boss's level, open with free slots, else tough).
      */
     private View boss(String name, JSONObject t, List<Integer> team, int[] verdict) {
         Data d = Data.get();
@@ -391,20 +419,24 @@ final class TeamPlanner {
         int n = bt == null ? 0 : bt.length(), lv = 0;
         List<Integer> strong = new ArrayList<Integer>(), hold = new ArrayList<Integer>();
         for (int i = 0; i < n; i++) lv = Math.max(lv, bt.optJSONArray(i).optInt(1));
+        int best = 0;
+        for (int no : team) best = Math.max(best, Team.level(a, game, no));
         for (int no : team) {
             JSONArray mine = d.monTypes(no);
-            int good = 0, bad = 0;
+            int good = 0, bad = 0, mlv = Team.level(a, game, no);
+            java.util.Map<String, Double> moves = moveTypes(no, mlv);
             for (int i = 0; i < n; i++) {
                 JSONArray e = bt.optJSONArray(i);
                 JSONObject foe = d.mon(e.optInt(0));
                 if (foe == null) continue;
                 JSONArray ft = foe.optJSONArray("types");
-                double off = 0;
-                for (int k = 0; k < mine.length(); k++) off = Math.max(off, d.eff(era, mine.optString(k), ft));
+                double off = 0;   // the best of its moves; same-type moves hit 1.5 times as hard
+                for (java.util.Map.Entry<String, Double> mv : moves.entrySet()) off = Math.max(off, d.eff(era, mv.getKey(), ft) * mv.getValue() / 1.5);
                 double def = 0;
                 for (String at : attacks(e, ft)) def = Math.max(def, d.eff(era, at, mine));
-                if (off > 1) good++;
-                if (def > 1) bad++;
+                double s = edge(off, def, mlv, e.optInt(1));
+                if (s >= 2) good++;
+                if (s <= 0.5) bad++;
             }
             if (bad * 2 < n) {
                 hold.add(no);
@@ -412,6 +444,8 @@ final class TeamPlanner {
             }
         }
         verdict[0] = !strong.isEmpty() ? 2 : !hold.isEmpty() ? 1 : 0;
+        // the team is still far below the boss: not a matter of types yet
+        boolean early = verdict[0] == 0 && best < lv - 3;
         LinearLayout r = Ui.col(a);
         r.setPadding(0, dp(10), 0, dp(10));
         LinearLayout top = Ui.row(a);
@@ -421,10 +455,10 @@ final class TeamPlanner {
         tx.addView(Ui.text(a, "Lv. " + lv + "  ·  " + n + " Pokémon", 12, Ui.DIM, Ui.MEDIUM));
         top.addView(tx, Ui.lp(0, Ui.WRAP, 1));
         // nobody fares well yet: with free slots that is still open, not tough
-        boolean open = verdict[0] == 0 && team.size() < Team.MAX;
-        int c = verdict[0] == 2 ? Ui.GREEN : verdict[0] == 1 ? Ui.GOLD : open ? Ui.KEY : TypeWheel.WEAK;
+        boolean open = verdict[0] == 0 && !early && team.size() < Team.MAX;
+        int c = verdict[0] == 2 ? Ui.GREEN : verdict[0] == 1 ? Ui.GOLD : open || early ? Ui.KEY : TypeWheel.WEAK;
         TextView chip = Ui.label(a, verdict[0] == 2 ? L.t("GUT AUFGESTELLT", "WELL SET") : verdict[0] == 1 ? L.t("MACHBAR", "DOABLE")
-            : open ? L.t("OFFEN", "OPEN") : L.t("SCHWER", "TOUGH"), Ui.TAG, Ui.ink(c));
+            : early ? L.t("NOCH ZU FRÜH", "TOO EARLY") : open ? L.t("OFFEN", "OPEN") : L.t("SCHWER", "TOUGH"), Ui.TAG, Ui.ink(c));
         chip.setPadding(dp(8), dp(5), dp(8), dp(5));
         chip.setBackground(Ui.round(c, dp(6)));
         top.addView(chip);
@@ -432,6 +466,8 @@ final class TeamPlanner {
         List<Integer> show = verdict[0] == 2 ? strong : hold;
         String helps = either(helpers(bt, team));
         String lead = verdict[0] == 2 ? L.t("Am besten: ", "Best: ") : verdict[0] == 1 ? L.t("Halten gut mit: ", "Hold well: ")
+            : early ? L.t("Trainiere bis etwa Lv. " + lv, "Train up to about Lv. " + lv)
+                + (helps.isEmpty() ? "." : L.t(", am besten hilft ein Pokémon vom Typ " + helps + ".", "; a Pokémon of type " + helps + " helps most."))
             : helps.isEmpty() ? L.t("Level und Heilitems helfen hier.", "Levels and healing items help here.")
             : open ? L.t("Hier hilft ein Pokémon vom Typ ", "A Pokémon of type ") + helps + L.t(".", " helps here.")
             : L.t("Hier helfen Level, Heilitems und Attacken vom Typ ", "Levels, healing items and moves of type ") + helps + L.t(".", " help here.");
@@ -477,6 +513,37 @@ final class TeamPlanner {
             @Override public int compare(String x, String y) { return score.get(y) - score.get(x); }
         });
         return out.subList(0, Math.min(2, out.size()));
+    }
+
+    /**
+     * The attacking types of the damaging moves a member learns by level up to its level, 1.5 for its own types
+     * (same-type bonus), else 1. Moves from TMs are not counted: whether you teach them is up to you.
+     */
+    private java.util.Map<String, Double> moveTypes(int no, int lv) {
+        Data d = Data.get();
+        java.util.Map<String, Double> out = new java.util.HashMap<String, Double>();
+        String mine = d.monTypes(no).toString();
+        JSONArray l = d.learn(no, game);
+        for (int i = 0; l != null && i < l.length(); i++) {
+            JSONArray e = l.optJSONArray(i);
+            if (e == null || e.optInt(0) > lv) continue;
+            JSONObject m = d.move(e.optInt(1));
+            if (m == null || m.optInt("power") <= 0) continue;
+            String t = m.optString("type");
+            double w = mine.contains("\"" + t + "\"") ? 1.5 : 1;
+            if (!out.containsKey(t) || out.get(t) < w) out.put(t, w);
+        }
+        return out;
+    }
+
+    /**
+     * How a member fares against one of a boss's Pokémon: its own types' hit over the hardest hit it takes, scaled by
+     * the levels squared (damage and bulk both grow about linearly with the level). 1 is even; 2 or more is an edge
+     * (super effective at the same level, or a clear level lead), 0.5 or less is the foe's edge.
+     */
+    private static double edge(double off, double def, int myLv, int foeLv) {
+        double r = foeLv <= 0 ? 1 : (double) myLv / foeLv;
+        return Math.max(off, 0.5) / Math.max(def, 0.25) * r * r;
     }
 
     /** The types a boss's Pokémon attacks with: its damaging moves if the data has them, else its own types. */

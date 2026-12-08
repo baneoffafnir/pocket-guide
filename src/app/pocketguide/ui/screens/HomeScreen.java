@@ -70,8 +70,7 @@ public final class HomeScreen extends Screen {
         row.addView(badge, Ui.lp(dp(44), dp(44)));
         LinearLayout t = Ui.col(a);
         t.addView(Ui.text(a, L.t("Nationaler Pokédex", "National Pokédex"), 18, Ui.TEXT, Ui.BLACK));
-        t.addView(Ui.text(a, L.t("Alle " + Data.get().allNos().length + " Pokémon: wo es sie in welcher Edition gibt",
-            "All " + Data.get().allNos().length + " Pokémon: where each edition has them"), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, 0));
+        t.addView(Ui.text(a, L.t("Noch sind nicht alle Pokémon in der App.", "Not all Pokémon are in the app yet."), 13, Ui.DIM, Ui.MEDIUM), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(2), 0, 0));
         row.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(14), 0, dp(8), 0));
         row.addView(new GlyphView(a, Glyph.NEXT, Ui.FAINT), Ui.lp(dp(18), dp(18)));
         k.addView(row, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.CENTER_VERTICAL));
