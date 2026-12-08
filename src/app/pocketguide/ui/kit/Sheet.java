@@ -17,6 +17,7 @@ public final class Sheet {
     private Sheet() {}
 
     public static void show(final MainActivity a, View content) {
+        if (a.sheetClose != null) return;   // one sheet at a time: a double tap must not stack a second one
         final FrameLayout dim = new FrameLayout(a);
         dim.setBackgroundColor(0xAA000000);
         dim.setClickable(true);

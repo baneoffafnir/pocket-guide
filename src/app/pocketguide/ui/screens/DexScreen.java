@@ -132,6 +132,7 @@ public final class DexScreen extends Screen {
         field.setTypeface(Ui.BOLD);
         field.setTextSize(16);
         field.setSingleLine(true);
+        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
         field.setBackground(null);
         field.setPadding(dp(10), dp(12), dp(4), dp(12));
         field.setText(query);   // built again after a turn: the search stays
