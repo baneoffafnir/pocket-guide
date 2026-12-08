@@ -603,10 +603,10 @@ public final class DexScreen extends Screen {
             name.setAutoSizeTextTypeUniformWithConfiguration(14, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             t.addView(name, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(3), 0, dp(3)));
             types.setLetterSpacing(0.06f);
-            types.setSingleLine(true);
-            types.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            types.setMaxLines(1);   // two long type names shrink to fit instead of truncating
+            types.setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             badge.setSingleLine(true);
-            t.addView(types);
+            t.addView(types, Ui.lp(Ui.MATCH, Ui.WRAP));
             card.addView(t, Ui.margins(Ui.lp(0, Ui.WRAP, 1), dp(22), 0, 0, 0));
             root.setClickable(true);
             root.setFocusable(true);
@@ -674,7 +674,7 @@ public final class DexScreen extends Screen {
             JSONArray ts = m.optJSONArray("types");
             for (int i = 0; i < ts.length(); i++) {
                 String t = ts.optString(i);
-                if (i > 0) sb.append("   ");
+                if (i > 0) sb.append("  ");
                 int st = sb.length();
                 sb.append("● ").append(Data.get().typeName(t).toUpperCase(Locale.ROOT));
                 sb.setSpan(new android.text.style.ForegroundColorSpan(Ui.darker(Data.get().typeColor(t), 0.1f)), st, st + 1, 0);
