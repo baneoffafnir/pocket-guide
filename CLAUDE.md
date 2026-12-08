@@ -177,5 +177,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - AVD `pg` (Android 36, 1080x2400): `~/Android/Sdk/emulator/emulator -avd pg -no-window -no-audio -gpu
   swiftshader_indirect &`, then `adb install -r out/pocket-guide.apk`. Test with 3-button navigation:
   `adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton`.
+- If `pg` is busy (another session tests on emulator-5554), use the second AVD `pg2` (same config, fresh data):
+  `emulator -avd pg2 -port 5556 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect &`, then `adb -s emulator-5556 ...`.
 - The headless emulator is slow: wait a few seconds after taps before `adb exec-out screencap -p`. Crashes:
   `adb logcat -d -b crash`. The release APK is not debuggable (no `run-as`).
