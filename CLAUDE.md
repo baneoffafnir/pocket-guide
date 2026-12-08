@@ -63,7 +63,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   `core/io/Png` reads indexed PNGs as colour indices plus JASC palettes.
   `core/io/TarGz` reads GitHub source archives. Plain Java, testable on the desktop.
 - `data`: `Data` (JSON, type charts of all eras; one pack per game group, gen1 and frlg, picked by `use(game)` in
-  MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Progress` (per game: seen/caught Pokémon, picked-up items keyed
+  MainActivity before a page of a game is built or shown again; Pokémon by national number, `nos()`), `L` (language), `Prefs`, `Storage` (sizes and deleting of what the app keeps: pret, sprites, items, covers, map cache; Settings), `Progress` (per game: seen/caught Pokémon, picked-up items keyed
   `CODE|how|map`, reset), `Pret` (downloads and unpacks the pret
   archives), `Sprites`, `MapArt` (walkthrough maps from `.blk`/`.bst`/tilesets; Gold/Silver/Crystal: metatiles, palette maps, daytime colours
   of the map's environment and group roofs, as LoadMapPals), `Sound`, `Links` (release and
@@ -97,7 +97,7 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
   `GuideScreen`/`ChapterScreen`, `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry,
   `ItemScreen` an item entry. `DexScreen` switches between Pokémon and items (keys on top, L1/R1); in item mode the
   type key filters by category and the tag shows "≠ <editions>" when other editions hand the item out elsewhere
-  (`Data.itemDiffers`). `SettingsScreen` holds the GitHub keys
+  (`Data.itemDiffers`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Counters for one Pokémon are a sheet from the entry's "Konter" key.

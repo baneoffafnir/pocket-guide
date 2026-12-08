@@ -35,6 +35,7 @@
 - **Gold, Silver and Crystal:** Johto is here with the Pokédex and items of all three editions: 251 Pokémon with places by time of day, Headbutt trees, swarms and the Bug-Catching Contest, 192 items with every place to get them, and the battle helper with Steel and Dark. Music and cries come from a recreated Gen 2 sound engine, and entries show the original Gold, Silver and Crystal sprites in colour. The walkthrough leads in 37 chapters from New Bark Town through Kanto to Mt. Silver, with the differences between the three editions, all 16 badges and the maps in their original Game Boy Color colours. The region map shows Johto and Kanto as one world, joined at the Victory Road gate as in the game, with every town, route and dungeon, and finds where a Pokémon lives.
 - **Landscape:** turned sideways, every page uses the width. Entries show the picture on the left and the details on the right, the battle helper puts the type wheel beside the matchups. Regions, chapters and adventures sit in two columns, all cartridges of a region in one row. Turning the device keeps the page where it was.
 - **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
+- **Storage:** Settings show what the app keeps on the device, part by part with its size, and delete pictures, box art or rendered maps, or load the game archives again.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
@@ -44,6 +45,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - Opening an entry, the picture flying in stuttered; now it lands seamlessly.
 - Tags like "≠ YELLOW" in the Pokédex dial were cut off on the right, and under "Not in …" they covered the Pokémon.
 - Item pictures without artwork appear smoothed instead of as coarse pixels and load ahead in the background.
+- Some English names came from later games: FireRed/LeafGreen now say Itemfinder, X Defend and X Special again (German Detektor, X-Abwehr, X-Spezial).
 
 ## Features
 
