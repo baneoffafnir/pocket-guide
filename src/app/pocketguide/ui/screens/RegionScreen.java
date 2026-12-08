@@ -560,8 +560,7 @@ public final class RegionScreen extends Screen {
             for (JSONObject e : en.getValue()) nos.add(e.optInt("no"));
             c.addView(Page.strip(a, nos, game, 70));
         }
-        int chapter = -1;
-        for (int i = 0; i < ms.length() && chapter < 0; i++) chapter = d.chapterOf(game, ms.optString(i));
+        int chapter = d.chapterOf(game, ms);   // the chapter about most of the place's maps
         if (chapter >= 0) {
             final int ch = chapter;
             c.addView(Key.glyph(a, Glyph.GUIDE, L.t("Kapitel ", "Chapter ") + (ch + 1) + ": " + d.guide().optJSONObject(ch).optString("title"), Ui.GOLD, false, new Runnable() {

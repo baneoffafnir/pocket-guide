@@ -315,6 +315,22 @@ public final class Data {
         return -1;
     }
 
+    /** The chapter that is most about a place: the one that covers most of the place's maps (the earliest on a tie), or -1. */
+    public int chapterOf(String game, JSONArray maps) {
+        int best = -1, bestN = 0;
+        JSONArray g = guide();
+        for (int i = 0; i < g.length(); i++) {
+            JSONObject ch = g.optJSONObject(i);
+            if (!ch.optString("games").contains(side(game))) continue;
+            JSONArray ms = ch.optJSONArray("maps");
+            int n = 0;
+            for (int j = 0; j < ms.length(); j++)
+                for (int k = 0; maps != null && k < maps.length(); k++) if (ms.optString(j).equals(maps.optString(k))) n++;
+            if (n > bestN) { bestN = n; best = i; }
+        }
+        return best;
+    }
+
     public JSONArray region(String game) { return pack(game).optJSONObject("region").optJSONArray(side(game)); }
 
     public JSONArray gyms() { return cur.json.optJSONObject("region").optJSONArray("gyms"); }
