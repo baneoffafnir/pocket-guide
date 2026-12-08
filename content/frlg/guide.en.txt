@@ -29,7 +29,7 @@ Back in Viridian City an old man shows you how to catch Pokémon and then gives 
 @maps ROUTE22
 @boss RIVAL_ROUTE22_EARLY_SQUIRTLE, RIVAL_ROUTE22_EARLY_BULBASAUR, RIVAL_ROUTE22_EARLY_CHARMANDER
 West of Viridian City Blue waits with a Pidgey and his starter. The battle is optional but brings money and experience.
-**Nidoran♂** and **Nidoran♀** live in the grass. With a Moon Stone they evolve into Nidoking and Nidoqueen: strong partners for the whole journey.
+The grass here holds Rattata, Spearow and **Mankey**, a good early Fighting-type with Karate Chop. (**Nidoran♂** and **Nidoran♀** live on Route 3 instead; with a Moon Stone they evolve into Nidoking and Nidoqueen, strong partners for the whole journey.)
 
 ## Route 2 and Viridian Forest
 @maps ROUTE2, VIRIDIAN_FOREST

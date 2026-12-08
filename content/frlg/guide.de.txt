@@ -29,7 +29,7 @@ Zurück in Vertania City zeigt dir ein alter Mann, wie man Pokémon fängt, und 
 @maps ROUTE22
 @boss RIVAL_ROUTE22_EARLY_SQUIRTLE, RIVAL_ROUTE22_EARLY_BULBASAUR, RIVAL_ROUTE22_EARLY_CHARMANDER
 Westlich von Vertania City wartet Blau mit einem Taubsi und seinem Starter. Der Kampf ist freiwillig, bringt aber Geld und Erfahrung.
-Im Gras findest du **Nidoran♂** und **Nidoran♀**. Beide entwickeln sich mit dem Mondstein zu Nidoking und Nidoqueen und sind starke Begleiter für den ganzen Weg.
+Im Gras leben Rattfratz, Habitak und **Menki**, ein guter früher Kampf-Typ mit Karateschlag. (**Nidoran♂** und **Nidoran♀** findest du stattdessen auf Route 3; mit dem Mondstein entwickeln sie sich zu Nidoking und Nidoqueen und sind starke Begleiter für den ganzen Weg.)
 
 ## Route 2 und der Vertania-Wald
 @maps ROUTE2, VIRIDIAN_FOREST
