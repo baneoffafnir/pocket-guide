@@ -92,12 +92,13 @@ Settings is stored (`L.init`) and kept across updates. `adb` lives in `~/Android
 - `Key` look: flat rounded surface, light top sheen, hairline; the shadow is the native elevation shadow tinted with
   the key color (outline provider). `onAttachedToWindow` turns off `clipChildren` on up to three parents so shadows
   are not cut. Keep elevation within `depth` (the space reserved below the body). `glyphSize(dp)` resizes icons.
-- `ui/screens`: one class per page. Navigation: `HomeScreen` (regions only) → `GenScreen` (games as cover
+- `ui/screens`: one class per page. Navigation: `HomeScreen` (regions, and the national Pokédex key) → `GenScreen` (games as cover
   cartridges, teasers "coming soon" below) → `GameScreen` (four section keys, differences) → `DexScreen`,
   `GuideScreen`/`ChapterScreen`, `RegionScreen`/`MapScreen`, `BattleScreen`; `MonScreen` is a Pokédex entry,
   `ItemScreen` an item entry. `DexScreen` switches between Pokémon and items (keys on top, L1/R1); in item mode the
   type key filters by category and the tag shows "≠ <editions>" when other editions hand the item out elsewhere
-  (`Data.itemDiffers`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
+  (`Data.itemDiffers`). `DexScreen.national()` (no game) is the national Pokédex over all packs (`Data.anyMon`,
+  `allGames`); its entries are `NationalScreen` (per edition how to get it, opens that edition's `MonScreen`). `SettingsScreen` holds storage (`Storage`), the GitHub keys
   and the jukebox (one folding list per edition). Pages that show progress refresh it in `shown()`.
 - `BattleScreen` is the type mind map (`TypeWheel`, an oval sized by the longest type name, era keys,
   matchups as type keys; no notes) and below it all Pokémon of the type as a grid. Keys Types/Team on top (L1/R1): Team is

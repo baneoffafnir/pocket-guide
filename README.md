@@ -37,6 +37,7 @@
 - **Progress per edition:** mark Pokémon as seen or caught and tick off every item you picked up, in the item entry or right in the chapter. The Pokédex dial shows the marks and filters by progress, the game page and adventures keep count. Settings can start any edition over.
 - **Team planner:** the battle helper plans a team of six for each edition. A matrix shows how hard every type hits each member, marks the dangerous types and names the types that would help; below, which types the team's own types hit hard and which gaps remain. Entries add a Pokémon with one tap.
 - **Storage:** Settings show what the app keeps on the device, part by part with its size, and delete pictures, box art or rendered maps, or load the game archives again.
+- **National Pokédex:** on the start page, all 252 Pokémon of every edition on one dial. Each entry shows edition by edition how to get the Pokémon there (where it lives, evolve, egg, trade only, event) and opens that edition's entry.
 
 Older versions and their changes are listed under [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
@@ -47,6 +48,8 @@ Older versions and their changes are listed under [Releases](https://github.com/
 - Tags like "≠ YELLOW" in the Pokédex dial were cut off on the right, and under "Not in …" they covered the Pokémon.
 - Item pictures without artwork appear smoothed instead of as coarse pixels and load ahead in the background.
 - Some English names came from later games: FireRed/LeafGreen now say Itemfinder, X Defend and X Special again (German Detektor, X-Abwehr, X-Spezial).
+- Pokédex texts lost real hyphens at line ends ("DNAengineering", "Water-type" read "WATERtype").
+- In Yellow, Bulbasaur's gift house in Cerulean City showed its code name instead of "Melanie's House".
 
 ## Features
 
@@ -55,6 +58,7 @@ Older versions and their changes are listed under [Releases](https://github.com/
 | 📟 **Pokédex shell** | Looks and feels like a real Pokédex: lens, LEDs, LCD title, clicky keys. |
 | 🎮 **Regions and games** | Pick a region, then your edition as a cartridge with its box art. |
 | 📕 **Pokédex** | Every Pokémon on a smartwatch-style dial: stats, moves, evolutions, locations, cries. |
+| 🌐 **National Pokédex** | All Pokémon of every edition, and how to get each one in which edition. |
 | 🎒 **Items** | Every item with price, jingle and where to find it. |
 | ✅ **Progress** | Seen and caught Pokémon, picked-up items, per edition. |
 | 🔀 **Differences** | What sets each edition apart, as a short FAQ. |

@@ -38,6 +38,7 @@
 - **Fortschritt pro Edition:** Markiere Pokémon als gesehen oder gefangen und hake jedes Item ab, das du eingesammelt hast, im Item-Eintrag oder direkt im Kapitel. Das Pokédex-Rad zeigt Markierungen und filtert nach Fortschritt, Spielseite und Abenteuer zählen mit. In den Einstellungen lässt sich jede Edition neu starten.
 - **Teamplaner:** Der Kampf-Helfer plant pro Edition ein Team aus sechs Pokémon. Eine Matrix zeigt, wie hart jeder Typ jedes Mitglied trifft, markiert die gefährlichen Typen und nennt Typen, die helfen würden; darunter, welche Typen das Team mit seinen eigenen Typen hart trifft und welche Lücken bleiben. Einträge nehmen ein Pokémon mit einem Tipp ins Team.
 - **Speicher:** Die Einstellungen zeigen, was die App auf dem Gerät ablegt, nach Teilen mit ihrer Größe, und löschen Bilder, Cover oder gezeichnete Karten oder laden die Spielarchive neu.
+- **Nationaler Pokédex:** Auf der Startseite alle 252 Pokémon aller Editionen auf einem Rad. Jeder Eintrag zeigt Edition für Edition, wie man das Pokémon dort bekommt (Fundort, Entwicklung, Ei, nur Tausch, Event), und öffnet den Eintrag der Edition.
 
 Ältere Versionen und ihre Änderungen stehen bei den [Releases](https://github.com/baneoffafnir/pocket-guide/releases).
 
@@ -48,6 +49,8 @@
 - Kennzeichnungen wie „≠ GELB“ im Pokédex-Rad wurden rechts abgeschnitten, und unter „Nicht in …“ verdeckten sie die Pokémon.
 - Item-Bilder ohne Artwork erscheinen geglättet statt als grobe Pixel und laden im Hintergrund vor.
 - Einige Namen stammten aus späteren Spielen: Feuerrot/Blattgrün sagen wieder Detektor, X-Abwehr und X-Spezial (englisch Itemfinder, X Defend, X Special).
+- Pokédex-Texte verloren echte Bindestriche am Zeilenende („Urzeit-Pokémon“ stand als „URZEITPokémon“, „Anfänger-Trainer“ als „AnfängerTRAINER“).
+- In Gelb zeigte Melanies Haus in Azuria City, wo es Bisasam gibt, seinen internen Namen.
 
 ## Funktionen
 
@@ -56,6 +59,7 @@
 | 📟 **Pokédex-Gehäuse** | Sieht aus und fühlt sich an wie ein echter Pokédex: Linse, LEDs, LCD, klickende Tasten. |
 | 🎮 **Regionen und Spiele** | Region wählen, dann die Edition als Modul mit Original-Cover. |
 | 📕 **Pokédex** | Alle Pokémon auf einem Rad wie bei einer Smartwatch: Werte, Attacken, Entwicklungen, Fundorte, Rufe. |
+| 🌐 **Nationaler Pokédex** | Alle Pokémon aller Editionen, und wie man jedes in welcher Edition bekommt. |
 | 🎒 **Items** | Jedes Item mit Preis, Fanfare und Fundorten. |
 | ✅ **Fortschritt** | Gesehene und gefangene Pokémon, eingesammelte Items, je Edition. |
 | 🔀 **Unterschiede** | Was jede Edition besonders macht, als kurze FAQ. |
