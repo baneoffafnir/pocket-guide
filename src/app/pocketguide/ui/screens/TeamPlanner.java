@@ -86,7 +86,8 @@ final class TeamPlanner {
         n.setSingleLine(true);
         n.setGravity(Gravity.CENTER);
         c.addView(n, Ui.lp(Ui.MATCH, Ui.WRAP));
-        TextView lv = Ui.label(a, "LV. " + Team.level(a, game, no), Ui.TAG, Ui.HI);
+        // past the level it evolves at: a small arrow (it may stay, cancelled with B or holding an Everstone)
+        TextView lv = Ui.label(a, "LV. " + Team.level(a, game, no) + (evolvesBy(no, Team.level(a, game, no)).isEmpty() ? "" : " ▲"), Ui.TAG, Ui.HI);
         lv.setGravity(Gravity.CENTER);
         c.addView(lv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, dp(2), 0, 0));
         LinearLayout ts = Ui.row(a);
@@ -140,7 +141,10 @@ final class TeamPlanner {
         for (int k = 0; k < t.length(); k++) ts.addView(TypeTag.of(a, t.optString(k), true), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, dp(6), 0));
         s.addView(ts, Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, dp(8), 0, dp(14)));
         s.addView(Ui.label(a, L.t("LEVEL", "LEVEL"), Ui.LABEL, Ui.TEAL), Ui.margins(Ui.lp(Ui.WRAP, Ui.WRAP), 0, 0, 0, dp(8)));
-        s.addView(levelRow(no), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(14)));
+        final LinearLayout evo = Ui.col(a);
+        s.addView(levelRow(no, new Runnable() { @Override public void run() { evolution(evo, slot, no); } }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(14)));
+        s.addView(evo, Ui.lp(Ui.MATCH, Ui.WRAP));
+        evolution(evo, slot, no);
         s.addView(Key.glyph(a, Glyph.DEX, L.t("Pokédex-Eintrag", "Pokédex entry"), Ui.KEY, false, new Runnable() {
             @Override public void run() { close(); MonScreen.open(a, game, no, pic, null); }
         }), Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
@@ -155,8 +159,69 @@ final class TeamPlanner {
 
     private void close() { if (a.sheetClose != null) a.sheetClose.run(); }
 
+    /**
+     * The level evolutions a member is past at this level (Kakuna from Lv. 10): the ones whose target the edition knows.
+     * Stones, trades and friendship have no level and never show.
+     */
+    private List<JSONObject> evolvesBy(int no, int lv) {
+        Data d = Data.get();
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        JSONObject m = d.mon(no);
+        JSONArray ev = m == null ? null : m.optJSONArray("evo");
+        for (int i = 0; ev != null && i < ev.length(); i++) {
+            JSONObject e = ev.optJSONObject(i);
+            if ("level".equals(e.optString("how")) && e.optInt("lv") > 0 && lv >= e.optInt("lv") && d.mon(e.optInt("to")) != null) out.add(e);
+        }
+        return out;
+    }
+
+    /**
+     * Under the level in a member's sheet: past its evolution level, a note that it would have evolved (and how to stop
+     * that in the game) and a key per evolution that puts the evolved Pokémon in its slot at the same level.
+     */
+    private void evolution(LinearLayout box, final int slot, final int no) {
+        box.removeAllViews();
+        Data d = Data.get();
+        List<JSONObject> evs = evolvesBy(no, Team.level(a, game, no));
+        if (evs.isEmpty()) return;
+        StringBuilder t = new StringBuilder(d.name(no)).append(L.t(" entwickelt sich ab Lv. ", " evolves from Lv. ")).append(evs.get(0).optInt("lv"));
+        for (int i = 0; i < evs.size(); i++) {
+            JSONObject e = evs.get(i);
+            t.append(i == 0 ? L.t(" zu ", " into ") : L.t(", zu ", ", into ")).append(d.name(e.optInt("to")));
+            String c = e.optString("cond");
+            if (!c.isEmpty()) t.append(" (").append(c.contains(">") ? L.t("Angriff höher als Verteidigung", "Attack higher than Defense")
+                : c.contains("<") ? L.t("Angriff niedriger als Verteidigung", "Attack lower than Defense") : L.t("beide gleich", "both equal")).append(')');
+        }
+        t.append(". ").append(d.gen(game) >= 2
+            ? L.t("Bleibt es so, hast du die Entwicklung mit B abgebrochen oder es trägt einen Ewigstein.", "If it stays, you cancelled the evolution with B or it holds an Everstone.")
+            : L.t("Bleibt es so, hast du die Entwicklung mit B abgebrochen.", "If it stays, you cancelled the evolution with B."));
+        TextView tv = Ui.text(a, t.toString(), 14, Ui.DIM, Ui.REGULAR);
+        box.addView(tv, Ui.margins(Ui.lp(Ui.MATCH, Ui.WRAP), 0, 0, 0, dp(8)));
+        for (final JSONObject e : evs) {
+            final int to = e.optInt("to");
+            Key k = Key.glyph(a, Glyph.NEXT, L.t("Zu ", "Evolve into ") + d.name(to) + L.t(" entwickeln", ""), Ui.GREEN, false, new Runnable() {
+                @Override public void run() {
+                    if (Team.has(a, game, to)) {   // one of each in the team
+                        Sound.get().sfx("SFX_Denied_1");
+                        a.toast(Data.get().name(to) + L.t(" ist schon im Team.", " is already in the team."));
+                        return;
+                    }
+                    Sound.get().sfx("SFX_Get_Item1_1");
+                    Sound.get().cry(to);
+                    Team.put(a, game, slot, to);   // the slot keeps its level
+                    close();
+                    fill();
+                }
+            });
+            k.sound(null);
+            box.addView(k, Ui.margins(Ui.lp(Ui.MATCH, dp(52)), 0, 0, 0, dp(8)));
+        }
+        View gap = new View(a);
+        box.addView(gap, Ui.lp(1, dp(6)));
+    }
+
     /** −5, −1, the level, +1, +5: the planner below updates with every step. */
-    private View levelRow(final int no) {
+    private View levelRow(final int no, final Runnable changed) {
         LinearLayout r = Ui.row(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         final TextView v = Ui.text(a, "Lv. " + Team.level(a, game, no), 22, Ui.TEXT, Ui.BLACK);
@@ -168,6 +233,7 @@ final class TeamPlanner {
                 @Override public void run() {
                     Team.level(a, game, no, Team.level(a, game, no) + st);
                     v.setText("Lv. " + Team.level(a, game, no));
+                    changed.run();
                     fill();
                 }
             });
